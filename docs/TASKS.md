@@ -5,16 +5,16 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
 | DA-001 | Setup | Shared workspace | Bootstrap coordination and archive the existing prototype without editing Studio | P0 | Ben | NEEDS_TESTING | None | Shared instructions, backlog and verified source snapshot on GitHub | Repository and docs | main (initial bootstrap) | 12 sources matched Studio, schema and ignore checks passed. See TESTING.md | 2026-12-30 |
-| DA-002 | V0.1 | Build controls | Check tap stacking, undo, reset and reuse | P0 | Unclaimed | UNCLAIMED | None | One tap adds one aligned layer, undo refunds, reset clears, next round restores final design | Tower, HUD, Rounds | — | Solo taps and reuse passed, undo/reset via remote | 2026-12-30 |
-| DA-003 | V0.1 | Server limits | Challenge invalid construction requests | P0 | Unclaimed | UNCLAIMED | None | Reject ninth layer, >150 credits, malformed, stale, post-ready and cross-player edits | Rounds, Tower, Materials | — | Solo cap, overspend and ready checked, adversarial cases open | 2026-12-30 |
-| DA-004 | V0.1 | Round timing | Exercise the eight phases with solo and early ready | P0 | Unclaimed | UNCLAIMED | None | 15/3/3/6/4 s targets, early ready advances, reset repeats without errors | Rounds, DropClient | — | Solo repeated, no timed trace | 2026-12-30 |
+| DA-002 | V0.1 | Build controls | Check tap stacking, undo, reset and reuse | P0 | Ben | CLAIMED | None | One tap adds one aligned layer, undo refunds, reset clears, next round restores final design | Tower, HUD, Rounds | ben/DA-002-build-controls | Solo taps and reuse passed, undo/reset via remote | 2026-12-30 |
+| DA-003 | V0.1 | Server limits | Challenge invalid construction requests | P0 | Ben | CLAIMED | None | Reject ninth layer, >150 credits, malformed, stale, post-ready and cross-player edits | Rounds, Tower, Materials | ben/DA-003-server-limits | Solo cap, overspend and ready checked, adversarial cases open | 2026-12-30 |
+| DA-004 | V0.1 | Round timing | Exercise the eight phases with solo and early ready | P0 | Ben | CLAIMED | None | 15/3/3/6/4 s targets, early ready advances, reset repeats without errors | Rounds, DropClient | ben/DA-004-round-timing | Solo repeated, no timed trace | 2026-12-30 |
 | DA-005 | V0.1 | Fair drops | Compare six plots and three payloads | P0 | Unclaimed | UNCLAIMED | None | Two clients see one shared object per player, same relative height and start, visible contact for each type | Objects, Rounds, Effects | — | Ball and anvil seen solo, sofa visual and sync open | 2026-12-30 |
 | DA-006 | V0.1 | Material response | Replay five materials against all payloads | P0 | Unclaimed | UNCLAIMED | None | Order changes outcome, brittle brick and rubber differ, identical inputs repeat exactly | Materials, Damage, Objects | — | Wood, steel and rubber order spot checks | 2026-12-30 |
 | DA-007 | V0.1 | Supported scoring | Check collapse and ties | P0 | Unclaimed | UNCLAIMED | None | Unsupported layers excluded, zero earns nothing, height then HP then lower cost, exact ties share wins | Damage, Scoring, Rounds | — | Synthetic HP, cost, tie and zero checks, live ties open | 2026-12-30 |
 | DA-008 | V0.1 | Debris cleanup | Measure fragments and reset totals over repeated impacts | P1 | Unclaimed | UNCLAIMED | None | Cracks and breaks visible, chips clear after lifetime, no stale stacks or payloads across resets | Effects, Parts | — | Solo repeated count 135, six bays open | 2026-12-30 |
 | DA-009 | V0.1 | Plot isolation | Exercise concurrent build and player lifecycle | P0 | Unclaimed | UNCLAIMED | None | Distinct plots, edits isolated, late join waits, departure frees slot, six active maximum | Rounds, Plots, Signal | — | Not tested with multiple clients | 2026-12-30 |
 | DA-010 | V0.1 | Camera recovery | Test own view, overview and navigation | P1 | Unclaimed | UNCLAIMED | DA-009 | Watch while eliminated, handle departure and respawn, next build returns home | View, DropClient | — | Solo Arena and Next passed | 2026-12-30 |
-| DA-011 | V0.1 | Mobile layout | Check touch interface at phone sizes | P1 | Unclaimed | UNCLAIMED | None | Both orientations show costs, time, tower, object, results and reachable actions without overlap | HUD, View | — | iPhone 13 landscape simulation only | 2026-12-30 |
+| DA-011 | V0.1 | Mobile layout | Check touch interface at phone sizes | P1 | Ben | CLAIMED | None | Both orientations show costs, time, tower, object, results and reachable actions without overlap | HUD, View | ben/DA-011-mobile-layout | iPhone 13 landscape simulation only | 2026-12-30 |
 | DA-012 | V0.1 | Results and rewards | Verify placement and session trophies | P1 | Unclaimed | UNCLAIMED | DA-007, DA-009 | Correct ranks and winners on both clients, one award per winner, no persistence or client awards | HUD, Scoring, Rounds | — | Solo win counter 1 then 2 | 2026-12-30 |
 | DA-013 | V0.1 | Arena baseline | Compare restored arena and six sightlines | P1 | Unclaimed | UNCLAIMED | None | Six numbered pads, cranes and markings match, neighboring drops visible from overview | BuildYard, Plots, Parts | — | Existing yard 576 descendants, restore untested | 2026-12-30 |
 | DA-014 | V0.1 | Shared milestone reviews | Document the workflow and archive retrospective evidence | P1 | Ben | NEEDS_TESTING | None | Index, agent rule, captions and test evidence verified on GitHub | AGENTS.md, reviews/ | ben/DA-014-milestone-reviews | 11 captions, local links and compressed clip checked. Independent review pending | 2026-12-30 |
@@ -24,5 +24,21 @@ V0.1 already exists in Studio. These are acceptance and gap checks, not instruct
 Valid owners are Unclaimed, Ben and Haz. Valid statuses are UNCLAIMED, CLAIMED, IN_PROGRESS, BLOCKED, NEEDS_TESTING, IN_TESTING, NEEDS_FIXES, TESTED and COMPLETE. Follow [development](DEVELOPMENT.md) and [testing](TESTING.md) for transitions. Keep closed rows for history and never reuse IDs.
 
 ## Coordination notes
+
+### 2026-12-30 · V0.1 allocation
+
+**Haz’s proposed queue** — Haz’s AI must claim and verify each task on main before work begins. This list grants no ownership.
+
+1. DA-009 — Plot isolation
+2. DA-005 — Fair drops
+3. DA-006 — Material response
+4. DA-007 — Supported scoring
+5. DA-008 — Debris cleanup
+
+**Ben** retains DA-001 and DA-014. Finish DA-014, including independent review, before starting implementation on DA-002, DA-003, DA-004 or DA-011. Keep each new claim at CLAIMED until work starts.
+
+**Unallocated** — DA-010, DA-012 and DA-013.
+
+Normally keep one task IN_PROGRESS per developer. Run acceptance tests and limit fixes to reproduced defects. Coordinate edits to shared modules, especially Rounds and Materials, before changing them. Claim and verify the exclusive Studio place or file lock on main before editing.
 
 Record dated releases, handovers, blockers and place locks here with the task ID, owner and affected path. Keep the current lock above in sync.

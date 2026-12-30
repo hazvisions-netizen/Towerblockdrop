@@ -43,7 +43,7 @@ All AIs on this project must use the shared skills in `.agents/skills/` (see its
 Use DevMode (DA-033) to test fast instead of waiting for real rounds or extra clients. It exists only in Studio playtests; live servers ignore it. From the Server context (for example Studio MCP `execute_luau` with `datamodel_type="Server"`), call `game.ServerStorage.DropDev:Invoke(command, ...)`:
 
 - `bot({"Steel","Wood"})` adds a bot with that tower. Bots take plots, auto-ready, score and win like players, but never get DropWins. Stacks follow the Tower limits. `clearbots()` removes them.
-- `object(n)` forces payload n from Objects (1 bowling ball, 2 sofa, 3 anvil). `object(nil)` restores random.
+- `object(n)` forces payload n from Objects (1 bowling ball, 2 sofa, 3 anvil, 4 safe). `object(nil)` restores random.
 - `speed(k)` runs phases k times faster from the next phase. `speed(1)` restores normal.
 - `skip()` ends the current phase now. `state()` returns a copy of the round state, so call it again for fresh values.
 

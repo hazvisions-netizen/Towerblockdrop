@@ -3,6 +3,7 @@ local signal=F:WaitForChild("Signal")
 local me=game.Players.LocalPlayer
 local view=require(F:WaitForChild("View"))
 local effects=require(F:WaitForChild("Effects"))
+local hints=require(F:WaitForChild("Hints"))
 local lighting=game:GetService("Lighting")
 lighting.ClockTime=14
 lighting.Brightness=2.7
@@ -28,6 +29,7 @@ signal.OnClientEvent:Connect(function(nextState)
  if fresh or state.phase=="RESULTS" then restore() end
  effects.update(state)
  draw(state,view.target)
+ hints.show(state,game.Players.LocalPlayer:WaitForChild("PlayerGui"))
 end)
 signal:FireServer("Sync")
 local elapsed=0

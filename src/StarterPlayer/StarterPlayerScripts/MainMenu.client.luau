@@ -123,7 +123,10 @@ local function getState() return latest end
 local gui=new("ScreenGui",{Name="MainMenu",ResetOnSpawn=false,IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,DisplayOrder=20,ZIndexBehavior=Enum.ZIndexBehavior.Sibling},player:WaitForChild("PlayerGui"))
 local hub=new("CanvasGroup",{Name="Hub",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
 -- DA-089: the live blurred arena (MenuBackdrop) shows through; a soft navy veil, darker at top and bottom, keeps text readable
-local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=S.ink,BackgroundTransparency=0,BorderSizePixel=0},hub)
+-- The veil gets its own full-screen gui (no safe insets) so it also covers the top bar strip.
+local veilGui=new("ScreenGui",{Name="MenuVeil",ResetOnSpawn=false,IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.None,DisplayOrder=19},player.PlayerGui)
+local veil=new("CanvasGroup",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},veilGui)
+local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=S.ink,BackgroundTransparency=0,BorderSizePixel=0},veil)
 new("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.35),NumberSequenceKeypoint.new(.45,.82),NumberSequenceKeypoint.new(1,.45)})},backdrop)
 
 -- Looping tweens pause while ReducedMotion is on
@@ -176,12 +179,24 @@ wrap(menuBtn).Position=UDim2.fromOffset(12,12)
 wrap(menuBtn).Visible=false
 radius(menuBtn,UDim.new(0,28))
 
-local fade
+local fade,veilFade
 local function fadeHub(goal,t)
  if fade then fade:Cancel() end
+ if veilFade then veilFade:Cancel() end
+ veilFade=tween(veil,t,{GroupTransparency=goal})
  fade=tween(hub,t,{GroupTransparency=goal})
  return fade
 end
+-- DA-089: Ben's HUD (PlayerGui.FirstDrop, which HUD never toggles itself) is hidden while the menu is open.
+-- MenuOpen is a read-only player attribute other UI can use.
+local function hud(on)
+ player:SetAttribute("MenuOpen",not on)
+ local h=player.PlayerGui:FindFirstChild("FirstDrop")
+ if h and h:IsA("ScreenGui") then h.Enabled=on end
+end
+player.PlayerGui.ChildAdded:Connect(function(c)
+ if c.Name=="FirstDrop" and c:IsA("ScreenGui") and player:GetAttribute("MenuOpen") then c.Enabled=false end
+end)
 local function showMenu()
  wrap(menuBtn).Visible=false
  hub.Visible=true
@@ -190,6 +205,7 @@ local function showMenu()
  fadeHub(0,.25)
  UISounds.music(true)
  backdropLive.start()
+ hud(false)
  if UIS.GamepadEnabled then GuiService.SelectedObject=play end
 end
 local function hideMenu()
@@ -197,6 +213,7 @@ local function hideMenu()
  wrap(menuBtn).Visible=true
  UISounds.music(false)
  backdropLive.stop()
+ hud(true)
  fadeHub(1,.2).Completed:Connect(function() if not hub.Interactable then hub.Visible=false end end)
 end
 
@@ -361,4 +378,5 @@ signal:FireServer("Sync",0) -- ask for the private profile copy right away
 applyMotion()
 UISounds.music(true) -- the menu is visible on join
 backdropLive.start()
+hud(false)
 if UIS.GamepadEnabled then GuiService.SelectedObject=play end

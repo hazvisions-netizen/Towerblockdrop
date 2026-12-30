@@ -12,10 +12,13 @@ local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
 -- DA-041: a player's own progression snapshot travels only in private copies of state, as state.profile.
 local prog=require(script.Parent.Progression)
-local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) remote:FireClient(p,t) end
+local challenges=require(script.Parent.Challenges)
+-- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
+local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
-local challenges=require(script.Parent.Challenges)
+local dirty=false
+local syncAt={}
 dev.init({queue=queue,design=design,state=state})
 local seats={}
 local function join(p)
@@ -50,8 +53,6 @@ P.PlayerRemoving:Connect(function(p)
  design[p],last[p],syncAt[p]=nil,nil,nil
  sync()
 end)
-local dirty=false
-local syncAt={}
 remote.OnServerEvent:Connect(function(p,key,round)
  if type(key)~="string" or #key>16 or not design[p] then return end
  local t=now()
@@ -63,12 +64,25 @@ remote.OnServerEvent:Connect(function(p,key,round)
   private(p)
   return
  end
+ if key:sub(1,6)=="Claim:" then -- DA-053: claim a finished daily challenge, any phase
+  local id=key:sub(7)
+  task.spawn(function()
+   local snap=challenges.snapshot(p)
+   for _,o in (snap and snap.list or {}) do
+    -- bonus is idempotent per day and id, so a retry after a failed claim never grants twice
+    if o.id==id and o.done and not o.claimed and prog.bonus(p,snap.day,id,o.rewardXP) then challenges.claim(p,id) end
+   end
+   if p.Parent==P then private(p) end
+  end)
+  return
+ end
  if state.phase~="BUILDING" or t>=state.deadline or round~=state.round then return end
  for _,row in rows do
   if row.id==p.UserId and not row.ready then
    if key=="Ready" and #row.stack>0 then row.ready=true funnel.step(p,3)
    elseif not Tower.edit(row.stack,key,state.rules) then return
    else funnel.step(p,2) end
+   row.acted=true -- DA-041: only rounds the player took part in earn progression
    dirty=true -- flushed by the phase loop, at most one broadcast per tick
    return
   end
@@ -123,7 +137,7 @@ local function round()
  local r=state.round
  for _,row in rows do
   local p=P:GetPlayerByUserId(row.id)
-  if p then
+  if p and row.acted and #row.stack>0 then -- no XP farming from idle rounds or empty towers
    local alive,won=row.hit.alive,row.rank==1 and row.hit.alive>0
    task.spawn(function()
     local s,err=prog.award(p,r,alive,won)
@@ -131,7 +145,8 @@ local function round()
    end)
    funnel.result(p,state.rules and state.rules.id or "standard",objects[state.object].name,alive,won) -- DA-063
    -- DA-053: daily challenge progress from the same authoritative result
-   task.spawn(challenges.record,p,{round=r,surviving=alive,won=won,stack=table.clone(row.stack),rulesId=state.rules and state.rules.id or "standard"})
+   local result={round=r,surviving=alive,won=won,stack=table.clone(row.stack),rulesId=state.rules and state.rules.id or "standard"}
+   task.spawn(function() if challenges.record(p,result) and p.Parent==P then private(p) end end)
   end
  end
  for _,row in rows do funnel.step(P:GetPlayerByUserId(row.id),4) end

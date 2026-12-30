@@ -458,7 +458,7 @@ function FX.watch(id,reduced)
  target=id
  Words.show(history[id],reduced)
 end
-function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
+function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining,contact)
  local full=target==owner
  local key=V(o.X,0,o.Z)
  local slot=pool[key]
@@ -468,13 +468,13 @@ function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
  local word
  if not broken then word=if alive==1 and n>0 then "CLUTCH!" else "HELD!"
  elseif finale and alive==0 then word="PANCAKED!" end
- local hit={anvil=id==3,n=n,word=word,reduced=reduced}
+ local hit={anvil=id==3,n=n,word=word,reduced=reduced,anchor=o,showAt=if broken then nil else contact+.94}
  history[owner]=hit
  if id==3 and full and not reduced and word=="PANCAKED!" then
   hit.word=nil
   task.delay(.46,function()
    if history[owner]~=hit then return end
-   history[owner]={anvil=true,n=n,word=word}
+   history[owner]={anvil=true,n=n,word=word,anchor=o}
   end)
  end
  if full then Words.show(hit,reduced) end

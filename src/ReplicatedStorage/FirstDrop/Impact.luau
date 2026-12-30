@@ -72,7 +72,7 @@ function I.step(s,target,plots,uid)
  end
  Light.step(s,base,top,if s.drop then dt else -1,now)
  FX.fall(if s.drop then dt else -1)
- FX.watch(if phase=="DROP" then target else nil,I.reduced)
+ FX.watch(if phase=="DROP" or phase=="RESOLUTION" then target else nil,I.reduced)
  if phase~="DROP" or dt<1.17 then return end
  if sounds.air.IsPlaying then sounds.air:Stop() end
  local layer=math.floor((dt-1.17)/.34)
@@ -94,7 +94,7 @@ function I.step(s,target,plots,uid)
   local broken=h>r.hit.alive
   if material then
    FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced,
-    layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1))
+    layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1),s.drop+1.17+layer*.34)
   end
   if r.id~=audible then continue end
   if layer==0 then
@@ -137,6 +137,16 @@ function I.frame(s,r,origin,screen)
   d=math.max(d,(y+10)*2.15)
   framing=if objectView then .83 else .66
  end
+ -- Keep the leaning roof in view during recovery on wide screens.
+ local landing=age-(top-surviving)*.085
+ local function frame(focus,delta)
+  if aspect>=1.35 and r.hit and surviving>0 and not I.reduced then
+   local side=if (s.round+r.plot)%2==0 then -1 else 1
+   local u=math.clamp(math.min(t,(2.95-landing)/.95),0,1)
+   focus+=V(side*d*.29*u*u*(3-2*u),0,0)
+  end
+  return focus,delta
+ end
  if s.object==3 and not I.reduced and top>0 then
   local endHit=age-(#r.stack-1)*.34
   local finale=r.hit and r.hit.alive==0 and endHit>=0
@@ -148,7 +158,7 @@ function I.frame(s,r,origin,screen)
   if finale then
    delta+=V(math.sin(endHit*36)*3,math.sin(endHit*27)*5,-7)*math.exp(-endHit*7)
   end
-  return focus,delta
+  return frame(focus,delta)
  end
  local focus=origin+V(0,y*framing+1.5+(if short then .5 else 0),0)
  local delta=V(.18,.23+(if I.reduced then 0 else .09*zoom),1)*d
@@ -156,7 +166,7 @@ function I.frame(s,r,origin,screen)
   local k=(({.3,.15,.62,.42,.2,.5})[s.object] or .3)*(1-age/.34)^2
   delta+=V(math.sin(age*89),math.cos(age*69),0)*k
  end
- return focus,delta
+ return frame(focus,delta)
 end
 function I.result(s,r,secs)
  local lead="NO SURVIVORS"

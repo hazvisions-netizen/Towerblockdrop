@@ -59,6 +59,78 @@ local function update(state)
   end
  end
 end
+-- Compliance, recovery frequency and damping, blended over the load-bearing stack.
+local response={
+ Wood={1,7.4,3.1}, Bamboo={1.12,9,3.2}, Rubber={1.15,10,2.5},
+ Brick={.76,6.8,3.8}, Concrete={.65,6.4,4.2}, Steel={.48,8,6},
+}
+local function bend(row,mass,round,dt,landing,reduced)
+ local n=row.hit.alive
+ if landing>=2 then return 0,0 end
+ if reduced then return 0,.22*math.sin(math.pi*math.clamp(landing/.42,0,1))^2 end
+ local flex,w,d,hp=0,0,0,100
+ for i=1,n do
+  local r=response[row.stack[i]]
+  flex+=r[1]/n w+=r[2]/n d+=r[3]/n
+  hp=math.min(hp,row.hit.states[i])
+ end
+ local risk=math.clamp((100-hp)/72,0,1)
+ local power=(.38+.155*mass)*(.32+.68*risk)*(.36+.64*flex)
+ local side=if (round+row.plot)%2==0 then 1 else -1
+ local reach=math.min(4.48,1.08*n)*math.min(1,power*1.18)
+ local depth=math.min(3.6,.48*n)*power
+ local broken=#row.stack-n
+ local preload,squash=0,0
+ for j=0,broken-1 do
+  local age=dt-j*.34
+  if age<0 then break end
+  preload+=.55/(broken+1)*(1-(1+age*12)*math.exp(-age*12))
+  squash+=.34*age*10*math.exp(1-age*10)
+ end
+ local t=math.max(0,landing)
+ squash+=t*9*math.exp(1-t*9)
+ local rise=.39+.15*risk
+ local release=rise+.06+.23*risk
+ local lean=preload+(.98-preload)*(.5-.5*math.cos(math.pi*math.min(1,t/rise)))
+ if t>release then
+  local u=t-release
+  lean=.98*math.exp(-d*u)*(math.cos(w*u)+d/w*math.sin(w*u))
+ elseif t>rise then
+  lean-=.025*math.sin(math.pi*(t-rise)/(release-rise))^2*(1-math.cos(38*(t-rise)))
+ end
+ if d>4.2 then lean+=(d-4.2)*.045*math.sin(t*32)*math.exp(-t*9) end
+ local fade=math.clamp((2-t)*4,0,1)^2
+ return side*reach*lean*fade,depth*math.min(1,squash)*fade
+end
+
+-- Join each post to the two deck planes. Deck pieces and the payload share one rigid frame.
+local function carry(a,i,m,foot,roof)
+ local home=a.home[i] or {}
+ a.home[i]=home
+ local base=CFrame.new(a.o+V(0,4*(i-1),0))
+ local under=roof*CFrame.new(0,-1,0)
+ for _,p in m:GetChildren() do
+  local h=home[p]
+  if not h then
+   h={base:ToObjectSpace(p.CFrame),p.Size}
+   home[p]=h
+  end
+  local cf,size=h[1],h[2]
+  if p.Name=="Support" and size.Y>=3 then
+   local lo=foot*V(cf.X,0,cf.Z)
+   local hi=under*V(cf.X,0,cf.Z)
+   local v=hi-lo
+   p.Size=V(size.X,v.Magnitude+size.Y-3,size.Z)
+   p.CFrame=CFrame.new((lo+hi)/2+v.Unit*((size.Y-3)*.5))*CFrame.Angles(0,0,math.atan2(-v.X,v.Y))
+  elseif cf.Y>=2.95 then
+   p.CFrame=roof*CFrame.new(0,-4,0)*cf
+  else
+   local u=if cf.Y<.51 then 0 else cf.Y/3
+   p.CFrame=foot:Lerp(under,u)*(cf-V(0,3*u,0))
+  end
+ end
+end
+
 local function step(state)
  local reduced=Impact.reduced
  local obj=objects[state.object]
@@ -71,6 +143,7 @@ local function step(state)
   local hang=math.clamp(HOOK-.8-n*4-(a.size or 4),0,obj.height)
   local height=n*4+hang*(1-math.clamp(t/1.17,0,1)^2)
   local tilt=0
+  local restPose
   if row.hit and t>=1.17 then
    local dt=t-1.17
    local broken=n-row.hit.alive
@@ -79,17 +152,25 @@ local function step(state)
    local travel=math.min(broken,math.floor(step)+u^(if state.object==3 then 1.45 elseif state.object==2 then 1.1 else 1.28))
    height=4*(n-travel)
    local settle=dt-broken*.34
-   if settle>0 then
+   if broken==n and settle>0 then
     height+=math.abs(math.sin(settle*7))*math.exp(-settle*3)*obj.bounce*14
     if not a.debris and broken>0 and settle<.4 then a.debris=true Sounds.debris(a.o+V(0,4*(n-broken)+2,0)) end
    end
    tilt=math.sin(dt*8)*(if reduced then .035 else (({.22,.13,.26,.16,.2,.18})[state.object] or .2))*math.exp(-math.max(settle,0)*3)
-   for i,m in a.layers do
+   local alive=row.hit.alive
+   local foot=CFrame.new(a.o)
+   local dx,dy=0,0
+   if alive>0 and not a.rest then
+    dx,dy=bend(row,obj.mass,state.round,dt,settle,reduced)
+   end
+   for i=1,n do
+    local m=a.layers[i]
+    if not m or a.done[i]=="rest" then continue end
     local age=dt-(n-i)*.34
-    if age<0 or a.done[i]=="rest" then continue end
+    if age<0 and i>alive then continue end
     local hp=row.hit.states[i]
     local base=a.o+V(0,4*(i-1),0)
-    if not a.done[i] then
+    if age>=0 and not a.done[i] then
      a.done[i]=true
      if age<.3 and hp<95 then Sounds.floor(row.stack[i],base+V(0,3,0),hp==0) end -- DA-093 material break
      if hp==0 then
@@ -102,8 +183,6 @@ local function step(state)
       end
      end
     end
-    local progress=math.clamp(age/.34,0,1)
-    local pulse=math.sin(math.pi*progress)*(if reduced then .35 else 1)
     local objectId=state.object or 1
     local direction=(if i%2==0 then 1 else -1)*(if objectId==3 then 1.35 elseif objectId==4 then .8 else 1)
     if hp==0 then
@@ -134,42 +213,24 @@ local function step(state)
       p.Transparency=math.clamp((age/life-.53)/.47,0,1)
      end
     else
-     for _,p in m:GetChildren() do
-      if not p:IsA("BasePart") then continue end
-      local name=p.Name
-      if name~="Support" and name~="Deck" and name~="Trim" then continue end
-      local home=a.home[i] and a.home[i][p]
-      if not home then a.home[i]=a.home[i] or {} home=CFrame.new(base):ToObjectSpace(p.CFrame) a.home[i][p]=home end
-      local side=if home.X>=0 then 1 else -1
-      local dx,dy,dz,rx,ry,rz=0,0,0,0,0,0
-      if name=="Support" then
-       local heavy=if objectId==3 then 1.35 elseif objectId==4 then 1.1 else .72
-       dx=side*pulse*heavy*.32
-       dz=math.sin(i*11+side)*pulse*.12
-       rx=pulse*.16*side
-       rz=pulse*.22*direction*side
-      elseif name=="Deck" then
-       local broad=if objectId==2 then 1.25 elseif objectId==3 then .7 else .9
-       dx=pulse*broad*.25*direction
-       dz=pulse*.12*(-1)^i
-       dy=-pulse*(if objectId==3 then .23 elseif objectId==4 then .18 else .12)
-       rx=pulse*.06*(-1)^i
-       rz=pulse*.09*direction
-      else
-       dy=-pulse*.04
-       rz=pulse*.12*direction
-      end
-      p.CFrame=CFrame.new(base+V(dx,dy,dz))*CFrame.Angles(rx,ry,rz)*home
-     end
-     if age>=.34 then
-      a.home[i]=nil a.done[i]="rest"
-     end
+     local f=i/alive
+     local roll=-math.clamp(dx*.61/alive,-.29,.29)*f
+     local roof=CFrame.new(a.o+V(dx*f*(.4+.6*f),4*i-dy*f,0))*CFrame.Angles(0,0,roll)
+     if not a.rest then carry(a,i,m,foot,roof) end
+     foot=roof
+     if settle>=2 and age>=0 then a.done[i]="rest" a.home[i]=nil end
     end
+   end
+   if alive>0 and settle>-.15 and not a.rest then
+    local falling=CFrame.new(a.o+V(0,height,0))*CFrame.Angles(0,0,tilt)
+    restPose=falling:Lerp(foot*CFrame.new(0,height-4*alive-.02,0),math.min(1,1+settle/.15))
    end
   end
   if not a.rest then
-   a.ball:PivotTo(CFrame.new(a.o+V(0,height,0))*CFrame.Angles(0,0,tilt))
-   if t>4.9 then a.rest=true end
+   a.ball:PivotTo(restPose or CFrame.new(a.o+V(0,height,0))*CFrame.Angles(0,0,tilt))
+   if row.hit then
+    a.rest=t>=(if row.hit.alive>0 then 3.17+(n-row.hit.alive)*.34 else 4.9)
+   end
   end
   -- Cables run from the hook to each rig point; on release they stay put, then reel up into the hook
   if a.cables and #a.cables>0 then

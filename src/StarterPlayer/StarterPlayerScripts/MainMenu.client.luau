@@ -339,6 +339,8 @@ local function buildSettings(b)
  local function showMotion() motion.Text="Reduced motion: "..(if player:GetAttribute("ReducedMotion")==true then "On" else "Off") end
  showMotion()
  motion.Activated:Connect(function() player:SetAttribute("ReducedMotion",player:GetAttribute("ReducedMotion")~=true) showMotion() end)
+ local tut=button(b,"Replay tutorial",S.action,S.paper) -- DA-106
+ tut.Activated:Connect(function() player:SetAttribute("TutorialReplay",true) tut.Text="Tutorial on your next round" end)
  local tips=button(b,"Show tips again",S.action,S.paper)
  tips.Activated:Connect(function() player:SetAttribute("ResetHints",true) tips.Text="Tips will show again" end)
 end

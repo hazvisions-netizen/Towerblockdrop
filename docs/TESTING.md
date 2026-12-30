@@ -87,3 +87,9 @@ Before integration, all 19 sources matched main f321256 and the place was saved 
 - DA-040 harness: see docs/BALANCE.md (before and after matrices, 3 modes x 4 payloads, plus the 2 prototype payloads).
 - DA-046: BuildPlayground returned 104 parts. CHECK PASS: 0 safety-box overlaps, 42 rays (6 overview to drop point, 30 overview to columns 0-24 studs, 6 build cameras) with 0 Playground hits. DropYard 693 descendants.
 - DA-058: see the task row. The Studio process memory rose 19 MB over 4 rounds while instance counts stayed flat; Studio memory includes editor and client and is not a server baseline.
+## 2026-12-30 - Haz V0.5-V0.8 prototypes and cross-tests
+
+- Isolated test place (retired after use): the 23 src files from 5cd35ff (the DA-041, 053, 059, 063 stack) were restored with 0 errors, plus BuildYard. With 2 bots at speed 6, client-side private profiles showed one award per round (lastXP 10, the formula for 0 survivors without a win), rounds +1 each and no win. Sync spam gave 5 replies for 40 requests in 2 s. The console was clean apart from the unknown asset 203785492.
+- Pure tests in Edit mode (module source wrapped in the test, nothing added to the place): Purchases PASS 12, Challenges PASS 11. On day 17 the set was mats3, rounds3, win1.
+- DA-059 abuse test on Team Create v12 (main code): all malformed remotes were rejected, 200 rapid taps gave 1 accepted Steel, the round reached RESULTS, the stack stayed within 8 floors and 150 credits, and Sync answered 100 of 100 (fixed on branch). Remaining P2s from the audit: an empty round still cycles all phases, respawn re-seats in every phase, the Progression busy-wait has no timeout, and design trimming is permanent (intended).
+- DA-025 and DA-028 cross-test details are in their task rows.

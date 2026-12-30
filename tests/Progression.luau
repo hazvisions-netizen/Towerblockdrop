@@ -34,7 +34,11 @@ local b=connect("B")
 assert(b.load(p).best==5)
 assert(b.award(p,1,0,false).streak==0)
 assert(b.award(p,2,20,true).level==2)
+local day=os.time()//86400
+assert(b.bonus(p,day,"build",25).xp==125)
+assert(connect("C").bonus(p,day,"build",25).xp==125)
+assert(not b.bonus(p,day+1,"build",25))
 data["8"].version=99
 assert(not connect("C").load(p) and not b.award(p,3,2,true))
-assert(data["8"].xp==100)
+assert(data["8"].xp==125)
 return "PASS retry duplicate rejoin migration guard level wipeout"

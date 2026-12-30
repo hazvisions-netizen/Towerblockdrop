@@ -29,6 +29,9 @@ local function join(p)
  local function seat(character)
   if character:WaitForChild("HumanoidRootPart",8) and character.Parent then
    character:PivotTo(CFrame.new((n-6)*4,8,26))
+   -- DA-076: the game is tap-to-build with a scripted camera, so characters stay seated (no unseen walking or footsteps)
+   local hum=character:FindFirstChildOfClass("Humanoid")
+   if hum then hum.WalkSpeed=0 hum.UseJumpPower=true hum.JumpPower=0 end
   end
  end
  p.CharacterAdded:Connect(seat)

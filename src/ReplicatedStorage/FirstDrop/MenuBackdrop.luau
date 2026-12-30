@@ -1,0 +1,90 @@
+-- DA-089 live menu backdrop (client only): a slow, blurred camera orbit around a demo tower that is built and
+-- smashed by a payload on a loop. Uses the real floor and payload models; every part is local and removed on stop.
+-- The camera binds just after DropClient's DropView step, so it only overrides the game camera while running.
+local RunService=game:GetService("RunService")
+local TweenService=game:GetService("TweenService")
+local Players=game:GetService("Players")
+local F=script.Parent
+local models=require(F:WaitForChild("Models"))
+local V=Vector3.new
+local KEYS={"Brick","Wood","Steel","Bamboo"}
+local SPOT=V(0,6,-38) -- open ground in front of the six plots
+local B={}
+local running,gen,folder,blur,angle=false,0,nil,nil,0
+local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion")==true end
+local function parts(m) local o={} for _,d in m:GetDescendants() do if d:IsA("BasePart") then o[#o+1]=d end end return o end
+
+local function cycle(my)
+ while running and gen==my do
+  folder:ClearAllChildren()
+  local n=math.random(5,8)
+  local floors={}
+  for i=1,n do
+   local m=models.floor(SPOT+V(0,(i-1)*4,0),i,KEYS[math.random(#KEYS)])
+   for _,p in parts(m) do p.Anchored=true p.CanCollide=true end
+   m.Parent=folder
+   floors[i]=m
+  end
+  local pay=models.payload(math.random(1,4))
+  for _,p in parts(pay) do p.Anchored=true p.CanCollide=false end
+  pay.Parent=folder
+  local top=SPOT+V(0,n*4+1,0)
+  pay:PivotTo(CFrame.new(top+V(0,34,0)))
+  task.wait(1.6)
+  if not running or gen~=my then break end
+  local cf=Instance.new("CFrameValue")
+  cf.Value=pay:GetPivot()
+  cf.Changed:Connect(function(c) pay:PivotTo(c) end)
+  local fall=TweenService:Create(cf,TweenInfo.new(.8,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Value=CFrame.new(top)})
+  fall:Play()
+  fall.Completed:Wait()
+  cf:Destroy()
+  if not running or gen~=my then break end
+  -- Smash: the top floors break loose and scatter, the payload ploughs on down
+  local keep=n-math.random(2,4)
+  for i=keep+1,n do
+   for _,p in parts(floors[i]) do
+    p.Anchored=false
+    p:ApplyImpulse(V(math.random(-30,30),math.random(5,25),math.random(-30,30))*p.AssemblyMass)
+   end
+  end
+  for _,p in parts(pay) do p.Anchored=false p.CanCollide=true p.AssemblyLinearVelocity=V(0,-60,0) end
+  task.wait(4)
+ end
+end
+
+local function step(dt)
+ local cam=workspace.CurrentCamera
+ if not cam then return end
+ cam.CameraType=Enum.CameraType.Scriptable
+ cam.FieldOfView=50
+ if not reduced() then angle+=dt*.09 end
+ local look=SPOT+V(0,14,0)
+ cam.CFrame=CFrame.lookAt(look+V(math.sin(angle)*62,22,math.cos(angle)*62),look)
+end
+
+function B.start()
+ if running then return end
+ running=true
+ gen+=1
+ folder=Instance.new("Folder")
+ folder.Name="MenuDemo"
+ folder.Parent=workspace
+ blur=Instance.new("BlurEffect")
+ blur.Name="MenuBlur"
+ blur.Size=10
+ blur.Parent=workspace.CurrentCamera
+ RunService:BindToRenderStep("MenuBackdrop",Enum.RenderPriority.Camera.Value+2,step)
+ task.spawn(cycle,gen)
+end
+
+function B.stop()
+ if not running then return end
+ running=false
+ gen+=1
+ RunService:UnbindFromRenderStep("MenuBackdrop")
+ if blur then blur:Destroy() blur=nil end
+ if folder then folder:Destroy() folder=nil end
+end
+
+return B

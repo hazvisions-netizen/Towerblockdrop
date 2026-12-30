@@ -1,5 +1,6 @@
 -- DA-073 main menu (client). Shows on join; PLAY queues you for the next round. Works before any Signal state arrives.
 -- Panels: Profile, Settings and Shop are built here; Party and Daily Spin load FirstDrop.PartyPanel and SpinPanel.
+-- DA-085 polish: depth shadows, reactive buttons, panel pop-in. DA-086/087: hover and click sounds, menu music.
 local Players=game:GetService("Players")
 local TweenService=game:GetService("TweenService")
 local GuiService=game:GetService("GuiService")
@@ -8,12 +9,13 @@ local player=Players.LocalPlayer
 local F=game:GetService("ReplicatedStorage"):WaitForChild("FirstDrop")
 local signal=F:WaitForChild("Signal")
 local impact=require(F:WaitForChild("Impact"))
+local UISounds=require(F:WaitForChild("UISounds"))
 
 local S={
  ink=Color3.fromHex("20344B"),signal=Color3.fromHex("FFC83D"),paper=Color3.fromHex("F5F0E6"),
  action=Color3.fromHex("3867B5"),danger=Color3.fromHex("E45C42"),mint=Color3.fromHex("48E6CE"),
  pink=Color3.fromHex("FF91CB"),sky=Color3.fromHex("6EC6FF"),grey=Color3.fromHex("AEB8C0"),
- font=Enum.Font.FredokaOne,radius=10,
+ shadow=Color3.fromHex("0E1E2E"),font=Enum.Font.FredokaOne,radius=10,
 }
 local UNLOCKS={
  {key="Badge",name="Name Badge",level=2},
@@ -37,18 +39,57 @@ local function tween(o,t,goal)
  tw:Play()
  return tw
 end
+local function reduced() return player:GetAttribute("ReducedMotion")==true end
 local function label(parent,text,col,max,size)
  local l=new("TextLabel",{BackgroundTransparency=1,Font=S.font,Text=text,TextColor3=col,TextScaled=true,Size=size or UDim2.new(1,0,0,30)},parent)
  cap(l,max or 20)
  return l
 end
+-- White sheen: lighter at the top, fading out toward the bottom
+local function sheen(p)
+ return new("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.new(1,1,1)),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.72),NumberSequenceKeypoint.new(.55,.95),NumberSequenceKeypoint.new(1,1)})},p)
+end
+-- Dark rounded frame behind a control, offset down so it reads as depth
+local function shadowOf(parent,r)
+ local sh=new("Frame",{Name="Shadow",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.5,6),Size=UDim2.fromScale(1,1),BackgroundColor3=S.shadow,BackgroundTransparency=.55,BorderSizePixel=0,ZIndex=1},parent)
+ corner(sh,r)
+ return sh
+end
+-- Each control lives in a transparent wrapper so its shadow sits beside it without joining layouts
+local function wrap(b) return b.Parent end
+local function radius(b,u)
+ b:FindFirstChildOfClass("UICorner").CornerRadius=u
+ b.Parent:FindFirstChild("Shadow"):FindFirstChildOfClass("UICorner").CornerRadius=u
+end
 local function button(parent,text,bg,fg,max)
- local b=new("TextButton",{BackgroundColor3=bg,TextColor3=fg,Font=S.font,Text=text,TextScaled=true,AutoButtonColor=false,Selectable=true,Size=UDim2.new(1,0,0,52)},parent)
- corner(b,16) stroke(b) cap(b,max or 28)
+ local w=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,52)},parent)
+ local sh=shadowOf(w,16)
+ local b=new("TextButton",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1,1),BackgroundColor3=bg,TextColor3=fg,Font=S.font,Text=text,TextScaled=true,AutoButtonColor=false,Selectable=true,ZIndex=2},w)
+ corner(b,16) stroke(b) cap(b,max or 28) sheen(b)
  local sc=new("UIScale",{},b)
- b.MouseButton1Down:Connect(function() tween(sc,.08,{Scale=.95}) end)
- b.MouseButton1Up:Connect(function() tween(sc,.12,{Scale=1}) end)
- b.MouseLeave:Connect(function() tween(sc,.12,{Scale=1}) end)
+ local hovered,pressed=false,false
+ local running={}
+ local function anim(key,obj,goal)
+  if running[key] then running[key]:Cancel() end
+  local tw=TweenService:Create(obj,TweenInfo.new(.16,Enum.EasingStyle.Back,Enum.EasingDirection.Out),goal)
+  running[key]=tw
+  tw:Play()
+ end
+ local function render()
+  if running.color then running.color:Cancel() end
+  running.color=tween(b,.15,{BackgroundColor3=if hovered then bg:Lerp(Color3.new(1,1,1),.14) else bg})
+  if reduced() then return end
+  anim("scale",sc,{Scale=if pressed then .93 elseif hovered then 1.06 else 1})
+  anim("lift",b,{Position=UDim2.new(.5,0,.5,if hovered and not pressed then -3 else 0)})
+  anim("shadow",sh,{Position=UDim2.new(.5,0,.5,if pressed then 3 elseif hovered then 10 else 6),BackgroundTransparency=if pressed then .7 elseif hovered then .42 else .55})
+ end
+ b.MouseEnter:Connect(function() if b.Active then hovered=true UISounds.hover() render() end end)
+ b.SelectionGained:Connect(function() hovered=true UISounds.hover() render() end)
+ b.MouseLeave:Connect(function() hovered=false pressed=false render() end)
+ b.SelectionLost:Connect(function() hovered=false pressed=false render() end)
+ b.MouseButton1Down:Connect(function() if b.Active then pressed=true render() end end)
+ b.MouseButton1Up:Connect(function() pressed=false render() end)
+ b.Activated:Connect(function() UISounds.click() end)
  return b
 end
 local function clear(f)
@@ -56,7 +97,7 @@ local function clear(f)
 end
 local function row(parent,text,bg,alpha)
  local f=new("Frame",{Size=UDim2.new(1,0,0,44),BackgroundColor3=bg,BackgroundTransparency=alpha or 0,BorderSizePixel=0},parent)
- corner(f)
+ corner(f,12) sheen(f)
  label(f,text,S.ink,20,UDim2.new(1,-16,1,-8)).Position=UDim2.fromOffset(8,4)
  return f
 end
@@ -77,6 +118,14 @@ local gui=new("ScreenGui",{Name="MainMenu",ResetOnSpawn=false,IgnoreGuiInset=tru
 local hub=new("CanvasGroup",{Name="Hub",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
 local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.04,BorderSizePixel=0},hub)
 new("UIGradient",{Rotation=90,Color=ColorSequence.new(S.sky,S.mint)},backdrop)
+-- Faint rounded-square pattern and a light navy veil for depth
+local pattern=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,BorderSizePixel=0},backdrop)
+for i=0,4 do
+ for j=0,6 do
+  corner(new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale((i+.5)/5,(j+.5)/7),Size=UDim2.fromOffset(40,40),Rotation=12,BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.9,BorderSizePixel=0},pattern),8)
+ end
+end
+new("Frame",{Name="Veil",Size=UDim2.fromScale(1,1),BackgroundColor3=S.ink,BackgroundTransparency=.86,BorderSizePixel=0},backdrop)
 
 -- Looping tweens pause while ReducedMotion is on
 local loops={}
@@ -86,7 +135,7 @@ local function loop(o,t,goal)
  table.insert(loops,tw)
 end
 local function applyMotion()
- local still=player:GetAttribute("ReducedMotion")==true
+ local still=reduced()
  for _,tw in loops do if still then tw:Pause() else tw:Play() end end
 end
 player:GetAttributeChangedSignal("ReducedMotion"):Connect(applyMotion)
@@ -98,28 +147,35 @@ for i,d in {{.12,.18,44,S.pink,true},{.86,.2,56,S.signal,false},{.18,.8,64,S.min
  loop(f,5+i,{Position=UDim2.fromScale(d[1]+.03,d[2]-.04)})
 end
 
-local title=new("TextLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.15),Size=UDim2.new(.92,0,0,96),BackgroundTransparency=1,Font=S.font,Text="DROP ANYTHING!",TextColor3=S.signal,TextScaled=true,Rotation=-4},hub)
+-- Title with a navy drop-shadow copy behind it, gentle bob and wobble
+local titleShadow=new("TextLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,5,.15,5),Size=UDim2.new(.92,0,0,96),BackgroundTransparency=1,Font=S.font,Text="DROP ANYTHING!",TextColor3=S.ink,TextScaled=true,Rotation=-4,ZIndex=1},hub)
+cap(titleShadow,64)
+local title=new("TextLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.15),Size=UDim2.new(.92,0,0,96),BackgroundTransparency=1,Font=S.font,Text="DROP ANYTHING!",TextColor3=S.signal,TextScaled=true,Rotation=-4,ZIndex=2},hub)
 textStroke(title,4)
 cap(title,64)
 loop(title,1.6,{Position=UDim2.new(.5,0,.15,-12)})
+loop(titleShadow,1.6,{Position=UDim2.new(.5,5,.15,-7)})
+loop(title,2.2,{Rotation=-2})
+loop(titleShadow,2.2,{Rotation=-2})
 
 local column=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.62),Size=UDim2.new(.92,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1},hub)
 new("UISizeConstraint",{MaxSize=Vector2.new(560,math.huge)},column)
-new("UIListLayout",{Padding=UDim.new(0,14),HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},column)
+new("UIListLayout",{Padding=UDim.new(0,16),HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},column)
 
 local play=button(column,"▶  PLAY",S.signal,S.ink,44)
-play.Size=UDim2.new(.7,0,0,76)
-play.LayoutOrder=1
-new("UISizeConstraint",{MinSize=Vector2.new(0,72),MaxSize=Vector2.new(440,100)},play)
+wrap(play).Size=UDim2.new(.7,0,0,76)
+wrap(play).LayoutOrder=1
+new("UISizeConstraint",{MinSize=Vector2.new(0,72),MaxSize=Vector2.new(440,100)},wrap(play))
+radius(play,UDim.new(0,22))
 
 -- Tile grid: 3 columns landscape, 2 portrait
 local grid=new("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=2},column)
-local gl=new("UIGridLayout",{CellSize=UDim2.fromOffset(100,100),CellPadding=UDim2.fromOffset(12,12),FillDirectionMaxCells=3,HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},grid)
+local gl=new("UIGridLayout",{CellSize=UDim2.fromOffset(100,100),CellPadding=UDim2.fromOffset(14,16),FillDirectionMaxCells=3,HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},grid)
 local function layoutGrid()
  local w=grid.AbsoluteSize.X
  if w<=0 then return end
  local cols=if gui.AbsoluteSize.X>gui.AbsoluteSize.Y then 3 else 2
- local cw=math.floor((w-12*(cols-1))/cols)
+ local cw=math.floor((w-14*(cols-1))/cols)
  gl.FillDirectionMaxCells=cols
  gl.CellSize=UDim2.fromOffset(cw,math.max(64,math.floor(cw/1.6)))
 end
@@ -128,10 +184,10 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutGrid)
 
 -- MENU pill to come back, top-left inside the safe area
 local menuBtn=button(gui,"☰ MENU",S.signal,S.ink,24)
-menuBtn.Size=UDim2.fromOffset(120,56)
-menuBtn.Position=UDim2.fromOffset(12,12)
-menuBtn.Visible=false
-menuBtn:FindFirstChildOfClass("UICorner").CornerRadius=UDim.new(0,28)
+wrap(menuBtn).Size=UDim2.fromOffset(120,56)
+wrap(menuBtn).Position=UDim2.fromOffset(12,12)
+wrap(menuBtn).Visible=false
+radius(menuBtn,UDim.new(0,28))
 
 local fade
 local function fadeHub(goal,t)
@@ -140,46 +196,83 @@ local function fadeHub(goal,t)
  return fade
 end
 local function showMenu()
- menuBtn.Visible=false
+ wrap(menuBtn).Visible=false
  hub.Visible=true
  hub.Interactable=true
  hub.GroupTransparency=1
  fadeHub(0,.25)
+ UISounds.music(true)
  if UIS.GamepadEnabled then GuiService.SelectedObject=play end
 end
 local function hideMenu()
  hub.Interactable=false
- menuBtn.Visible=true
+ wrap(menuBtn).Visible=true
+ UISounds.music(false)
  fadeHub(1,.2).Completed:Connect(function() if not hub.Interactable then hub.Visible=false end end)
 end
 
--- Modal panel
+-- Modal panel: card pops in with Back easing while the overlay fades; round close button
 local overlay=new("Frame",{Name="Panel",Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(0,0,0),BackgroundTransparency=.45,Visible=false,Active=true,BorderSizePixel=0},gui)
-local card=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(.9,.86),BackgroundColor3=S.ink,BorderSizePixel=0},overlay)
+local cardShadow=new("Frame",{Name="Shadow",AnchorPoint=Vector2.new(.5,.5),Position=UDim2.new(.5,0,.5,10),Size=UDim2.fromScale(.9,.86),BackgroundColor3=S.shadow,BackgroundTransparency=.5,BorderSizePixel=0,ZIndex=1},overlay)
+new("UISizeConstraint",{MaxSize=Vector2.new(420,520)},cardShadow)
+corner(cardShadow,20)
+local shadowScale=new("UIScale",{},cardShadow)
+local card=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(.9,.86),BackgroundColor3=S.ink,BorderSizePixel=0,ZIndex=2},overlay)
 new("UISizeConstraint",{MaxSize=Vector2.new(420,520)},card)
-corner(card,18) stroke(card)
+corner(card,20) stroke(card)
+new("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.fromHex("2C4866"),S.ink)},card)
+local cardScale=new("UIScale",{},card)
 local header=new("Frame",{Size=UDim2.new(1,0,0,56),BackgroundColor3=S.signal,BorderSizePixel=0},card)
-corner(header,18)
+corner(header,20)
+new("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.fromHex("FFE07A"),S.signal)},header)
 local ptitle=label(header,"",S.ink,28,UDim2.new(1,-84,1,-12))
 ptitle.Position=UDim2.fromOffset(16,6)
 ptitle.TextXAlignment=Enum.TextXAlignment.Left
 local closeBtn=button(header,"X",S.danger,S.paper)
-closeBtn.Size=UDim2.fromOffset(48,48)
-closeBtn.AnchorPoint=Vector2.new(1,.5)
-closeBtn.Position=UDim2.new(1,-4,.5,0)
+wrap(closeBtn).Size=UDim2.fromOffset(46,46)
+wrap(closeBtn).AnchorPoint=Vector2.new(1,.5)
+wrap(closeBtn).Position=UDim2.new(1,-6,.5,0)
+radius(closeBtn,UDim.new(.5,0))
 local body=new("ScrollingFrame",{Position=UDim2.fromOffset(12,68),Size=UDim2.new(1,-24,1,-80),BackgroundTransparency=1,BorderSizePixel=0,AutomaticCanvasSize=Enum.AutomaticSize.Y,CanvasSize=UDim2.new(),ScrollBarThickness=6},card)
 new("UIListLayout",{Padding=UDim.new(0,8),SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Center},body)
 
+local panelTweens={}
+local function stopPanel() for _,t in panelTweens do t:Cancel() end table.clear(panelTweens) end
+local function ease(o,t,goal,style,dir)
+ local tw=TweenService:Create(o,TweenInfo.new(t,style or Enum.EasingStyle.Quad,dir or Enum.EasingDirection.Out),goal)
+ table.insert(panelTweens,tw)
+ tw:Play()
+ return tw
+end
+local function popIn()
+ stopPanel()
+ overlay.Visible=true
+ if reduced() then overlay.BackgroundTransparency=.45 cardScale.Scale=1 shadowScale.Scale=1 return end
+ overlay.BackgroundTransparency=1
+ cardScale.Scale=.9
+ shadowScale.Scale=.9
+ ease(overlay,.2,{BackgroundTransparency=.45})
+ ease(cardScale,.34,{Scale=1},Enum.EasingStyle.Back)
+ ease(shadowScale,.34,{Scale=1},Enum.EasingStyle.Back)
+end
+local function popOut()
+ stopPanel()
+ if reduced() then overlay.Visible=false clear(body) return end
+ ease(cardScale,.15,{Scale=.9},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+ ease(shadowScale,.15,{Scale=.9},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+ ease(overlay,.15,{BackgroundTransparency=1}).Completed:Connect(function(state)
+  if state==Enum.PlaybackState.Completed then overlay.Visible=false clear(body) end
+ end)
+end
 local function openPanel(name,build)
  ptitle.Text=name
  clear(body)
  build(body)
- overlay.Visible=true
+ popIn()
  if UIS.GamepadEnabled then GuiService.SelectedObject=closeBtn end
 end
 local function closePanel()
- overlay.Visible=false
- clear(body)
+ popOut()
  if UIS.GamepadEnabled then GuiService.SelectedObject=play end
 end
 closeBtn.Activated:Connect(closePanel)
@@ -190,7 +283,8 @@ local function buildProfile(b)
  label(b,"Level "..p.level,S.signal,32,UDim2.new(1,0,0,40))
  local bar=new("Frame",{Size=UDim2.new(1,0,0,22),BackgroundColor3=S.paper,BackgroundTransparency=.6,BorderSizePixel=0},b)
  corner(bar,11)
- corner(new("Frame",{Size=UDim2.fromScale(math.clamp(p.into/p.needed,0,1),1),BackgroundColor3=S.mint,BorderSizePixel=0},bar),11)
+ local fill=new("Frame",{Size=UDim2.fromScale(math.clamp(p.into/p.needed,0,1),1),BackgroundColor3=S.mint,BorderSizePixel=0},bar)
+ corner(fill,11) sheen(fill)
  label(b,p.into.." / "..p.needed.." XP to next level",S.paper,20,UDim2.new(1,0,0,28))
  label(b,"Total XP: "..p.xp,S.paper,20,UDim2.new(1,0,0,28))
  label(b,"Wins: "..p.wins.."   Rounds: "..p.rounds,S.paper,20,UDim2.new(1,0,0,28))
@@ -207,7 +301,7 @@ local function buildSettings(b)
  local vol=button(b,"",S.action,S.paper)
  local function showVol() vol.Text="Volume: "..math.round(impact.volume*100).."%" end
  showVol()
- vol.Activated:Connect(function() impact.volumeStep() showVol() end)
+ vol.Activated:Connect(function() impact.volumeStep() showVol() UISounds.refresh() end)
  local motion=button(b,"",S.action,S.paper)
  local function showMotion() motion.Text="Reduced motion: "..(if player:GetAttribute("ReducedMotion")==true then "On" else "Off") end
  showMotion()
@@ -226,7 +320,7 @@ local function buildShop(b)
  for _,name in PLACEHOLDERS do
   row(b,name,S.paper,0)
   local soon=button(b,"Coming soon",S.grey,S.ink,22)
-  soon.Size=UDim2.new(1,0,0,40)
+  wrap(soon).Size=UDim2.new(1,0,0,40)
   soon.Active=false
   soon.Selectable=false
  end
@@ -255,11 +349,19 @@ local tiles={
 for i,t in tiles do
  local b=button(grid,"",t[3],t[4],28)
  b.Name=t[1]
- b.LayoutOrder=i
- local g=label(b,t[2],t[4],40,UDim2.new(1,0,.5,0))
- g.Position=UDim2.fromScale(0,.06)
+ wrap(b).LayoutOrder=i
+ radius(b,UDim.new(0,20))
+ -- soft white circular badge holding the glyph
+ local badge=new("Frame",{AnchorPoint=Vector2.new(.5,0),Position=UDim2.fromScale(.5,.08),Size=UDim2.fromScale(.46,.46),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.12,BorderSizePixel=0,ZIndex=3},b)
+ new("UICorner",{CornerRadius=UDim.new(.5,0)},badge)
+ new("UIAspectRatioConstraint",{AspectRatio=1,AspectType=Enum.AspectType.FitWithinMaxSize},badge)
+ local g=label(badge,t[2],S.ink,40,UDim2.fromScale(.7,.7))
+ g.AnchorPoint=Vector2.new(.5,.5)
+ g.Position=UDim2.fromScale(.5,.5)
+ g.ZIndex=4
  local n=label(b,t[1],t[4],22,UDim2.new(.92,0,.26,0))
  n.Position=UDim2.fromScale(.04,.64)
+ n.ZIndex=3
  b.Activated:Connect(t[5])
 end
 task.defer(layoutGrid)
@@ -274,4 +376,5 @@ menuBtn.Activated:Connect(showMenu)
 
 signal:FireServer("Sync",0) -- ask for the private profile copy right away
 applyMotion()
+UISounds.music(true) -- the menu is visible on join
 if UIS.GamepadEnabled then GuiService.SelectedObject=play end

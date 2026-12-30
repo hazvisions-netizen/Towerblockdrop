@@ -1,0 +1,548 @@
+{
+  "commit": "4a44b00",
+  "watchedFields": [
+    "msFromContact",
+    "target",
+    "material",
+    "serverAlive",
+    "reduced",
+    "counterOnBreak",
+    "verdict"
+  ],
+  "sourceContactFrames": {
+    "old97": [
+      [
+        164,
+        5.468
+      ],
+      [
+        385,
+        12.849
+      ],
+      [
+        607,
+        20.266
+      ]
+    ],
+    "oldB97": [
+      [
+        162,
+        5.401
+      ],
+      [
+        383,
+        12.785
+      ],
+      [
+        605,
+        20.2
+      ]
+    ],
+    "new97": [
+      [
+        177,
+        5.887
+      ],
+      [
+        400,
+        13.337
+      ],
+      [
+        622,
+        20.737
+      ]
+    ],
+    "newB97": [
+      [
+        173,
+        5.784
+      ],
+      [
+        395,
+        13.183
+      ],
+      [
+        617,
+        20.583
+      ]
+    ]
+  },
+  "rounds": [
+    {
+      "round": 2,
+      "object": 1,
+      "frames": 227,
+      "meanMs": 16.665,
+      "p95Ms": 17.341,
+      "maxMs": 17.945,
+      "peak": 144,
+      "brokenByBay": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Wood",
+          0,
+          false,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          335,
+          "local",
+          "Wood",
+          0,
+          false,
+          "2 SMASHED",
+          ""
+        ],
+        [
+          669,
+          "local",
+          "Wood",
+          0,
+          false,
+          "3 SMASHED",
+          "PANCAKED!"
+        ]
+      ]
+    },
+    {
+      "round": 3,
+      "object": 2,
+      "frames": 224,
+      "meanMs": 16.662,
+      "p95Ms": 17.364,
+      "maxMs": 18.315,
+      "peak": 144,
+      "brokenByBay": [
+        3,
+        4,
+        4,
+        4,
+        4,
+        4
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Bamboo",
+          0,
+          false,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          334,
+          "local",
+          "Bamboo",
+          0,
+          false,
+          "2 SMASHED",
+          ""
+        ],
+        [
+          668,
+          "local",
+          "Bamboo",
+          0,
+          false,
+          "3 SMASHED",
+          "PANCAKED!"
+        ]
+      ]
+    },
+    {
+      "round": 4,
+      "object": 3,
+      "frames": 227,
+      "meanMs": 16.668,
+      "p95Ms": 17.38,
+      "maxMs": 18.073,
+      "peak": 144,
+      "brokenByBay": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Wood",
+          0,
+          false,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          334,
+          "local",
+          "Wood",
+          0,
+          false,
+          "2 SMASHED",
+          ""
+        ],
+        [
+          667,
+          "local",
+          "Wood",
+          0,
+          false,
+          "3 SMASHED",
+          ""
+        ],
+        [
+          1017,
+          "local",
+          "Wood",
+          0,
+          false,
+          "4 SMASHED",
+          ""
+        ],
+        [
+          1351,
+          "local",
+          "Wood",
+          0,
+          false,
+          "5 SMASHED",
+          ""
+        ],
+        [
+          1701,
+          "local",
+          "Wood",
+          0,
+          false,
+          "6 SMASHED",
+          ""
+        ],
+        [
+          2034,
+          "local",
+          "Wood",
+          0,
+          false,
+          "7 SMASHED",
+          ""
+        ],
+        [
+          2368,
+          "local",
+          "Wood",
+          0,
+          false,
+          "8 SMASHED",
+          "PANCAKED!"
+        ]
+      ]
+    },
+    {
+      "round": 5,
+      "object": 4,
+      "frames": 226,
+      "meanMs": 16.661,
+      "p95Ms": 17.434,
+      "maxMs": 17.918,
+      "peak": 144,
+      "brokenByBay": [
+        3,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Rubber",
+          0,
+          false,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          333,
+          "local",
+          "Rubber",
+          0,
+          false,
+          "2 SMASHED",
+          ""
+        ],
+        [
+          667,
+          "local",
+          "Rubber",
+          0,
+          false,
+          "3 SMASHED",
+          "PANCAKED!"
+        ]
+      ]
+    },
+    {
+      "round": 6,
+      "object": 5,
+      "frames": 226,
+      "meanMs": 16.666,
+      "p95Ms": 17.486,
+      "maxMs": 17.678,
+      "peak": 112,
+      "brokenByBay": [
+        0,
+        3,
+        3,
+        3,
+        3,
+        3
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Concrete",
+          3,
+          false,
+          "",
+          "HELD!"
+        ]
+      ]
+    },
+    {
+      "round": 7,
+      "object": 6,
+      "frames": 225,
+      "meanMs": 16.666,
+      "p95Ms": 17.431,
+      "maxMs": 17.81,
+      "peak": 112,
+      "brokenByBay": [
+        1,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Steel",
+          1,
+          false,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          335,
+          "local",
+          "Steel",
+          1,
+          false,
+          "",
+          "CLUTCH!"
+        ]
+      ]
+    },
+    {
+      "round": 8,
+      "object": 3,
+      "frames": 224,
+      "meanMs": 16.742,
+      "p95Ms": 17.588,
+      "maxMs": 37.786,
+      "peak": 144,
+      "brokenByBay": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "watched": [
+        [
+          1,
+          "local",
+          "Wood",
+          0,
+          false,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          334,
+          "local",
+          "Wood",
+          0,
+          false,
+          "2 SMASHED",
+          ""
+        ],
+        [
+          670,
+          "local",
+          "Wood",
+          0,
+          false,
+          "3 SMASHED",
+          ""
+        ],
+        [
+          1019,
+          "bot",
+          "Wood",
+          0,
+          false,
+          "4 SMASHED",
+          ""
+        ],
+        [
+          1352,
+          "bot",
+          "Wood",
+          0,
+          false,
+          "5 SMASHED",
+          ""
+        ],
+        [
+          1701,
+          "bot",
+          "Wood",
+          0,
+          false,
+          "6 SMASHED",
+          ""
+        ],
+        [
+          2035,
+          "local",
+          "Wood",
+          0,
+          false,
+          "7 SMASHED",
+          ""
+        ],
+        [
+          2369,
+          "local",
+          "Wood",
+          0,
+          false,
+          "8 SMASHED",
+          "PANCAKED!"
+        ]
+      ]
+    },
+    {
+      "round": 9,
+      "object": 3,
+      "frames": 224,
+      "meanMs": 16.666,
+      "p95Ms": 17.4,
+      "maxMs": 17.669,
+      "peak": 0,
+      "brokenByBay": [
+        8,
+        8,
+        8,
+        8,
+        8,
+        8
+      ],
+      "watched": [
+        [
+          0,
+          "local",
+          "Wood",
+          0,
+          true,
+          "1 SMASHED",
+          ""
+        ],
+        [
+          334,
+          "local",
+          "Wood",
+          0,
+          true,
+          "2 SMASHED",
+          ""
+        ],
+        [
+          666,
+          "local",
+          "Wood",
+          0,
+          true,
+          "3 SMASHED",
+          ""
+        ],
+        [
+          1017,
+          "local",
+          "Wood",
+          0,
+          true,
+          "4 SMASHED",
+          ""
+        ],
+        [
+          1350,
+          "local",
+          "Wood",
+          0,
+          true,
+          "5 SMASHED",
+          ""
+        ],
+        [
+          1700,
+          "local",
+          "Wood",
+          0,
+          true,
+          "6 SMASHED",
+          ""
+        ],
+        [
+          2034,
+          "local",
+          "Wood",
+          0,
+          true,
+          "7 SMASHED",
+          ""
+        ],
+        [
+          2367,
+          "local",
+          "Wood",
+          0,
+          true,
+          "8 SMASHED",
+          "PANCAKED!"
+        ]
+      ]
+    }
+  ]
+}

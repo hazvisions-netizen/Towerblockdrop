@@ -1,0 +1,35 @@
+-- Studio-only developer testing mode (DA-033). Live servers keep the inert defaults below.
+-- Use from the server: game.ServerStorage.DropDev:Invoke(command, ...). Clients cannot reach ServerStorage.
+local Tower=require(game.ReplicatedStorage.FirstDrop.Tower)
+local Dev={scale=1,object=nil}
+function Dev.init(r)
+ if not game:GetService("RunService"):IsStudio() then return end
+ local bots,cmds=0,{}
+ -- Bots are plain tables in the queue, so they take plots, build, auto-ready and score like players.
+ function cmds.bot(stack)
+  bots+=1
+  local s={} for _,k in stack or {"Wood"} do Tower.edit(s,k) end
+  local b={UserId=-1000-bots,Name="Bot"..bots}
+  r.design[b]=s
+  table.insert(r.queue,b)
+  return b.UserId,s
+ end
+ function cmds.clearbots()
+  for i=#r.queue,1,-1 do local b=r.queue[i] if type(b)=="table" then r.design[b]=nil table.remove(r.queue,i) end end
+  bots=0
+  return true
+ end
+ function cmds.object(n) Dev.object=n return n end -- payload index into Objects, nil = random
+ function cmds.speed(k) Dev.scale=1/math.max(k or 1,.01) return Dev.scale end -- applies from the next phase
+ function cmds.skip() r.state.deadline=0 return r.state.phase end
+ function cmds.state() return r.state end
+ local f=Instance.new("BindableFunction")
+ f.Name="DropDev"
+ f.OnInvoke=function(cmd,...)
+  local c=cmds[cmd]
+  if not c then return "commands: bot, clearbots, object, speed, skip, state" end
+  return c(...)
+ end
+ f.Parent=game:GetService("ServerStorage")
+end
+return Dev

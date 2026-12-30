@@ -76,17 +76,19 @@ return function(state,uid)
   local mine=r and r.id==uid
   local won=r and state.phase=="RESULTS" and r.rank==1 and r.hit.alive>0
   local accent=if won then gold elseif mine then "FFD455" elseif r then "2359AC" else "69798E"
+  local gear=if mine and state.profile then state.profile.equipped or {} else {}
+  if gear.Trim and not won then accent="48E6CE" end
   b.trim.Color=Color3.fromHex(accent)
   b.tag.Enabled=r~=nil
   if not r then continue end
-  b.label.Text=(if won then "★ " else "")..(if mine then "YOU" elseif #r.name>13 then r.name:sub(1,12).."…" else r.name)
+  b.label.Text=(if gear.Badge then "◆ " else "")..(if won then "★ " else "")..(if mine then "YOU" elseif #r.name>13 then r.name:sub(1,12).."…" else r.name)
   b.label.TextColor3=Color3.fromHex(if won or mine then navy else white)
   b.label.BackgroundColor3=b.trim.Color
   if won and previous~="RESULTS" and not impact.reduced then
    for _,side in {-1,1} do
     for k=1,math.min(12,math.floor(24/winners)) do
      local pos=plots[i]+V(6.5*side,1,k%5-2)
-     local p=box(pos,V(.46,.86,.16),({gold,orange,white})[k%3+1])
+     local p=box(pos,V(.46,.86,.16),(if gear.Burst then {"48E6CE","FF91CB",white} else {gold,orange,white})[k%3+1])
      p.CastShadow=false
      local endPos=pos+V(side*(k%4-1),7+k*.9,2)
      game:GetService("TweenService"):Create(p,TweenInfo.new(.48+k*.045,Enum.EasingStyle.Quad),{

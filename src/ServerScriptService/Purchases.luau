@@ -36,7 +36,11 @@ local function service(store,grant,isEnabled,opts)
   if type(rec)=="table" and rec.granted then return "PurchaseGranted" end
   -- Grant before recording: if the grant fails nothing is recorded and Roblox retries.
   -- The entitlement grant must itself be idempotent per PurchaseId (passed as the third argument).
-  local granted=retry(function() grant(player,cosmetic,info.PurchaseId) end,pause)
+  -- DA-072 contract: grant must return true on success; nil, false or a throw all mean failure (stays retryable).
+  local granted=retry(function()
+   local ok,why=grant(player,cosmetic,info.PurchaseId)
+   if ok~=true then error(why or "grant did not confirm") end
+  end,pause)
   if not granted then return "NotProcessedYet" end
   local recorded=retry(function()
    return store:UpdateAsync(key,function(old)

@@ -69,8 +69,9 @@ local live
 if CONFIG.ENABLED and RunService:IsRunning() then
  local market=game:GetService("MarketplaceService")
  local store=game:GetService("DataStoreService"):GetDataStore("DropPurchases")
- -- shortcut: entitlement API (DA-052/DA-062) not connected yet, so grants fail and receipts stay retryable.
- local function grant() error("entitlement API not connected") end
+ -- Ben's Progression.grant(player,key) is idempotent (owned[key]=true) and returns a snapshot on success.
+ local prog=require(script.Parent.Progression)
+ local function grant(player,cosmetic) return prog.grant(player,cosmetic)~=nil end
  live=service(store,grant,nil,{marketplace=market})
  market.ProcessReceipt=function(info) return Enum.ProductPurchaseDecision[live.processReceipt(info)] end
 end

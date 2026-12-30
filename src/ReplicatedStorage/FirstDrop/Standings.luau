@@ -47,7 +47,7 @@ return function(gui,tile,style)
   local build=s.phase=="BUILDING" and gui.Build.Visible
   local y=if build then 76 else 12
   toggle.Position=if portrait then (if build then UDim2.fromOffset(10,y) else UDim2.new(1,-110,0,y)) else UDim2.new(1,-112,0,y)
-  toggle.Size=UDim2.fromOffset(98,44)
+  toggle.Size=UDim2.fromOffset(98,49)
   board.Visible=toggle.Visible and open
   if not board.Visible then previous=nil return end
   local h=if compact then 16 elseif portrait then 16 elseif phone then 21 else 27

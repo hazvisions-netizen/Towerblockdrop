@@ -17,6 +17,10 @@ local Tween=game:GetService("TweenService")
 local function pop(b,scale)
  if impact.reduced then return end
  local u=b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",b)
+ if b:IsA("TextButton") then
+  local side=math.min(b.AbsoluteSize.X,b.AbsoluteSize.Y)
+  scale=math.clamp(scale,math.min(1,44*u.Scale/math.max(side,1)),1)
+ end
  u.Scale=scale
  Tween:Create(u,TweenInfo.new(.24,Enum.EasingStyle.Back),{Scale=1}):Play()
 end
@@ -133,7 +137,7 @@ return function(send,move)
  for i,label in {"‹ PREV","ARENA","NEXT ›"} do
   local b=tile(nav,label,if i==2 then gold else navy,if i==2 then navy else cream,17,function() move(i-2) end)
   b.Position=UDim2.fromScale((i-1)/3,0)
-  b.Size=UDim2.new(1/3,-5,0,44)
+  b.Size=UDim2.new(1/3,-5,0,49)
  end
  build.Visible=false
  local function draw(s,target)
@@ -155,7 +159,7 @@ return function(send,move)
   collection(s,short)
   head.Visible=not fall and not gui.Collection.Visible
   nav.Visible=not building and #s.rows>0 and not gui.Collection.Visible
-  nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,44)
+  nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,49)
   nav.Position=UDim2.new(if short then .26 else .5,0,1,-8)
   nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
   watching.Visible=not fall and not reveal
@@ -225,8 +229,8 @@ return function(send,move)
     item.line.Color=color(if selected then gold else navy)
     item.line.Thickness=if selected then 4 else 2
    end
-   at(build.Undo,5,bh+12,bw*.23-10,44)
-   at(build.Reset,bw*.23+5,bh+12,bw*.23-10,44)
+   at(build.Undo,5,bh+9,bw*.23-10,49)
+   at(build.Reset,bw*.23+5,bh+9,bw*.23-10,49)
    at(build.Ready,bw*.46+5,bh+9,bw*.54-10,49)
    if entering then pop(build.Ready,.76) end
    return

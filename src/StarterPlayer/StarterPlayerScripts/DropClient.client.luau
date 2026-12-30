@@ -21,7 +21,7 @@ lighting.ShadowSoftness=.48
 lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
 local decorate=require(F:WaitForChild("YardDetail"))
 local state
-local draw=require(F:WaitForChild("HUD"))(function(key)
+local draw,hud=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
 end,function(delta)
  if state then view.move(state,delta) view.apply(state,true) end
@@ -64,7 +64,7 @@ signal.OnClientEvent:Connect(function(nextState)
  hints.show(state,game.Players.LocalPlayer:WaitForChild("PlayerGui"))
 end)
 signal:FireServer("Sync")
-local elapsed=0
+local elapsed,lastSize=0,nil
 game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Camera.Value+1,function(dt)
  if not state then return end
  view.apply(state,false)
@@ -72,12 +72,15 @@ game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Ca
  if state.phase=="BUILDING" then
   local camera=workspace.CurrentCamera
   local size=camera.ViewportSize
-  local hud=me.PlayerGui:FindFirstChild("FirstDrop")
-  if hud and hud.Build.Visible and size.Y<510 then camera.FieldOfView=74
-  elseif size.X<640 and hud and hud.Standings.Visible then camera.FieldOfView=if size.Y<710 then 79 else 62 end
+  if hud.Build.Visible and size.Y<510 then camera.FieldOfView=74
+  elseif size.X<640 and hud.Standings.Visible then camera.FieldOfView=if size.Y<710 then 79 else 62 end
  end
  effects.step(state)
  impact.step(state,view.target,plots,me.UserId)
  elapsed+=dt
- if elapsed>.1 then elapsed=0 draw(state,view.target) end
+ if elapsed>.1 or lastSize~=hud.AbsoluteSize then
+  lastSize=hud.AbsoluteSize
+  elapsed=0
+  draw(state,view.target)
+ end
 end)

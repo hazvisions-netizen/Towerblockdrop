@@ -271,12 +271,5 @@ return function(send,move)
    end
   else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
  end
- local snapshot,watched
- gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
-  if snapshot then draw(snapshot,watched) end
- end)
- return function(s,target)
-  snapshot,watched=s,target
-  draw(s,target)
- end
+ return draw,gui
 end

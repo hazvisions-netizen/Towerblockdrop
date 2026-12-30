@@ -5,6 +5,11 @@ local view=require(F:WaitForChild("View"))
 local effects=require(F:WaitForChild("Effects"))
 local hints=require(F:WaitForChild("Hints"))
 local impact=require(F:WaitForChild("Impact"))
+local function motion()
+ impact.reduced=me:GetAttribute("ReducedMotion")==true
+end
+me:GetAttributeChangedSignal("ReducedMotion"):Connect(motion)
+motion()
 local plots=require(F.Plots)
 local lighting=game:GetService("Lighting")
 lighting.ClockTime=14
@@ -16,7 +21,7 @@ lighting.ShadowSoftness=.48
 lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
 local decorate=require(F:WaitForChild("YardDetail"))
 local state
-local draw=require(F:WaitForChild("HUD"))(function(key)
+local draw,hud=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
 end,function(delta)
  if state then view.move(state,delta) view.apply(state,true) end
@@ -59,12 +64,23 @@ signal.OnClientEvent:Connect(function(nextState)
  hints.show(state,game.Players.LocalPlayer:WaitForChild("PlayerGui"))
 end)
 signal:FireServer("Sync")
-local elapsed=0
+local elapsed,lastSize=0,nil
 game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Camera.Value+1,function(dt)
  if not state then return end
  view.apply(state,false)
+ -- Leave room for the deck and expanded scores without changing the drop camera.
+ if state.phase=="BUILDING" then
+  local camera=workspace.CurrentCamera
+  local size=camera.ViewportSize
+  if hud.Build.Visible and size.Y<510 then camera.FieldOfView=74
+  elseif size.X<640 and hud.Standings.Visible then camera.FieldOfView=if size.Y<710 then 79 else 62 end
+ end
  effects.step(state)
  impact.step(state,view.target,plots,me.UserId)
  elapsed+=dt
- if elapsed>.1 then elapsed=0 draw(state,view.target) end
+ if elapsed>.1 or lastSize~=hud.AbsoluteSize then
+  lastSize=hud.AbsoluteSize
+  elapsed=0
+  draw(state,view.target)
+ end
 end)

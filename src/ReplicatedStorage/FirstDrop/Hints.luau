@@ -10,6 +10,7 @@ local TEXT={
 local DELAY=4
 local style=require(script.Parent.Style)
 local navy,gold,cream=Color3.fromHex(style.ink),Color3.fromHex(style.signal),Color3.fromHex(style.paper)
+local replay=false
 local seen,started=false,false
 local screen,card,index,token
 local advance
@@ -39,8 +40,14 @@ local function ensure(gui)
  card=Instance.new("TextButton")
  card.Name="Hint"
  card.AnchorPoint=Vector2.new(.5,1)
- card.Position=UDim2.new(.5,0,1,-124)
- card.Size=UDim2.new(.9,0,0,56)
+ local function fit()
+  local short=screen.AbsoluteSize.Y<510
+  card.AnchorPoint=Vector2.new(if short then 0 else .5,1)
+  card.Position=if short then UDim2.new(0,8,1,-10) else UDim2.new(.5,0,1,-188)
+  card.Size=if short then UDim2.fromOffset(126,90) else UDim2.new(.9,0,0,44)
+ end
+ screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
+ fit()
  card.BackgroundColor3=navy
  card.BorderSizePixel=0
  card.AutoButtonColor=false
@@ -51,15 +58,17 @@ local function ensure(gui)
  card.Parent=screen
  Instance.new("UICorner",card).CornerRadius=UDim.new(0,10)
  Instance.new("UITextSizeConstraint",card).MaxTextSize=21
- Instance.new("UISizeConstraint",card).MaxSize=Vector2.new(480,56)
+ Instance.new("UISizeConstraint",card).MaxSize=Vector2.new(480,90)
  local stroke=Instance.new("UIStroke",card)
+ stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
  stroke.Color=gold
  stroke.Thickness=2
  card.Activated:Connect(finish)
 end
 function Hints.show(state,gui)
+ if user:GetAttribute('MenuOpen') then return end
  if seen then return end
- if state.profile and state.profile.rounds>0 then return finish() end
+ if not replay and state.profile and state.profile.rounds>0 then return finish() end
  local active=false
  for _,r in state.rows or {} do
   if r.id==user.UserId and not r.ready then active=true end
@@ -73,5 +82,16 @@ function Hints.show(state,gui)
   showAt(1)
  end
 end
+local function settings()
+ if user:GetAttribute("ResetHints") then
+  finish()
+  seen,started,replay=false,false,true
+  user:SetAttribute("ResetHints",nil)
+ end
+ if screen then screen.Enabled=not user:GetAttribute("MenuOpen") end
+end
+user:GetAttributeChangedSignal("ResetHints"):Connect(settings)
+user:GetAttributeChangedSignal("MenuOpen"):Connect(settings)
+settings()
 Hints.dismiss=finish
 return Hints

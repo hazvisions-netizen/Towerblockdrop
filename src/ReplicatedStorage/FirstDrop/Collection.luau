@@ -64,15 +64,21 @@ return function(gui,tile,style)
   panel.Visible=not panel.Visible
   if panel.Visible then require(script.Parent.Hints).dismiss() end
  end)
- open.Size=UDim2.fromOffset(82,44)
+ open.Size=UDim2.fromOffset(102,50)
+ open.UICorner.CornerRadius=UDim.new(.5,0)
+ open.Text="◆ GEAR"
+ local edge=Instance.new("UIStroke",open)
+ edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ edge.Thickness=3
+ edge.Color=Color3.fromHex(style.ink)
  open.Visible=false
  remote.OnClientEvent:Connect(function(p)
   if p then profile=p paint() else challenge.Text="Could not equip • Try again" end
  end)
  return function(s,compact)
-  open.Visible=s.phase=="BUILDING" and s.profile~=nil and s.profile.owned~=nil
+  open.Visible=s.phase=="BUILDING" and (gui.Build.Visible or panel.Visible) and s.profile~=nil and s.profile.owned~=nil
   if not open.Visible then panel.Visible=false return end
-  open.Position=if compact then UDim2.new(1,-88,0,98) else UDim2.fromOffset(6,86)
+  open.Position=UDim2.new(1,-114,0,12)
   local list=s.challenges and s.challenges.list
   if list~=daily then
    daily=list

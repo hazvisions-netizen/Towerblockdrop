@@ -36,7 +36,7 @@ local function join(p)
  end
  p.CharacterAdded:Connect(seat)
  if p.Character then task.spawn(seat,p.Character) end
- table.insert(queue,p)
+ -- DA-073: players join the queue from the main menu's PLAY button (Signal key "Play"), not on connect
  p:SetAttribute("DropWins",0)
  task.spawn(function()
   task.spawn(challenges.load,p)
@@ -65,6 +65,10 @@ remote.OnServerEvent:Connect(function(p,key,round)
   if t-(syncAt[p] or 0)<.5 then return end
   syncAt[p]=t
   private(p)
+  return
+ end
+ if key=="Play" then -- DA-073: main menu PLAY; idempotent, joins the next round
+  if not table.find(queue,p) then table.insert(queue,p) end
   return
  end
  if key:sub(1,6)=="Claim:" then -- DA-053: claim a finished daily challenge, any phase

@@ -107,14 +107,18 @@ return function(send,move)
   sub.TextColor3=color(navy)
   sub.Visible=true
   if build.Visible then
-   local cash=M.Budget-tower.cost(mine.stack)
-   title.Text="BUILD   /   "..secs.."s     •     "..cash.." CREDITS"
-   sub.Text=if #mine.stack==8 then "8 / 8 FLOORS   •   FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / 8 floors"
+   local cash=(s.rules and s.rules.budget or M.Budget)-tower.cost(mine.stack)
+   local lv=if s.profile then "LV "..s.profile.level else "BUILD"
+   title.Text=lv.."   /   "..secs.."s     •     "..cash.." CREDITS"
+   local rules=s.rules
+   local mode=if rules then rules.name else "STANDARD"
+   local limit=if rules then rules.limit else 8
+   sub.Text=mode.."   •   "..(if #mine.stack>=limit then #mine.stack.." / "..limit.." FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / "..limit.." floors")
    for key,b in buttons do
-    b.BackgroundColor3=color(if cash<M[key].cost or #mine.stack>=8 then "AEB8C0" else M[key].color)
+    b.BackgroundColor3=color(if cash<M[key].cost or #mine.stack>=limit then "AEB8C0" else M[key].color)
    end
   elseif phase=="BUILDING" then
-   title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"
+   title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"..(if s.rules then "   •   "..s.rules.name else "")
    sub.Text=viewing
   elseif phase=="OBJECT_REVEAL" or phase=="COUNTDOWN" then
    local name=objects[s.object].name
@@ -126,6 +130,12 @@ return function(send,move)
    sub.Visible=false
   elseif phase=="RESULTS" then
    title.Text,sub.Text=impact.result(s,mine,secs)
+   local profile=s.profile
+   if profile then
+    local gain=if profile.lastRound==s.round then "+"..profile.lastXP.." XP   " else ""
+    watching.Text=gain.."LV "..profile.level.."   "..profile.into.."/"..profile.needed.." XP"
+    sub.Text=sub.Text.."  •  Best "..profile.best.."  Wins "..profile.wins.."  Streak "..profile.streak
+   end
    if s.winners~="" then
     title.Text=(if s.winners:find(" + ",1,true) then "TIE" else "WIN").."  •  "..title.Text
     title.BackgroundColor3=color(gold)

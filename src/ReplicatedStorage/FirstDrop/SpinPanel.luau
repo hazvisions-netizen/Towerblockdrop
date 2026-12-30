@@ -22,47 +22,21 @@ return function(body,style,signal,getState)
  local holder=make("Frame",{BackgroundTransparency=1,Size=UDim2.new(0.9,0,0,240),LayoutOrder=1},body)
  make("UIAspectRatioConstraint",{AspectRatio=1,AspectType=Enum.AspectType.FitWithinMaxSize},holder)
  make("UISizeConstraint",{MaxSize=Vector2.new(260,260)},holder)
- -- A real pie wheel drawn into an EditableImage: six slices centred on each prize, white dividers, yellow rim.
- -- The image and its labels rotate together under a fixed pointer. Falls back to a plain disc if no image memory.
- local wheel=make("ImageLabel",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1,1),BackgroundTransparency=1,ScaleType=Enum.ScaleType.Fit},holder)
- local okImg,img=pcall(function() return game:GetService("AssetService"):CreateEditableImage({Size=Vector2.new(256,256)}) end)
- if okImg and img then
-  local N=256
-  local buf=buffer.create(N*N*4)
-  local cols={}
-  for i,hex in PALETTE do local c=Color3.fromHex(hex) cols[i]={c.R*255,c.G*255,c.B*255} end
-  local c,R=N/2,N/2-1
-  for y=0,N-1 do
-   for x=0,N-1 do
-    local dx,dy=x+.5-c,y+.5-c
-    local r=math.sqrt(dx*dx+dy*dy)
-    local o=(y*N+x)*4
-    if r<=R then
-     local rgb
-     if r>R-3 then rgb={32,52,75} -- navy outer edge
-     elseif r>R-14 then rgb={255,200,61} -- yellow rim
-     else
-      local ang=math.deg(math.atan2(dx,-dy))%360 -- clockwise from the top
-      local seg=math.floor((ang+30)/60)%6+1
-      local off=((ang+30)%60) -- distance in degrees from the slice's start edge
-      if math.min(off,60-off)*math.pi/180*r<1.6 and r>8 then rgb={255,255,255} else rgb=cols[seg] end
-     end
-     buffer.writeu8(buf,o,rgb[1]) buffer.writeu8(buf,o+1,rgb[2]) buffer.writeu8(buf,o+2,rgb[3]) buffer.writeu8(buf,o+3,255)
-    end
-   end
-  end
-  img:WritePixelsBuffer(Vector2.zero,Vector2.new(N,N),buf)
-  wheel.ImageContent=Content.fromObject(img)
-  conns[#conns+1]=body.Destroying:Connect(function() img:Destroy() end)
- else
-  wheel.BackgroundTransparency=0
-  wheel.BackgroundColor3=Color3.fromHex("F5F0E6")
-  make("UICorner",{CornerRadius=UDim.new(1,0)},wheel)
-  make("UIStroke",{Color=Color3.fromHex("FFC83D"),Thickness=6},wheel)
+ -- Pie wheel built from 1-degree spokes (no EditableImage needed): six slices centred on each prize,
+ -- white dividers and a yellow rim. Spokes, rim and labels sit in one Frame that rotates under a fixed pointer.
+ local wheel=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromHex("FFC83D"),BorderSizePixel=0},holder)
+ make("UICorner",{CornerRadius=UDim.new(1,0)},wheel)
+ make("UIStroke",{Color=Color3.fromHex("20344B"),Thickness=4},wheel)
+ local face=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(.9,.9),BackgroundTransparency=1},wheel)
+ for deg=0,359 do
+  local seg=math.floor(((deg+30)%360)/60)+1
+  local divider=(deg+30)%60==0
+  local pivot=make("Frame",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),Rotation=deg},face)
+  make("Frame",{AnchorPoint=Vector2.new(.5,1),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(if divider then .018 else .03,.5),BackgroundColor3=if divider then Color3.new(1,1,1) else Color3.fromHex(PALETTE[seg]),BorderSizePixel=0,ZIndex=if divider then 2 else 1},pivot)
  end
  for i=1,6 do
   local a=math.rad((i-1)*60)
-  make("TextLabel",{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5+.3*math.sin(a),.5-.3*math.cos(a)),Size=UDim2.fromScale(.26,.13),Rotation=(i-1)*60,Font=font,Text="+"..XP[i],TextScaled=true,TextColor3=if TEXT_DARK[i] then Color3.fromHex("20344B") else Color3.new(1,1,1),ZIndex=2},wheel)
+  make("TextLabel",{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5+.3*math.sin(a),.5-.3*math.cos(a)),Size=UDim2.fromScale(.26,.13),Rotation=(i-1)*60,Font=font,Text="+"..XP[i],TextScaled=true,TextColor3=if TEXT_DARK[i] then Color3.fromHex("20344B") else Color3.new(1,1,1),TextStrokeTransparency=if TEXT_DARK[i] then 1 else .6,ZIndex=3},wheel)
  end
  local hub=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(.24,.24),BackgroundColor3=Color3.fromHex("20344B"),ZIndex=3},holder)
  make("UICorner",{CornerRadius=UDim.new(1,0)},hub)

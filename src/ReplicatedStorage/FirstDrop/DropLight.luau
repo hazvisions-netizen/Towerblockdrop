@@ -85,7 +85,7 @@ function Light.step(s,base,top,t,now)
  local warm=k*(1-.88*dip)
  heat.FillTransparency=1-.76*burn
  heat.OutlineTransparency=1-warm*(.36+.64*burn)
- lamp(1,base+V(-9,53,-8),18,1.6*warm)
+ lamp(1,base+V(0,59,-8),18,1.6*warm)
  lamp(2,base+V(0,top*.68,-8),25,2*warm)
  lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base

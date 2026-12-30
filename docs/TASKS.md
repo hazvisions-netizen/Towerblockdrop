@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **Ben · DA-016/017 · temporary test probes only · 2026-12-30**.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,7 +19,7 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 | DA-013 | V0.1 | Arena baseline | Compare restored arena and six sightlines | P1 | Haz | CLAIMED | None | Six numbered pads, cranes and markings match, neighboring drops visible from overview | BuildYard, Plots, Parts | haz/DA-013-arena-baseline | Existing yard 576 descendants, restore untested | 2026-12-30 |
 | DA-014 | V0.1 | Shared milestone reviews | Document the workflow and archive retrospective evidence | P1 | Ben | COMPLETE | None | Index, agent rule, captions and test evidence verified on GitHub | AGENTS.md, reviews/ | ben/DA-014-milestone-reviews | Integrated 8eed661. Ben confirmed independent ChatGPT review of GitHub screenshots, testing notes and 29 s clip passed. Workflow only. | 2026-12-30 |
 | DA-015 | V0.1 | Plot lifecycle load | Live-test DA-009 gaps (from DA-009) | P1 | Unclaimed | UNCLAIMED | DA-009 | Late join mid-round waits for next round, rejoin keeps a clean slot, 3-6 clients get distinct plots, 7+ queue rotates fairly | Rounds, Plots | — | Code-reviewed in DA-009 only | 2026-12-30 |
-| DA-016 | V0.1.1 | Locked builder and target checks | From DA-003, test with a second client | P0 | Ben | CLAIMED | DA-009 | No edits after Ready while another builds, no foreign stack changes | Signal, Rounds | ben/DA-016-two-client | Solo only | 2026-12-30 |
+| DA-016 | V0.1.1 | Locked builder and target checks | From DA-003, test with a second client | P0 | Ben | IN_PROGRESS | DA-009 | No edits after Ready while another builds, no foreign stack changes | Signal, Rounds | ben/DA-016-two-client | Two-client session for DA-003, with timing observations for DA-017. | 2026-12-30 |
 | DA-017 | V0.1.1 | Timing edge checks | From DA-004, trace waiting, all-ready and first contact | P1 | Ben | CLAIMED | DA-009 | Empty server waits, all players ready advances once, first contact measured across clients | Rounds, Effects | ben/DA-016-two-client | Solo traces only | 2026-12-30 |
 | DA-018 | V0.1.1 | Zero-survivor placement | From DA-012, reproduce wipeout results | P1 | Unclaimed | UNCLAIMED | DA-007 | No winning placement or award for zero survivors | HUD, results | — | Solo #1 visible alongside NO SURVIVORS | 2026-12-30 |
 | DA-019 | V0.1 | Milestone review pack | Assemble the V0.1 review pack per reviews/README.md | P1 | Unclaimed | UNCLAIMED | DA-002, DA-003, DA-004, DA-005, DA-006, DA-007, DA-008, DA-009, DA-010, DA-011, DA-012, DA-013, DA-015, DA-016, DA-017, DA-018 | Versioned pack linked in the reviews index and verified on GitHub, solo vs multiplayer coverage stated honestly | reviews/ | — | Required by AGENTS.md, not started | 2026-12-30 |
@@ -71,3 +71,5 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · DA-011 Ben released 133893526452208 after saving unpublished version 5. HUD source is on ben/DA-011-mobile-layout pending reviewed integration. Preserve that change when syncing. DA-002 f6dc999, DA-003 4cdb4b5, DA-004 aa87ecf reports integrated.
 
 - 2026-12-30 · DA-011 integrated after independent review. Ben claims DA-016 and DA-017 as one test group for a single two-client session covering DA-003 and DA-004. Haz retains DA-005 through DA-008. Ben requests Haz’s explicit agreement here before any pre-DA-024 prototype. Proposed scope is a disposable branch only, client camera, reduced motion, compact results, volume and DA-025 audio plus DA-028 impact visuals. Ben proposes owning audio and one bounded Lighting & VFX assignment. No shared Studio edits, integration, physics, scoring or timing changes. Please confirm scope and coordinate Effects with DA-008, DA-007 with DA-012/018 and any later timing work separately. DA-027, extra content and persistence deferred. No approval assumed.
+
+- 2026-12-30 · Ben locked 133893526452208 for DA-016/017 StudioTestService probes only. No production source edits, no publishing or saved test scripts.

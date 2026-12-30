@@ -107,14 +107,17 @@ return function(send,move)
   sub.TextColor3=color(navy)
   sub.Visible=true
   if build.Visible then
-   local cash=M.Budget-tower.cost(mine.stack)
+   local cash=(s.rules and s.rules.budget or M.Budget)-tower.cost(mine.stack)
    title.Text="BUILD   /   "..secs.."s     •     "..cash.." CREDITS"
-   sub.Text=if #mine.stack==8 then "8 / 8 FLOORS   •   FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / 8 floors"
+   local rules=s.rules
+   local mode=if rules then rules.name else "STANDARD"
+   local limit=if rules then rules.limit else 8
+   sub.Text=mode.."   •   "..(if #mine.stack>=limit then #mine.stack.." / "..limit.." FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / "..limit.." floors")
    for key,b in buttons do
-    b.BackgroundColor3=color(if cash<M[key].cost or #mine.stack>=8 then "AEB8C0" else M[key].color)
+    b.BackgroundColor3=color(if cash<M[key].cost or #mine.stack>=limit then "AEB8C0" else M[key].color)
    end
   elseif phase=="BUILDING" then
-   title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"
+   title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"..(if s.rules then "   •   "..s.rules.name else "")
    sub.Text=viewing
   elseif phase=="OBJECT_REVEAL" or phase=="COUNTDOWN" then
    local name=objects[s.object].name

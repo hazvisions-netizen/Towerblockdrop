@@ -26,4 +26,20 @@ function Funnel.step(p,n)
  s.done[n]=true
  log(p,s.id,n)
 end
+-- DA-063: round outcome by mode and payload, and level-ups. Real players only (callers pass Player instances).
+local F1,F2,F3=Enum.AnalyticsCustomFieldKeys.CustomField01.Name,Enum.AnalyticsCustomFieldKeys.CustomField02.Name,Enum.AnalyticsCustomFieldKeys.CustomField03.Name
+local levels={}
+function Funnel.result(p,rulesId,payload,surviving,won)
+ if typeof(p)~="Instance" then return end
+ pcall(function() A:LogCustomEvent(p,"RoundResult",surviving,{[F1]=rulesId,[F2]=payload,[F3]=if won then "won" else "lost"}) end)
+end
+function Funnel.level(p,level)
+ if typeof(p)~="Instance" or type(level)~="number" then return end
+ local was=levels[p]
+ levels[p]=level
+ if was and level>was then
+  pcall(function() A:LogProgressionCompleteEvent(p,"PlayerLevel",was,"Level "..was) end)
+ end
+end
+P.PlayerRemoving:Connect(function(p) levels[p]=nil sessions[p]=nil end)
 return Funnel

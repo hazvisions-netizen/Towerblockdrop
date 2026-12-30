@@ -35,6 +35,7 @@ local function join(p)
  task.spawn(function()
   task.spawn(challenges.load,p)
   local s,err=prog.load(p)
+  if s then funnel.level(p,s.level) end
   if s then if p.Parent==P then private(p) end else warn("Progression load failed: "..tostring(err)) end
  end)
 end
@@ -126,8 +127,9 @@ local function round()
    local alive,won=row.hit.alive,row.rank==1 and row.hit.alive>0
    task.spawn(function()
     local s,err=prog.award(p,r,alive,won)
-    if s then if p.Parent==P then private(p) end else warn("Progression award failed: "..tostring(err)) end
+    if s then funnel.level(p,s.level) if p.Parent==P then private(p) end else warn("Progression award failed: "..tostring(err)) end
    end)
+   funnel.result(p,state.rules and state.rules.id or "standard",objects[state.object].name,alive,won) -- DA-063
    -- DA-053: daily challenge progress from the same authoritative result
    task.spawn(challenges.record,p,{round=r,surviving=alive,won=won,stack=table.clone(row.stack),rulesId=state.rules and state.rules.id or "standard"})
   end

@@ -57,10 +57,10 @@ local function step(dt)
  local cam=workspace.CurrentCamera
  if not cam then return end
  cam.CameraType=Enum.CameraType.Scriptable
- cam.FieldOfView=50
- if not reduced() then angle+=dt*.09 end
- local look=SPOT+V(0,14,0)
- cam.CFrame=CFrame.lookAt(look+V(math.sin(angle)*62,22,math.cos(angle)*62),look)
+ cam.FieldOfView=40
+ if not reduced() then angle+=dt*.07 end
+ local look=SPOT+V(0,13,0)
+ cam.CFrame=CFrame.lookAt(look+V(math.sin(angle)*46,15,math.cos(angle)*46),look)
 end
 
 function B.start()
@@ -72,7 +72,7 @@ function B.start()
  folder.Parent=workspace
  blur=Instance.new("BlurEffect")
  blur.Name="MenuBlur"
- blur.Size=10
+ blur.Size=16
  blur.Parent=workspace.CurrentCamera
  RunService:BindToRenderStep("MenuBackdrop",Enum.RenderPriority.Camera.Value+2,step)
  task.spawn(cycle,gen)

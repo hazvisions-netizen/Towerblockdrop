@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is **held by Haz** for DA-033, paths ServerScriptService/Rounds and ServerScriptService/DevMode (src/ServerScriptService/Rounds.server.luau, src/ServerScriptService/DevMode.luau), since 2026-12-30.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -36,7 +36,7 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is
 | DA-030 | V0.2 | Analytics funnel | Track round start, ready, finish and drop-off | P2 | Unclaimed | UNCLAIMED | DA-024 | AnalyticsService funnel events visible in the Creator Dashboard, no personal data | Rounds | — | Not started | 2026-12-30 |
 | DA-031 | V0.2 | Persistent wins decision | Decide whether wins persist or show on a leaderboard | P3 | Unclaimed | UNCLAIMED | None | Decision recorded in DECISIONS.md. Implementation, if any, becomes a new task | Rounds, DECISIONS | — | Would supersede "Temporary wins only" | 2026-12-30 |
 | DA-032 | V0.1 | Spawn seat fix | Seat players by slot instead of UserId mod 11 (from DA-022) | P2 | Unclaimed | UNCLAIMED | DA-022 | Six real players never share a spawn seat | Rounds | â€” | Defect found in DA-022. Rounds edit needs the place lock | 2026-12-30 |
-| DA-033 | V0.1.1 | Developer testing mode | Studio-only DevMode: bots, forced payload, time scale, phase skip for fast AI testing | P1 | Haz | IN_PROGRESS | None | Studio-only, inert on live servers, server-only access, bots fill plots and score, forced payload and speed work, no errors over repeated rounds | Rounds, DevMode | haz/DA-033-dev-mode | Requested by Haz | 2026-12-30 |
+| DA-033 | V0.1.1 | Developer testing mode | Studio-only DevMode: bots, forced payload, time scale, phase skip for fast AI testing | P1 | Haz | COMPLETE | None | Studio-only, inert on live servers, server-only access, bots fill plots and score, forced payload and speed work, no errors over repeated rounds | Rounds, DevMode | haz/DA-033-dev-mode | Solo Play (Haz): 5 bots plus 1 player filled plots 3,4,2,5,1,6, forced anvil used, speed 5 round 6.7 s vs about 31 s, Bot5 won, player wins stayed 0, skip moved BUILDING to OBJECT_REVEAL, invalid bot stacks trimmed by Tower rules, no console errors. Live inertness by code (RunService:IsStudio guard). Integrated on main | 2026-12-30 |
 
 V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be satisfied for integration. Claim isolated work autonomously per AGENTS.md. Record scope and open gates here, respect file ownership and locks, and move on after recording conflicts.
 
@@ -84,3 +84,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Haz took the place lock for DA-018 (HUD zero-survivor rank line, HUD.luau only).
 - 2026-12-30 · Haz released the place lock after DA-018. HUD exported to src on main.
 - 2026-12-30 · Haz took the place lock for DA-033 (Rounds hook lines and new DevMode module only).
+- 2026-12-30 · Haz released the place lock after DA-033. Rounds and DevMode exported to src on main.

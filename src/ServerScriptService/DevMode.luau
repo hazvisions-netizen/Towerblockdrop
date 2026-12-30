@@ -21,13 +21,18 @@ function Dev.init(r)
  end
  function cmds.object(n) Dev.object=n return n end -- payload index into Objects, nil = random
  function cmds.speed(k) Dev.scale=1/math.max(k or 1,.01) return Dev.scale end -- applies from the next phase
+ function cmds.rules(id) -- DA-039: force the next round's mode, nil = rotation
+  if id~=nil and not require(game.ReplicatedStorage.FirstDrop.RoundRules).get(id) then return "modes: standard, tight, highrise" end
+  Dev.nextRules=id
+  return id or "rotation"
+ end
  function cmds.skip() r.state.deadline=0 return r.state.phase end
  function cmds.state() return r.state end
  local f=Instance.new("BindableFunction")
  f.Name="DropDev"
  f.OnInvoke=function(cmd,...)
   local c=cmds[cmd]
-  if not c then return "commands: bot, clearbots, object, speed, skip, state" end
+  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state" end
   return c(...)
  end
  f.Parent=game:GetService("ServerStorage")

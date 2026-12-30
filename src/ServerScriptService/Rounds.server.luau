@@ -2,6 +2,7 @@ local F=game.ReplicatedStorage.FirstDrop
 local remote=F.Signal
 local P=game.Players
 local Tower=require(F.Tower)
+local RoundRules=require(F.RoundRules)
 local objects=require(F.Objects)
 local resolve=require(script.Parent.Damage)
 local score=require(script.Parent.Scoring)
@@ -50,7 +51,7 @@ remote.OnServerEvent:Connect(function(p,key,round)
  for _,row in rows do
   if row.id==p.UserId and not row.ready then
    if key=="Ready" and #row.stack>0 then row.ready=true funnel.step(p,3)
-   elseif not Tower.edit(row.stack,key) then return
+   elseif not Tower.edit(row.stack,key,state.rules) then return
    else funnel.step(p,2) end
    dirty=true -- flushed by the phase loop, at most one broadcast per tick
    return
@@ -80,6 +81,13 @@ while true do
  for i=1,math.min(#queue,6) do
   local p=queue[i]
   table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=type(p)=="table"})
+ end
+ local rules=RoundRules.get(dev.nextRules) or RoundRules.pick(state.round)
+ dev.nextRules=nil
+ state.rules={id=rules.id,name=rules.name,budget=rules.budget,limit=rules.limit}
+ for _,row in rows do
+  local cut=Tower.fit(row.stack,rules)
+  row.trimmed=if cut>0 then cut else nil
  end
  funnel.start(rows)
  phase("BUILDING",15)

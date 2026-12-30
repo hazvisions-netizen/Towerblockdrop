@@ -1,5 +1,6 @@
 -- Server-only. Every mutation commits against the latest record, never a cached replacement.
 local studio = game:GetService("RunService"):IsStudio()
+local unlock={Badge=2,Trim=3,Burst=4}
 local STEP = 100
 local function valid(n, max)
  return type(n)=="number" and n>=0 and n<=max and n%1==0
@@ -21,6 +22,10 @@ local function service(store,job,eligible,pause)
   if not p then return nil end
   local s={level=1+math.floor(p.xp/STEP),into=p.xp%STEP,needed=STEP}
   for _,k in {"xp","wins","rounds","best","streak","bestStreak"} do s[k]=p[k] end
+  s.owned={} s.equipped={}
+  for key,level in unlock do
+   if s.level>=level then s.owned[key]=true s.equipped[key]=true end
+  end
   for _,h in p.history do
    if h.job==job then s.lastRound=h.round s.lastXP=h.xp break end
   end

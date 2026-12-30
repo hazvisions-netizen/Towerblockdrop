@@ -3,7 +3,7 @@ local FX=require(script.Parent.ImpactFX)
 local Light=require(script.Parent.DropLight)
 local I={volume=.65,reduced=false}
 local V=Vector3.new
-local library={tick="volume_slider.ogg",air="action_falling.ogg",snap="action_footsteps_plastic.mp3",thud="action_jump_land.mp3",boom="impact_explosion_03.mp3",spring="action_jump.mp3"}
+local library={tick="volume_slider.ogg",thud="action_jump_land.mp3",spring="action_jump.mp3"}
 local sounds={}
 for key,file in library do
  local s=Instance.new("Sound")
@@ -18,20 +18,17 @@ local function play(key,pitch,gain)
  s.Volume=gain*I.volume
  s.PlaybackSpeed=pitch
  s.TimePosition=0
- if key=="snap" then s.PlaybackRegionsEnabled=true s.PlaybackRegion=NumberRange.new(0,.23) end
  s:Play()
 end
 function I.volumeStep()
  I.volume=if I.volume==0 then .35 elseif I.volume==.35 then .65 elseif I.volume==.65 then 1 else 0
  for _,s in sounds do s.Volume=(s:GetAttribute("Gain") or 0)*I.volume end
 end
-local tones={Bamboo={"snap",1.48},Wood={"snap",.8},Brick={"snap",1.65},Rubber={"spring",1.25},Concrete={"boom",1.35},Steel={"tick",.59}}
 local phase,tickNumber,round
-local emitted,settled={},{}
+local emitted={}
 local function reset()
  FX.clear()
  table.clear(emitted)
- table.clear(settled)
  for _,s in sounds do s:Stop() end
  tickNumber=nil
 end
@@ -43,9 +40,6 @@ function I.step(s,target,plots,uid)
   phase=s.phase
   if phase=="RESET" then reset()
   elseif phase=="OBJECT_REVEAL" then play("thud",.85,.38)
-  elseif phase=="DROP" and dt<.35 then
-   play("snap",1.45,.64)
-   play("air",1.55,.27)
   elseif phase=="RESULTS" then
    -- Long impact tails can outlast the drop at accelerated round speeds.
    for _,sound in sounds do sound:Stop() end
@@ -74,19 +68,10 @@ function I.step(s,target,plots,uid)
  FX.fall(if s.drop then dt else -1)
  FX.watch(if phase=="DROP" or phase=="RESOLUTION" then target else nil,I.reduced)
  if phase~="DROP" or dt<1.17 then return end
- if sounds.air.IsPlaying then sounds.air:Stop() end
  local layer=math.floor((dt-1.17)/.34)
- local audible=target
- if target==0 then
-  audible=s.rows[1] and s.rows[1].id
-  for _,r in s.rows do if r.id==uid then audible=uid break end end
- end
+ -- DropSounds owns release, contact and break audio.
  for _,r in s.rows do
   local n=#r.stack
-  if r.id==audible and not settled[r.id] and n>r.hit.alive and dt>=1.17+(n-r.hit.alive)*.34+.23 then
-   settled[r.id]=true
-   play("snap",.62,.27)
-  end
   if emitted[r.id]==layer or layer>n-r.hit.alive then continue end
   emitted[r.id]=layer
   local h=n-layer
@@ -96,18 +81,6 @@ function I.step(s,target,plots,uid)
    FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced,
     layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1),s.drop+1.17+layer*.34)
   end
-  if r.id~=audible then continue end
-  if layer==0 then
-   play("thud",(({1.32,.86,.56,.72,1.02,.62})[s.object] or .8),.85)
-   if s.object==2 then play("spring",.66,.4) end
-   if s.object==3 then play("boom",.68,.55) elseif s.object==4 then play("tick",.48,.56) end
-  end
-  if material then
-   local tone=tones[material]
-   play(tone[1],tone[2],if broken then .67 else .36)
-   if broken and tone[1]~="snap" then play("snap",1.1,.34) end
-  end
-  if h==0 and n>0 then play("boom",.63,.39) end
  end
 end
 

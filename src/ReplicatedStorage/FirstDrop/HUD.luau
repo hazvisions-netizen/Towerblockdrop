@@ -1,6 +1,7 @@
 local F=script.Parent
 local M=require(F.Materials)
 local impact=require(F.Impact)
+local sounds=require(F.UISounds)
 local objects=require(F.Objects)
 local tower=require(F.Tower)
 local user=game.Players.LocalPlayer
@@ -53,8 +54,24 @@ local function tile(parent,name,bg,fg,cap,action)
  pad.PaddingLeft=UDim.new(0,4)
  pad.PaddingRight=UDim.new(0,4)
  if action then
-  p.Activated:Connect(action)
-  p.MouseButton1Down:Connect(function() pop(p,.91) end)
+  local scale=Instance.new("UIScale",p)
+  local pressed
+  local function release()
+   if pressed then pop(p,pressed) pressed=nil end
+  end
+  p.MouseButton1Down:Connect(function()
+   if impact.reduced then return end
+   local side=math.min(p.AbsoluteSize.X,p.AbsoluteSize.Y)
+   pressed=math.clamp(44*scale.Scale/math.max(side,1),.86,1)
+   Tween:Create(scale,TweenInfo.new(.03),{Scale=pressed}):Play()
+  end)
+  p.MouseLeave:Connect(release)
+  p.MouseButton1Up:Connect(release)
+  p.Activated:Connect(function()
+   release()
+   sounds.click()
+   action()
+  end)
  end
  return p
 end
@@ -88,10 +105,30 @@ end
 local sub=tile(head,"Info",gold,navy,19)
 local cash=tile(head,"Credits",gold,navy,32)
 edge(cash,navy)
+local mode=tile(cash,"Mode",gold,navy,13)
+mode.BackgroundTransparency=1
+mode.Position=UDim2.new(0,0,1,0)
+mode.Size=UDim2.new(1,0,0,14)
+mode.UIPadding:Destroy()
+cash.UIPadding.PaddingBottom=UDim.new(0,14)
+local function reject(b)
+ if cash.BackgroundColor3~=color(gold) then return end
+ cash.BackgroundColor3=color(style.danger)
+ task.delay(.26,function() cash.BackgroundColor3=color(gold) end)
+ if impact.reduced then return end
+ b.Rotation=-5
+ Tween:Create(b,TweenInfo.new(.055,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,1,true),{Rotation=5}):Play()
+ task.delay(.23,function() b.Rotation=0 end)
+end
 local info=tile(head,"Stats",navy,cream,18)
 local build=bar("Build",740,178,false)
 local nav=bar("Watch",338,44,false)
 local watching=tile(nav,"Target",navy,cream,16)
+local summary=tile(nav,"Summary",navy,cream,17)
+summary.TextWrapped=false
+local function compact(n)
+ return if n>=1000000 then math.floor(n/1000000).."M" elseif n>=10000 then math.floor(n/1000).."k" else tostring(n)
+end
 local collection=require(F.Collection)(gui,tile,style)
 local scores=require(F.Standings)(gui,tile,style)
 local icons={117974697444581,118037544353299,94257214044435,99050481353721,132085198838334,95847248369246}
@@ -105,7 +142,11 @@ local buttons={}
 return function(send,move)
  for i,key in M.Order do
   local m=M[key]
-  local b=tile(build,key,m.color,navy,18,function() send(key) end)
+  local b
+  b=tile(build,key,m.color,navy,18,function()
+   if amount<m.cost then reject(b) return end
+   if not buttons[i].full then send(key) end
+  end)
   b.Text=""
   b.UIPadding:Destroy()
   local icon=Instance.new("ImageLabel",b)
@@ -162,6 +203,8 @@ return function(send,move)
   nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,49)
   nav.Position=UDim2.new(if short then .26 else .5,0,1,-8)
   nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
+  summary.Visible=false
+  watching.TextWrapped=true
   watching.Visible=not fall and not reveal
   watching.Size=UDim2.new(1,-5,0,24)
   watching.Position=UDim2.fromOffset(0,-28)
@@ -184,6 +227,7 @@ return function(send,move)
   at(title,cx-tw/2,6,tw,th)
   if building then
    local stack,rules=mine.stack,s.rules
+   mode.Text=rules.name
    local left=rules.budget-tower.cost(stack)
    title.Text=tostring(secs)
    title.TextColor3=color(if secs<=3 then gold else cream)
@@ -218,14 +262,14 @@ return function(send,move)
     local selected=stack[#stack]==key
     local b=item.b
     at(b,(i-1)*bw/6+4,0,bw/6-8,bh)
-    b.Interactable=not locked
-    b.BackgroundColor3=color(if locked then cream else m.color)
+    item.full=full
+    b.BackgroundColor3=color(if locked then "B7BEC5" else m.color)
     item.pic.ImageTransparency=if locked then .65 else 0
-    item.cost.Text=(if locked then "× " else "¢ ")..m.cost
+    item.cost.Text="¢ "..m.cost
     item.text.BackgroundColor3=color(if selected then gold else navy)
     item.name.TextColor3=color(if selected then navy else cream)
     item.cost.TextColor3=color(if selected or locked then navy else gold)
-    if locked then item.text.BackgroundColor3=color(cream) item.name.TextColor3=color(navy) end
+    if locked then item.text.BackgroundColor3=color("B7BEC5") item.name.TextColor3=color(navy) end
     item.line.Color=color(if selected then gold else navy)
     item.line.Thickness=if selected then 4 else 2
    end
@@ -254,11 +298,21 @@ return function(send,move)
    if p then
     local reward=if p.lastRound==s.round then p.lastResult else nil
     local status=if reward and reward.levelUp then "LEVEL UP! " else "LV "
-    watching.Text=status..p.level.." • "..p.into.."/"..p.needed.." XP  •  "..(if reward and reward.record then "NEW BEST " else "Best ")..p.best.."  Wins "..p.wins.."  Streak "..p.streak
-    if reward then
-     watching.Size=UDim2.new(1,-6,0,46)
-     watching.Position=UDim2.new(0,3,0,-50)
-     watching.Text="Played +"..reward.participation.." • Floors +"..reward.survival..(if reward.victory>0 then " • Win +"..reward.victory else "").." = "..p.lastXP.." XP\n"..watching.Text
+    if narrow then
+     local width=w-24
+     at(summary,(232-width)/2,-54,width,26)
+     at(watching,(232-width)/2,-30,width,26)
+     summary.Visible=true
+     summary.Text=status..compact(p.level).."   "..compact(p.into).."/"..compact(p.needed).." XP"..(if reward then "   +"..compact(p.lastXP).." XP" else "")
+     watching.TextWrapped=false
+     watching.Text=(if reward and reward.record then "New best " else "Best ")..compact(p.best).."   Wins "..compact(p.wins).."   Streak "..compact(p.streak)
+    else
+     watching.Text=status..p.level.." • "..p.into.."/"..p.needed.." XP  •  "..(if reward and reward.record then "NEW BEST " else "Best ")..p.best.."  Wins "..p.wins.."  Streak "..p.streak
+     if reward then
+      watching.Size=UDim2.new(1,-6,0,46)
+      watching.Position=UDim2.new(0,3,0,-50)
+      watching.Text="Played +"..reward.participation.." • Floors +"..reward.survival..(if reward.victory>0 then " • Win +"..reward.victory else "").." = "..p.lastXP.." XP\n"..watching.Text
+     end
     end
    end
    if s.winners~="" then

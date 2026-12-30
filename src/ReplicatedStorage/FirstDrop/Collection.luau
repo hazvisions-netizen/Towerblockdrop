@@ -21,7 +21,24 @@ return function(gui,tile,style)
  end
  local title=row("MY GEAR    ×",0,function() panel.Visible=false end)
  title.BackgroundColor3=Color3.fromHex(style.signal)
- local challenge=row("Earn gear by levelling up",4)
+ local daily,index,challenge=nil,1,nil
+ local function refresh()
+  local entry=daily and daily[index]
+  if not entry then challenge.Text="Earn gear by levelling up" return end
+  local label=if entry.claimed then "Done" elseif entry.done and script.Parent:FindFirstChild("ClaimChallenge") then "Claim +"..entry.rewardXP.." XP" else entry.progress.."/"..entry.goal
+  challenge.Text=entry.text.." • "..label.."   ›"
+ end
+ challenge=row("Earn gear by levelling up",4,function()
+  local entry=daily and daily[index]
+  if not entry then return end
+  local claim=script.Parent:FindFirstChild("ClaimChallenge")
+  if claim and entry.done and not entry.claimed and os.clock()>=last then
+   last=os.clock()+1.1
+   claim:FireServer(entry.id)
+  end
+  index=index%#daily+1
+  refresh()
+ end)
  local function paint()
   for key,item in buttons do
    local active=profile.equipped[key]
@@ -47,10 +64,12 @@ return function(gui,tile,style)
   open.Visible=s.phase=="BUILDING" and s.profile~=nil and s.profile.owned~=nil
   if not open.Visible then panel.Visible=false return end
   open.Position=if compact then UDim2.new(1,-88,0,98) else UDim2.fromOffset(6,86)
+  local list=s.challenges and s.challenges.list
+  if list~=daily then daily=list index=1 refresh() end
   if profile~=s.profile then
    profile=s.profile
    paint()
-   challenge.Text=s.challengeText or "Earn gear by levelling up"
+   refresh()
   end
  end
 end

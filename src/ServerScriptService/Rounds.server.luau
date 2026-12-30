@@ -10,6 +10,9 @@ local queue,design,last,rows={},{},{},{}
 local state={phase="WAITING",round=0,rows=rows,deadline=0}
 local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
+-- DA-041: a player's own progression snapshot travels only in private copies of state, as state.profile.
+local prog=require(script.Parent.Progression)
+local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
 dev.init({queue=queue,design=design,state=state})
@@ -28,6 +31,10 @@ local function join(p)
  if p.Character then task.spawn(seat,p.Character) end
  table.insert(queue,p)
  p:SetAttribute("DropWins",0)
+ task.spawn(function()
+  local s,err=prog.load(p)
+  if s then if p.Parent==P then private(p) end else warn("Progression load failed: "..tostring(err)) end
+ end)
 end
 P.PlayerAdded:Connect(join)
 for _,p in P:GetPlayers() do join(p) end
@@ -46,7 +53,7 @@ remote.OnServerEvent:Connect(function(p,key,round)
  local t=now()
  if t-(last[p] or 0)<.045 then return end
  last[p]=t
- if key=="Sync" then remote:FireClient(p,state) return end
+ if key=="Sync" then private(p) return end
  if state.phase~="BUILDING" or t>=state.deadline or round~=state.round then return end
  for _,row in rows do
   if row.id==p.UserId and not row.ready then
@@ -102,6 +109,18 @@ while true do
  for _,row in rows do
   local p=P:GetPlayerByUserId(row.id)
   if p and row.rank==1 and row.hit.alive>0 then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
+ end
+ -- DA-041: one authoritative award per real participant (bots have no Player), saved off the round loop.
+ local r=state.round
+ for _,row in rows do
+  local p=P:GetPlayerByUserId(row.id)
+  if p then
+   local alive,won=row.hit.alive,row.rank==1 and row.hit.alive>0
+   task.spawn(function()
+    local s,err=prog.award(p,r,alive,won)
+    if s then if p.Parent==P then private(p) end else warn("Progression award failed: "..tostring(err)) end
+   end)
+  end
  end
  for _,row in rows do funnel.step(P:GetPlayerByUserId(row.id),4) end
  phase("RESULTS",4)

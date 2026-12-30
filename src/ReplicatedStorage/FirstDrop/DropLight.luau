@@ -83,13 +83,13 @@ function Light.step(s,base,top,t,now)
  bloom.Intensity=.32*k
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
- heat.FillTransparency=1-.81.6*burn
+ heat.FillTransparency=1-.86*burn
  heat.OutlineTransparency=1-warm*(.36+.64*burn)
  lamp(1,base+V(-9,53,-8),18,1.6*warm)
  lamp(2,base+V(0,top*.68,-8),25,1.65*warm)
  lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base
- lamp(4,pos+V(0,3,3),17,6*burn*warm)
+ lamp(4,pos+V(0,3,3),17,1.6*burn*warm)
  if Light.power>0 then
   local age=now-Light.start
   local v=Light.power*k*(math.exp(-age*11)+.22*math.exp(-age*2.4))

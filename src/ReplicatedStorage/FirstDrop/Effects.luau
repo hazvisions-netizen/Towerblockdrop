@@ -89,6 +89,7 @@ local function bend(row,mass,round,dt,landing,reduced)
  elseif t>rise then
   lean-=.025*math.sin(math.pi*(t-rise)/(release-rise))^2*(1-math.cos(38*(t-rise)))
  end
+ if d>4.2 then lean+=(d-4.2)*.045*math.sin(t*32)*math.exp(-t*9) end
  local fade=math.clamp((2-t)*4,0,1)^2
  return side*reach*lean*fade,depth*math.min(1,squash)*fade
 end

@@ -21,7 +21,7 @@ local materials={
  Concrete={Color3.fromRGB(218,212,198),Enum.Material.Concrete},
  Steel={Color3.fromRGB(231,174,65),Enum.Material.Metal},
 }
-local spreads={3.4,7.8,5.2,4.1}
+local spreads={3.4,7.8,5.2,4.1,6.4,3.0}
 
 local function randomFor(origin,material,objectId,broken)
  local key=0
@@ -94,7 +94,7 @@ function FX.burst(origin,material,objectId,broken,reduced)
  if typeof(origin)~="Vector3" then return end
  local spec=materials[material]
  if not spec then return end
- objectId=math.clamp(tonumber(objectId) or 1,1,4)
+ objectId=math.clamp(tonumber(objectId) or 1,1,6)
  local random=randomFor(origin,material,objectId,broken)
  local spread=spreads[objectId]
  local accent=spec[1]
@@ -163,7 +163,7 @@ function FX.burst(origin,material,objectId,broken,reduced)
    destination=origin+dir*(radius*.7)+Vector3.new(0,.18,0)
   end
 
-  size*=({1.1,1.55,2.4,1.85})[objectId]
+  size*=({1.1,1.55,2.4,1.85,1.7,1.3})[objectId]
   if objectId==2 then
    destination+=Vector3.new(dir.X*2,0,0)
    start+=Vector3.new(dir.X*1.4,0,0)

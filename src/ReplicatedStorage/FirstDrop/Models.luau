@@ -119,6 +119,15 @@ local function payload(id)
   b(0,2,1.62,2.9,3.1,.12,"6B727C","Metal","Trim")
   b(0,2.6,1.72,.9,.9,.1,"C9CED6","Metal","Trim").Shape=Enum.PartType.Ball
   for _,x in {-1,1} do for _,y in {1,3} do b(x*1.05,y,1.7,.16,.16,.12,"D9B765","Metal","Trim").Shape=Enum.PartType.Ball end end
+ elseif id==5 then -- DA-047 MATTRESS: wide, soft, buttoned
+  b(0,.9,0,9.4,1.8,6.2,"8FB8E8","Fabric","Trim")
+  b(0,1.9,0,9,.5,6,"C9E2FA","Fabric","Trim")
+  for _,z in {-2.1,0,2.1} do b(0,2.25,z,9.1,.12,.18,"5C86B8","Fabric","Trim") end
+  for _,x in {-3.2,0,3.2} do b(x,2.2,3.02,.5,.5,.16,"F5F7FA","SmoothPlastic","Trim") end
+ elseif id==6 then -- DA-047 KETTLEBELL: small, dense ball with a handle
+  b(0,1.6,0,3.2,3.2,3.2,"3A3F47","Metal","Trim").Shape=Enum.PartType.Ball
+  for _,x in {-.9,.9} do b(x,3.35,0,.36,1.3,.36,"3A3F47","Metal","Trim") end
+  b(0,4,0,2.1,.4,.4,"3A3F47","Metal","Trim")
  else
   b(0,2,0,4,4,4,"38344B").Shape=Enum.PartType.Ball
  end

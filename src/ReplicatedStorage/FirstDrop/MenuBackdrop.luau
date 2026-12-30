@@ -8,7 +8,7 @@ local F=script.Parent
 local models=require(F:WaitForChild("Models"))
 local V=Vector3.new
 local KEYS={"Brick","Wood","Steel","Bamboo"}
-local SPOT=V(0,6,-38) -- open ground in front of the six plots
+local SPOT=V(0,6,20) -- clear yard floor in front of the six bays (pad top height, like the bays)
 local B={}
 local running,gen,folder,blur,angle=false,0,nil,nil,0
 local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion")==true end
@@ -85,9 +85,11 @@ local function step(dt)
  if not cam then return end
  cam.CameraType=Enum.CameraType.Scriptable
  cam.FieldOfView=40
- if not reduced() then angle+=dt*.07 end
- local look=SPOT+V(0,13,0)
- cam.CFrame=CFrame.lookAt(look+V(math.sin(angle)*46,15,math.cos(angle)*46),look)
+ if not reduced() then angle+=dt*.12 end
+ -- sway on the front side only, so the bays and cranes form the background and never block the view
+ local a=math.sin(angle)*.85
+ local look=SPOT+V(0,12,0)
+ cam.CFrame=CFrame.lookAt(look+V(math.sin(a)*46,14,math.cos(a)*46),look)
 end
 
 function B.start()

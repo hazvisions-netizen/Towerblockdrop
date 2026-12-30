@@ -5,7 +5,7 @@
 | [V0.3 · Multiplayer Spectacle](v0.3/README.md) | [d2e6d8a](https://github.com/hazvisions-netizen/Towerblockdrop/commit/d2e6d8a95c8077127e297718c58d2a0459dbb78c) | [Round with audio](v0.3/ben-01-round.mp4) · [Tests](v0.3/testing.md) | Disposable full game, two-client test, DA-024 gate |
 | [V0.2 · Big Impact prototype](v0.2/README.md) | [9d11e08](https://github.com/hazvisions-netizen/Towerblockdrop/tree/9d11e08) | [Replay with sound](v0.2/ben-impacts.mp4) · [Tests](v0.2/testing.md) | Client stand-ins, integration gated by DA-024 |
 | [V0.1.1 · Foundations](v0.1.1/README.md) | [6f8b425](https://github.com/hazvisions-netizen/Towerblockdrop/commit/6f8b4257654f9a5fa88c80490dd7515b0a4ae279) | [Gallery](v0.1.1/screenshots/) · [Clip](v0.1.1/ben-portrait.mp4) · [Tests](v0.1.1/testing.md) | HUD integrated. [Two-client supplement](v0.1.1/ben-two-client.md) cleared DA-003 |
-| [V0.1 · The First Drop](v0.1/README.md) | [02977a7](https://github.com/hazvisions-netizen/Towerblockdrop/commit/02977a73a2a9a6d23e5ca80ef64a1ca254889ab9) | [Gallery](v0.1/screenshots/) · [Clip](v0.1/ben-sofa-round.mp4) · [Tests](v0.1/testing.md) | Retrospective, solo simulation only |
+| [V0.1 · The First Drop](v0.1/README.md) | [02977a7](https://github.com/hazvisions-netizen/Towerblockdrop/commit/02977a73a2a9a6d23e5ca80ef64a1ca254889ab9) | [Gallery](v0.1/screenshots/) · [Clip](v0.1/ben-sofa-round.mp4) · [Tests](v0.1/testing.md) | Retrospective, solo simulation only. [Haz acceptance supplement](v0.1/haz-acceptance.md) (DA-019, 58aa833) |
 
 ## How Ben and Haz submit evidence
 

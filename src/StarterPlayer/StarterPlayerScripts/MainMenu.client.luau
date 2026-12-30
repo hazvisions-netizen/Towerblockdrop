@@ -45,9 +45,12 @@ local function label(parent,text,col,max,size)
  cap(l,max or 20)
  return l
 end
--- White sheen: lighter at the top, fading out toward the bottom
-local function sheen(p)
- return new("UIGradient",{Rotation=90,Color=ColorSequence.new(Color3.new(1,1,1)),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.72),NumberSequenceKeypoint.new(.55,.95),NumberSequenceKeypoint.new(1,1)})},p)
+-- White sheen overlay on the top half (a child Frame: a UIGradient on the control itself would make it see-through)
+local function sheen(p,r)
+ local s=new("Frame",{Name="Sheen",Size=UDim2.fromScale(1,.5),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,Active=false,ZIndex=p.ZIndex},p)
+ new("UICorner",{CornerRadius=UDim.new(0,r or 16)},s)
+ new("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.62),NumberSequenceKeypoint.new(1,1)})},s)
+ return s
 end
 -- Dark rounded frame behind a control, offset down so it reads as depth
 local function shadowOf(parent,r)
@@ -60,6 +63,8 @@ local function wrap(b) return b.Parent end
 local function radius(b,u)
  b:FindFirstChildOfClass("UICorner").CornerRadius=u
  b.Parent:FindFirstChild("Shadow"):FindFirstChildOfClass("UICorner").CornerRadius=u
+ local s=b:FindFirstChild("Sheen")
+ if s then s:FindFirstChildOfClass("UICorner").CornerRadius=u end
 end
 local function button(parent,text,bg,fg,max)
  local w=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,52)},parent)
@@ -97,7 +102,7 @@ local function clear(f)
 end
 local function row(parent,text,bg,alpha)
  local f=new("Frame",{Size=UDim2.new(1,0,0,44),BackgroundColor3=bg,BackgroundTransparency=alpha or 0,BorderSizePixel=0},parent)
- corner(f,12) sheen(f)
+ corner(f,12) sheen(f,12)
  label(f,text,S.ink,20,UDim2.new(1,-16,1,-8)).Position=UDim2.fromOffset(8,4)
  return f
 end
@@ -284,7 +289,7 @@ local function buildProfile(b)
  local bar=new("Frame",{Size=UDim2.new(1,0,0,22),BackgroundColor3=S.paper,BackgroundTransparency=.6,BorderSizePixel=0},b)
  corner(bar,11)
  local fill=new("Frame",{Size=UDim2.fromScale(math.clamp(p.into/p.needed,0,1),1),BackgroundColor3=S.mint,BorderSizePixel=0},bar)
- corner(fill,11) sheen(fill)
+ corner(fill,11) sheen(fill,11)
  label(b,p.into.." / "..p.needed.." XP to next level",S.paper,20,UDim2.new(1,0,0,28))
  label(b,"Total XP: "..p.xp,S.paper,20,UDim2.new(1,0,0,28))
  label(b,"Wins: "..p.wins.."   Rounds: "..p.rounds,S.paper,20,UDim2.new(1,0,0,28))

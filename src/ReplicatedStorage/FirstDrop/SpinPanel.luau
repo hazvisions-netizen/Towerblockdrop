@@ -47,10 +47,11 @@ return function(body,style,signal,getState)
  make("UICorner",{CornerRadius=UDim.new(0,14)},btn)
  make("UIStroke",{Color=Color3.fromHex("20344B"),Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},btn)
 
- local lines={"One free spin every day. Odds:"}
- for i=1,6 do lines[#lines+1]=("+%d XP  %d%%"):format(XP[i],WEIGHT[i]) end
- make("TextLabel",{LayoutOrder=3,BackgroundTransparency=1,Size=UDim2.new(.9,0,0,130),Font=font,TextSize=16,TextColor3=Color3.new(1,1,1),TextYAlignment=Enum.TextYAlignment.Top,Text=table.concat(lines,"\n")},body)
- local status=make("TextLabel",{LayoutOrder=4,BackgroundTransparency=1,Size=UDim2.new(.9,0,0,30),Font=font,TextSize=20,TextColor3=Color3.fromHex("FFC83D"),Text=""},body)
+ local odds={}
+ for i=1,6 do odds[#odds+1]=("+%d XP %d%%"):format(XP[i],WEIGHT[i]) end
+ local lines={"One free spin every day. Odds:",table.concat(odds,"  ·  ",1,3),table.concat(odds,"  ·  ",4,6)}
+ make("TextLabel",{LayoutOrder=4,BackgroundTransparency=1,Size=UDim2.new(.95,0,0,60),Font=font,TextSize=16,TextColor3=Color3.new(1,1,1),TextYAlignment=Enum.TextYAlignment.Top,Text=table.concat(lines,"\n")},body)
+ local status=make("TextLabel",{LayoutOrder=3,BackgroundTransparency=1,Size=UDim2.new(.9,0,0,30),Font=font,TextSize=20,TextColor3=Color3.fromHex("FFC83D"),Text=""},body)
 
  conns[#conns+1]=btn.Activated:Connect(function()
   if spinning or spent then return end

@@ -6,7 +6,7 @@ return {
  Brick={cost=20,strength=34,soak=8,weight=5,color="E45C42",icon="▦",surface="Brick"},
  Rubber={cost=25,strength=23,soak=45,weight=2,color="38D6B3",icon="●",surface="SmoothPlastic"},
  Concrete={cost=35,strength=54,soak=11,weight=8,color="DAD4C6",icon="▰",surface="Concrete"},
- Steel={cost=50,strength=82,soak=14,weight=10,color="74ABF0",icon="◆",surface="Metal"},
+ Steel={cost=44,strength=82,soak=14,weight=10,color="74ABF0",icon="◆",surface="Metal"},
  -- DA-027 prototype: cheap, light, almost no soak. Pure numbers, Damage unchanged.
- Bamboo={cost=15,strength=26,soak=3,weight=1,color="8FD16B",icon="▤",surface="Wood"}
+ Bamboo={cost=20,strength=24,soak=3,weight=1,color="8FD16B",icon="▤",surface="Wood"}
 }

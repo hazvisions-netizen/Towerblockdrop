@@ -1,215 +1,179 @@
--- Client-only cosmetic response. The caller supplies the server-resolved layer outcome.
-local TweenService=game:GetService("TweenService")
-local Debris=game:GetService("Debris")
-
-local folder=workspace:FindFirstChild("DropImpactFX")
-if not folder then
- folder=Instance.new("Folder")
- folder.Name="DropImpactFX"
- folder.Parent=workspace
-end
-
-local CAP=48
-local live=0
+-- Local only. One pool slot per plot, independent of floor count and camera.
+local RunService=game:GetService("RunService")
+local materials=require(script.Parent.Materials)
+local V=Vector3.new
 local FX={}
-local lastRing={}
-local materials={
- Wood={Color3.fromRGB(239,161,83),Enum.Material.Wood},
- Bamboo={Color3.fromRGB(143,209,107),Enum.Material.Wood},
- Brick={Color3.fromRGB(228,92,66),Enum.Material.Brick},
- Rubber={Color3.fromRGB(56,214,179),Enum.Material.SmoothPlastic},
- Concrete={Color3.fromRGB(218,212,198),Enum.Material.Concrete},
- Steel={Color3.fromRGB(231,174,65),Enum.Material.Metal},
+local folder=Instance.new("Folder")
+folder.Name="DropImpactFX"
+folder.Parent=workspace
+
+-- Width, crown height, spin, dust size, chips. Preserve DA-082's radial
+-- sofa throw and tight .16 launch radius, even on angled outer plots.
+local payload={
+ {7,5,8,4,7},     -- ball: skipping fan
+ {11,3,4,5,8},    -- sofa: broad sideways spray
+ {8,8,6,6,8},     -- anvil: high fracture crown
+ {9,2,3,7,6},     -- safe: low pressure wave
+ {10,1.6,2,5,3},  -- mattress: drifting puff
+ {6,7,10,3,5},    -- kettlebell: narrow spinning jet
 }
-local spreads={3.4,7.8,5.2,4.1,6.4,3.0}
+local shape=Enum.PartType
+local pieces={
+ Wood={shape.Block,V(3.3,.63,1),-.65},
+ Bamboo={shape.Cylinder,V(3.8,.78,.78),-.5},
+ Brick={shape.Block,V(2.25,1.1,1.3),.1},
+ Rubber={shape.Ball,V(1.9,1.9,1.9),0},
+ Concrete={shape.Wedge,V(2.45,1.85,1.75),.25},
+ Steel={shape.Block,V(2.7,.65,1.75),-.35},
+}
 
-local function randomFor(origin,material,objectId,broken)
- local key=0
- for i=1,#material do key+=string.byte(material,i)*i end
- local seed=math.floor(math.abs(origin.X*31+origin.Z*17))+objectId*101+key+(broken and 7 or 0)
- local state=math.max(1,seed%2147483647)
- return function()
-  state=(state*48271)%2147483647
-  return state/2147483647
- end
-end
-
-local function piece(position,size,color,material,shape,rotation)
- if live>=CAP then return end
+local function part(name)
  local p=Instance.new("Part")
- p.Name="ImpactAccent"
+ p.Name=name
  p.Anchored=true
  p.CanCollide=false
- p.CanTouch=false
  p.CanQuery=false
+ p.CanTouch=false
  p.CastShadow=false
- p.Shape=shape or Enum.PartType.Block
- p.Size=size
- p.Color=color
- p.Material=material
- p.CFrame=CFrame.new(position)*(rotation or CFrame.identity)
+ p.Transparency=1
+ p.Size=V(.2,.2,.2)
  p.Parent=folder
- live+=1
- p.Destroying:Connect(function() live=math.max(0,live-1) end)
  return p
 end
 
-local function fade(p,destination,size,duration,style)
- if not p then return end
- Debris:AddItem(p,duration+.1)
- TweenService:Create(p,TweenInfo.new(duration,style or Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
-  CFrame=destination,
-  Size=size,
-  Transparency=1,
- }):Play()
+local function emitter(host,name,texture,life)
+ local e=Instance.new("ParticleEmitter")
+ e.Name=name
+ e.Enabled=false
+ e.Rate=0
+ e.Texture="rbxasset://textures/particles/"..texture
+ e.Lifetime=NumberRange.new(life)
+ e.SpreadAngle=Vector2.new(80,80)
+ e.LightInfluence=.15
+ e.Parent=host
+ return e
 end
 
-local function direction(angle)
- return Vector3.new(math.cos(angle),0,math.sin(angle))
+local pool={}
+local function newSlot()
+ local host=part("Contact")
+ local dust=emitter(host,"Dust","smoke_main.dds",1.6)
+ dust.Rotation=NumberRange.new(-180,180)
+ dust.RotSpeed=NumberRange.new(-35,35)
+ dust.Transparency=NumberSequence.new({
+  NumberSequenceKeypoint.new(0,.58),NumberSequenceKeypoint.new(.65,.76),NumberSequenceKeypoint.new(1,1)})
+ local chips=emitter(host,"Splinters","SquareParticle.png",1.12)
+ chips.RotSpeed=NumberRange.new(-300,300)
+ chips.Acceleration=V(0,-35,0)
+ chips.Size=NumberSequence.new(.86,.25)
+ chips.Transparency=NumberSequence.new(0,.85)
+ local sparks=emitter(host,"Sparks","SquareParticle.png",.65)
+ sparks.Color=ColorSequence.new(Color3.fromRGB(255,250,182),Color3.fromRGB(255,126,24))
+ sparks.LightEmission=1
+ sparks.Orientation=Enum.ParticleOrientation.VelocityParallel
+ sparks.Squash=NumberSequence.new(-.8)
+ sparks.Size=NumberSequence.new(.8,.06)
+ sparks.Speed=NumberRange.new(13,25)
+ sparks.Acceleration=V(0,-40,0)
+ local slot={host=host,dust=dust,chips=chips,sparks=sparks,parts={}}
+ for i=1,3 do slot.parts[i]=part("ImpactAccent") end
+ table.insert(pool,slot)
+ return slot
 end
 
-local function ring(origin,color,radius,reduced)
- local count=if reduced then 3 else 4
- local startRadius=radius*.5
- for i=1,count do
-  local angle=(i/count)*math.pi*2
-  local dir=direction(angle)
-  local p=piece(origin+dir*startRadius+Vector3.new(0,.1,0),Vector3.new(.1,.07,.48),color,Enum.Material.Neon)
-  fade(p,CFrame.new(origin+dir*radius+Vector3.new(0,.16,0))*CFrame.Angles(0,-angle,0),
-   Vector3.new(.045,.035,.8),.22)
+local angles={.2,2.96,4.65}
+local active={}
+local connection
+local function animate(dt)
+ for p,a in active do
+  a.age+=dt
+  local t=math.min(1,a.age/a.life)
+  local flight=1-(1-t)^2
+  local lift=4*t*(1-t)*a.height
+  if a.bounce then lift=math.abs(math.sin(t*5.5))*(1-t)*a.height*1.6 end
+  local pos=a.start+a.throw*flight+V(0,lift,0)
+  p.CFrame=CFrame.new(pos)*CFrame.Angles(t*a.spin,a.angle,a.angle+t*a.spin*.6)
+  p.Transparency=math.clamp((t-.72)/.28,0,1)
+  if t>=1 then active[p]=nil end
  end
+ if not next(active) then connection:Disconnect() connection=nil end
 end
 
-local function dust(origin,color,random,reduced)
- local count=if reduced then 1 else 3
- for i=1,count do
-  local offset=Vector3.new((random()-.5)*9,.15,(random()-.5)*7)
-  local p=piece(origin+offset,Vector3.new(.18,.14,.18),color,Enum.Material.SmoothPlastic,Enum.PartType.Ball)
-  local diameter=if reduced then 1 else 2.6
-  fade(p,CFrame.new(origin+offset+Vector3.new(0,.42,0)),Vector3.new(diameter,.5,diameter),.38)
+local function clear(slot)
+ slot.dust:Clear()
+ slot.chips:Clear()
+ slot.sparks:Clear()
+ for _,p in slot.parts do
+  active[p]=nil
+  p.Transparency=1
  end
+ slot.untilTime=0
 end
 
 function FX.burst(origin,material,objectId,broken,reduced)
- if typeof(origin)~="Vector3" then return end
- local spec=materials[material]
- if not spec then return end
- objectId=math.clamp(tonumber(objectId) or 1,1,6)
- local random=randomFor(origin,material,objectId,broken)
- local spread=spreads[objectId]
- local accent=spec[1]
-
- local area=math.floor(origin.X+.5)..":"..math.floor(origin.Z+.5)
+ local spec=pieces[material]
+ if not spec or typeof(origin)~="Vector3" then return end
+ local key=V(origin.X,0,origin.Z)
+ local slot
+ for _,s in pool do
+  if s.key==key then slot=s break end
+  if not s.key then slot=s end
+ end
+ if reduced then
+  if slot and slot.key==key then clear(slot) end
+  return
+ end
+ if not slot then
+  if #pool>=6 then return end
+  slot=newSlot()
+ end
+ slot.key=key
+ -- Keep the first burst readable through rapid .34s layer hits. Clear
+ -- before reusing any emitter so even a stalled frame cannot stack bursts.
  local now=os.clock()
- if now-(lastRing[area] or -10)>=.55 then
-  lastRing[area]=now
-  ring(origin,accent,spread*(if objectId==2 then 1.45 else 1.05),reduced)
+ if now<(slot.untilTime or 0) then return end
+ clear(slot)
+ slot.untilTime=now+1.6
+ local hit=payload[objectId] or payload[1]
+ local color=Color3.fromHex(materials[material].color)
+ local force=if broken then 1 else .68
+ local width,height=hit[1]*force,hit[2]*force
+ slot.host.Position=origin
+ local dust=slot.dust
+ dust.Color=ColorSequence.new(color:Lerp(Color3.new(1,1,1),.42))
+ dust.Size=NumberSequence.new(hit[4]*.55,hit[4]*1.4)
+ dust.Speed=NumberRange.new(width*.38,width*.72)
+ dust:Emit(if material=="Rubber" then 1 else 4)
+ local chips=slot.chips
+ chips.Color=ColorSequence.new(color)
+ chips.Squash=NumberSequence.new(spec[3])
+ chips.Speed=NumberRange.new(7,8+height*1.4)
+ chips:Emit(if broken then hit[5] else 3)
+ if material=="Steel" or (material=="Concrete" and broken) then slot.sparks:Emit(4) end
+
+ for i=1,if broken then 3 else 2 do
+  local p=slot.parts[i]
+  local angle=angles[i]+objectId*.025
+  local dir=V(math.cos(angle),0,math.sin(angle))
+  local start=width*.16+(if objectId==2 then 1.4 else 0)
+  p.Color=if i==2 then color:Lerp(Color3.new(1,1,1),.16) else color
+  p.Material=Enum.Material[materials[material].surface]
+  p.Shape=spec[1]
+  p.Size=spec[2]*force*(1.15-i*.08)
+  active[p]={age=0,life=1.24+i*.09,start=origin+dir*start,
+   throw=dir*(width-start)-V(0,math.min(7,origin.Y-7),0),
+   height=height*(.8+i*.1),spin=hit[3]*(if i==2 then -1 else 1),
+   angle=angle,bounce=material=="Rubber" or objectId==1}
  end
-
- local amount=if reduced then 1 elseif broken then (if objectId==2 then 8 elseif objectId==3 or objectId==4 then 4 else 6) else (if objectId==2 then 4 else 3)
- if material=="Rubber" then
-  local squash=piece(origin+Vector3.new(0,.11,0),Vector3.new(5,.4,5),accent,Enum.Material.SmoothPlastic,Enum.PartType.Ball)
-  if squash then
-   local first=TweenService:Create(squash,TweenInfo.new(.07,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
-    Size=Vector3.new(8,.18,7),
-   })
-   first.Completed:Connect(function(playback)
-    if playback~=Enum.PlaybackState.Completed or not squash.Parent then return end
-    fade(squash,CFrame.new(origin+Vector3.new(0,.16,0)),Vector3.new(.62,.28,.62),.2,Enum.EasingStyle.Back)
-   end)
-   first:Play()
-  end
- end
-
- for i=1,amount do
-  local angle=random()*math.pi*2
-  local dir=direction(angle)
-  local radius=spread*(1+random()*.65)
-  local rise
-  if objectId==1 then rise=.45+random()*.5
-  elseif objectId==2 then rise=.2+random()*.48
-  else rise=.12+random()*.23 end
-  local destination=origin+dir*radius+Vector3.new(0,rise,0)
-  local start=origin+dir*spread*.55+Vector3.new(0,.08,0)
-  local size,color,kind
-  local duration=.28+random()*.1
-
- if material=="Wood" or material=="Bamboo" then
-   size=Vector3.new(.075,.52+random()*.3,.075)
-   color=spec[1]
-   kind=spec[2]
-  if objectId==3 or objectId==4 then duration=.21 end
-  elseif material=="Brick" then
-   size=Vector3.new(.18+random()*.1,.14+random()*.08,.16+random()*.1)
-   color=spec[1]
-   kind=spec[2]
-  if objectId==3 or objectId==4 then destination=origin+dir*(radius*.55)+Vector3.new(0,.1,0) end
-  elseif material=="Concrete" then
-   size=Vector3.new(.23+random()*.13,.18+random()*.1,.2+random()*.12)
-   color=spec[1]
-   kind=spec[2]
-   destination=origin+dir*radius+Vector3.new(0,.1+random()*.17,0)
-   duration=.34+random()*.1
- elseif material=="Steel" then
-   size=Vector3.new(.045,.27+random()*.14,.045)
-   color=Color3.fromRGB(255,204,102)
-   kind=Enum.Material.Neon
-   duration=.19
-   destination=origin+dir*(radius*.78)+Vector3.new(0,.2+random()*.32,0)
-  else
-   size=Vector3.new(.13,.14,.13)
-   color=accent
-   kind=spec[2]
-   destination=origin+dir*(radius*.7)+Vector3.new(0,.18,0)
-  end
-
-  size*=({1.1,1.55,2.4,1.85,1.7,1.3})[objectId]
-  if objectId==2 then
-   destination+=Vector3.new(dir.X*2,0,0)
-   start+=Vector3.new(dir.X*1.4,0,0)
-  elseif objectId==3 then
-   start+=Vector3.new(0,.28,0)
-  elseif objectId==4 then
-   start+=Vector3.new(0,.12,0)
-  end
-  local rot=CFrame.Angles(random()*.25,angle,random()*.35)
-  local shape=if material=="Bamboo" then Enum.PartType.Cylinder elseif i%2==0 then Enum.PartType.Wedge else Enum.PartType.Block
-  local p=piece(start,size,color,kind,shape,rot)
-  local targetRotation=if material=="Wood" or material=="Steel" then rot*CFrame.Angles(.3,0,.24) else rot
-  if p and broken and not reduced then
-   local arc=TweenService:Create(p,TweenInfo.new(duration*.55,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
-    CFrame=CFrame.new(start:Lerp(destination,.65)+Vector3.new(0,1.2+random()*1.5,0))*targetRotation
-   })
-   arc.Completed:Once(function()
-    if p.Parent then fade(p,CFrame.new(destination-Vector3.new(0,3,0))*targetRotation,size*.5,duration,Enum.EasingStyle.Linear) end
-   end)
-   arc:Play()
-  else
-   fade(p,CFrame.new(destination)*targetRotation,size*.2,duration)
-  end
- end
-
- if material=="Brick" or material=="Concrete" or material=="Bamboo" then
-  local tint=if material=="Brick" then Color3.fromRGB(220,151,123) else Color3.fromRGB(196,191,181)
-  dust(origin,tint,random,reduced)
- end
-
- if broken and (material=="Steel" or material=="Concrete") and not reduced then
-  for i=1,2 do
-   local angle=random()*math.pi*2
-   local dir=direction(angle)
-   local start=origin+dir*2+Vector3.new(0,.22,0)
-   local p=piece(start,Vector3.new(.035,.035,.3),Color3.fromRGB(255,226,145),Enum.Material.Neon)
-   fade(p,CFrame.new(start+dir*5+Vector3.new(0,.27,0))*CFrame.Angles(0,-angle,0),
-    Vector3.new(.02,.02,.04),.14)
-  end
- end
-
+ if not connection then connection=RunService.Heartbeat:Connect(animate) end
 end
 
 function FX.clear()
- for _,p in folder:GetChildren() do p:Destroy() end
- table.clear(lastRing)
+ for _,slot in pool do
+  clear(slot)
+  slot.key=nil
+ end
+ if connection then connection:Disconnect() connection=nil end
 end
 
 return FX

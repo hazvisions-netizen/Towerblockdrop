@@ -34,6 +34,10 @@ For an isolated V0.2 prototype the lead may use its scoped specialist without st
 
 Give each specialist one narrow deliverable, exclusive edit boundaries and a clear acceptance check. Keep shared interfaces with the lead. Avoid duplicate implementation and repeated independent audits. Use the lowest suitable available model and reasoning effort. Reassess the configured defaults only when availability or task complexity warrants it.
 
+## Skills
+
+All AIs on this project must use the shared skills in `.agents/skills/` (see its README). Before Roblox work, load the skills that fit the task, for example `roblox-luau-architecture`, `roblox-debugging-bugfix`, `roblox-playtest-qa`, `roblox-ui-implementation` or `roblox-studio-workflow`. Load `.agents/skills/ponytail/SKILL.md` at session start and keep it at ultra level. If your tool does not auto-discover `.agents/skills`, read the SKILL.md files directly. Project rules here and in docs/ take precedence over any skill, and docs/TASKS.md stays the only tracker.
+
 ## Token efficiency
 
 - Prefer cheap subagents. Hand narrow, well-defined work such as searches, file lookups, boilerplate, register checks and log reading to the lightest capable model, for example Claude Haiku or an equivalent small or mini Codex model, at low reasoning effort. Reserve larger models for architecture, integration and hard debugging.

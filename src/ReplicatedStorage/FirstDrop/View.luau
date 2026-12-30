@@ -1,4 +1,5 @@
 local plots=require(script.Parent.Plots)
+local impact=require(script.Parent.Impact)
 local V=Vector3.new
 local view={target=0}
 function view.move(state,delta)
@@ -26,7 +27,8 @@ function view.apply(state,instant)
   local top=if build then math.max(14,h) else h+19
   local d=math.max(36/ratio,(top+9)*(if build then 1.87 else 1.59))
   focus=plots[target.plot]+V(0,top*.5+(if screen.Y<510 then -d*(if build then .063 else .01) else 0),0)
-  offset=V(.24,if build then .44 else .24,1)*d
+  offset=V(.24,.44,1)*d
+  if not build then focus,offset=impact.frame(state,target,plots[target.plot],screen) end
  else
   view.target=0
   focus=V(0,22,0)

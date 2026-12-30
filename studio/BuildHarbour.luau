@@ -93,7 +93,7 @@ end
 
 local function inBay(x,z)
  for _,pl in plots do
-  if math.abs(x-pl.X)<11.5 and math.abs(z-pl.Z)<11.5 then return true end
+  if math.abs(x-pl.X)<13 and math.abs(z-pl.Z)<13 then return true end -- pad plus a margin so rubble never sits on a pad edge
  end
  return false
 end

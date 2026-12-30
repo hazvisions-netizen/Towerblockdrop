@@ -284,6 +284,7 @@ local function jet(w,key,o,life,size,speed,color,glow)
   e.LightInfluence=0
   if key=="sparkline" or key=="rush" then
    e.Orientation=Enum.ParticleOrientation.VelocityParallel
+   e.Rotation=range(90)
   end
   w.spray[key]=e
  end
@@ -322,9 +323,9 @@ local function ground(w,key,base,size,life)
   local t=math.min(age/life,1)
   local d=size*(if ring then .13+.87*t*(2-t) else .65+.35*math.min(1,t*12))
   p.Size=V(d,.02,d)
-  gui.Brightness=if ring then 4 else 4-3*t
-  label.ImageColor3=if ring then white:Lerp(orange,t) else orange:Lerp(rgb(35,26,32),t)
-  label.ImageTransparency=if ring then t*t else math.max(1-t*12,t^4)
+  gui.Brightness=if ring then 1.2 else 5-4*t
+  label.ImageColor3=if ring then gold:Lerp(orange,t) else orange:Lerp(rgb(35,26,32),t)
+  label.ImageTransparency=if ring then .22+.78*t*t else math.max(1-t*12,t^4)
  end
  table.insert(w.draw,draw)
  draw(0)
@@ -344,8 +345,10 @@ function FX.fall(t)
  local w=falling[1]
  if w and active[w] then return end
  w=start(falling,1,1.1)
- local e=jet(w,"rush",base+up*17,1.05,seq(5,15),range(33,47),colors(gold,white),1)
- e.Parent.Size=V(16,3,13)
+ local e=jet(w,"rush",base+up*math.max(3,Light.top-15),1.05,seq(4,10),range(28,52),colors(orange,gold),1)
+ e.Parent.Size=V(20,6,12)
+ e.Brightness=.95
+ e.Squash=seq(-.55)
  e.SpreadAngle=Vector2.zero
  e:Emit(if low() then 12 else 34)
  for _,key in {"ash","dustIn"} do
@@ -368,7 +371,7 @@ local function cloud(w,key,i,o,delta,d,life)
   w[id]=a
   local gui=Instance.new("BillboardGui",a)
   gui.LightInfluence=0
-  gui.Brightness=if key=="fire" then 1.5 else 1
+  gui.Brightness=if key=="fire" then 1.08 else 1
   local img=Instance.new("ImageLabel",gui)
   img.BackgroundTransparency=1
   img.Size=UDim2.fromScale(1,1)
@@ -398,14 +401,14 @@ local function blast(w,o,base,spec,color,n,final,full)
  local k=if final then 2.1 else .66+.067*math.min(8,n)
  local hot=white:Lerp(orange,math.min(.8,n*.09))
  local bright=full and flashAllowed()
- if bright and Light.base then Light.hit(o,if final then 3.6 else .72+n*.13) end
+ if bright and Light.base then Light.hit(o,if final then 2.2 else .48+n*.09) end
  if not full then k*=.65 end
  local e
  for i=1,if rich then (if final then 9 else 3) else 1 do
   local a=i*2.4
   local dir=V(math.cos(a),.35+(i%3)*.35,math.sin(a)*.6)
-  cloud(w,"fire",i,o+V(0,0,2),dir*8*k,19*k,if final then .9 else .55)
-  if final then cloud(w,"smoke",i,o+V(0,0,-4),dir*22,28,2.5) end
+  cloud(w,"fire",i,o+V(0,0,2),dir*8*k,17*k,if final then .9 else .55)
+  if final then cloud(w,"smoke",i,o+V(0,0,-4),dir*24,24,2.5) end
  end
  if full then
   ground(w,"wave",base,if final then 104 else 26*k,if final then .61 else .32)
@@ -416,17 +419,18 @@ local function blast(w,o,base,spec,color,n,final,full)
     e=jet(w,key,o+V(0,1,4),if final then .43 else .21,seq(5*k,(if flare then 28 else 14)*k),range(0),colors(white,hot),1)
     e.ZOffset=3
     e.Squash=seq(if flare then -.58 else 0)
-    e.Transparency=seq(0,1)
+    e.Transparency=seq(.18,1)
     e:Emit(1)
    end
   end
-  e=jet(w,"sparkline",o,if final then .82 else .5,seq(9*k,1),range(48*k,98*k),colors(white,orange),1)
+  e=jet(w,"sparkline",o,if final then .82 else .5,seq(7*k,1),range(48*k,98*k),colors(gold,orange),1)
+  e.Squash=seq(-.32)
   e.Drag=3.1
   e.Acceleration=-up*54
   e.SpreadAngle=Vector2.new(125,125)
   e:Emit(if rich then (if final then 65 else 20) else 9)
   if final then
-   e=jet(w,"ember",o,2.45,seq(.72,.24),range(10,47),colors(gold,orange),1)
+   e=jet(w,"ember",o,2.45,seq(1.35,.52),range(10,47),colors(gold,orange),1)
    e.Drag=1.3
    e.Acceleration=-up*22
    e:Emit(if rich then 58 else 14)
@@ -441,9 +445,13 @@ local function blast(w,o,base,spec,color,n,final,full)
  end
 end
 
-function FX.watch(id)
+function FX.watch(id,reduced)
+ if reduced and not FX.quiet then
+  for w in active do stop(w) end
+ end
+ FX.quiet=reduced
  target=id
- Words.show(history[id],history[id] and history[id].reduced)
+ Words.show(history[id],reduced)
 end
 function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
  local full=target==owner
@@ -455,13 +463,13 @@ function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
  local word
  if not broken then word=if alive==1 and n>0 then "CLUTCH!" else "HELD!"
  elseif finale and alive==0 then word="PANCAKED!" end
- local hit={n=n,word=word,reduced=reduced}
+ local hit={anvil=id==3,n=n,word=word,reduced=reduced}
  history[owner]=hit
  if id==3 and full and not reduced and word=="PANCAKED!" then
   hit.word=nil
   task.delay(.46,function()
    if history[owner]~=hit then return end
-   history[owner]={n=n,word=word}
+   history[owner]={anvil=true,n=n,word=word}
   end)
  end
  if full then Words.show(hit,reduced) end

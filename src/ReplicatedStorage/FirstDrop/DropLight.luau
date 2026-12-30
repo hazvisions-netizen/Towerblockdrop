@@ -43,7 +43,7 @@ local function cancel()
 end
 player.CharacterRemoving:Connect(cancel)
 player.CharacterAdded:Connect(cancel)
-player.AncestryChanged:Connect(cancel)
+game.Players.PlayerRemoving:Connect(function(p) if p==player then cancel() end end)
 player:GetAttributeChangedSignal("MenuOpen"):Connect(function()
  if player:GetAttribute("MenuOpen") then cancel() end
 end)
@@ -60,7 +60,7 @@ function Light.step(s,base,top,t,now)
  elseif s.phase~="COUNTDOWN" and s.phase~="DROP" and s.phase~="RESOLUTION" then k=0 end
  if k<=0 then Light.stop() return end
  if not Light.base then
-  Light.base=base Light.round=s.round Light.power=0
+  Light.base=base Light.top=top Light.round=s.round Light.power=0
   for key in dusk do day[key]=L[key] end
   grade.Parent=L bloom.Parent=L
   local show=workspace:FindFirstChild("DropShow")
@@ -77,9 +77,9 @@ function Light.step(s,base,top,t,now)
   L[key]=if typeof(a)=="number" then a+(v-a)*k else a:Lerp(v,k)
  end
  L.ExposureCompensation-=dip*.84
- grade.TintColor=Color3.new(1,1,1):Lerp(rgb(191,219,255),k)
- grade.Contrast=.065*k
- grade.Brightness=-.011*k-.055*dip
+ grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),k)
+ grade.Contrast=.038*k
+ grade.Brightness=-.006*k-.055*dip
  bloom.Intensity=.32*k
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
@@ -89,7 +89,7 @@ function Light.step(s,base,top,t,now)
  lamp(2,base+V(0,top*.68,-8),25,1.65*warm)
  lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base
- lamp(4,pos+V(0,3,3),17,1.6*burn*warm)
+ lamp(4,pos+V(0,3,3),17,1.05*burn*warm)
  if Light.power>0 then
   local age=now-Light.start
   local v=Light.power*k*(math.exp(-age*11)+.22*math.exp(-age*2.4))

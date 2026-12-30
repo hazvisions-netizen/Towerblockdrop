@@ -72,7 +72,7 @@ function I.step(s,target,plots,uid)
  end
  Light.step(s,base,top,if s.drop then dt else -1,now)
  FX.fall(if s.drop then dt else -1)
- FX.watch(if phase=="DROP" then target else nil)
+ FX.watch(if phase=="DROP" then target else nil,I.reduced)
  if phase~="DROP" or dt<1.17 then return end
  if sounds.air.IsPlaying then sounds.air:Stop() end
  local layer=math.floor((dt-1.17)/.34)
@@ -142,8 +142,8 @@ function I.frame(s,r,origin,screen)
   local finale=r.hit and r.hit.alive==0 and endHit>=0
   local pull=if finale then 1-math.exp(-endHit*5) else 0
   local push=math.clamp(t/1.17,0,1)
-  d=math.max(36+22*pull,30/aspect,(y+11)*(1.72-.3*push))
-  local focus=origin+V(0,y*.54+2+pull*5,0)
+  d=math.max(41+22*pull,30/aspect,(y+11)*(1.62-.14*push))
+  local focus=origin+V(0,y*.65+2.8+pull*4,0)
   local delta=V(.21,.29+.15*push+.13*pull,1)*d
   if finale then
    delta+=V(math.sin(endHit*36)*3,math.sin(endHit*27)*5,-7)*math.exp(-endHit*7)

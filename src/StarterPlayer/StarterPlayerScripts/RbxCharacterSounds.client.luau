@@ -1,0 +1,2 @@
+-- DA-076: replaces Roblox's default RbxCharacterSounds so the local character makes no footstep,
+-- running, jumping or landing sounds. Players never walk in Drop Anything!; game audio lives in Impact.

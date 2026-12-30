@@ -46,7 +46,7 @@ local function place(p,x,y,w,h)
 end
 local head=bar("Header",530,88,true)
 local title=place(tile(head,"Timer",navy,cream,27),0,0,1,42)
-local sub=place(tile(head,"Info",gold,navy,19),.05,44,.9,31)
+local sub=place(tile(head,"Info",gold,navy,19),.025,44,.95,31)
 local build=bar("Build",660,108,false)
 local nav=bar("Watch",490,48,false)
 local buttons={}
@@ -67,7 +67,7 @@ return function(send,move)
   local compact=gui.AbsoluteSize.Y<510
   head.AnchorPoint=Vector2.new(if compact then 0 else .5,0)
   head.Position=UDim2.new(if compact then 0 else .5,if compact then 6 else 0,4/1000,3)
-  head.Size=UDim2.new(if compact then .35 else 1,-10,0,88)
+  head.Size=UDim2.new(if compact then .39 else 1,-10,0,88)
   local mine,watch
   for _,r in s.rows do
    if r.id==user.UserId then mine=r end
@@ -100,5 +100,10 @@ return function(send,move)
    local info=mine or watch
    sub.Text=(if info then "#"..info.rank.."   •   "..info.hit.alive.." floors   •   "..info.hit.hp.." HP" else "Spectating").."   /   Next "..secs.."s"
   else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
+  if compact then
+   -- Keep the reward and next-round time on their respective lines.
+   title.Text=title.Text:gsub(" +"," "):gsub("%+1 ★","+1★")
+   sub.Text=sub.Text:gsub(" +"," ")
+  end
  end
 end

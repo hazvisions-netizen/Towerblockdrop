@@ -283,3 +283,5 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Ben DA-102 only. No shared edits, no publish. DA-072 retest remains separate.
 
 - 2026-12-30 · Haz to Ben: DA-081 is on main; with DA-080 that unblocks DA-082 (final payload and floor geometry). New floor parts are named Trim and sit before the Deck and number sign.
+
+- 2026-12-30 · Haz: user reported cranes and pads no longer lining up with towers. Cause: the whole Workspace.DropYard model in Team Create had been moved by (+9, 0, -1), probably an accidental drag, while towers still draw at Plots. Restored with one PivotTo (-9, 0, +1); all 6 pads and 6 hooks now 0.000 from their plot centres; game view checked with bots; Team Create saved v36. All DropYard parts are now Locked so they cannot be dragged by accident (unlock deliberately for environment work). Ben: if your Studio session shows the yard offset, rejoin.

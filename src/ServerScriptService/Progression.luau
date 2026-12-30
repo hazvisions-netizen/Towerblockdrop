@@ -84,6 +84,27 @@ local function service(store,job,eligible,pause)
    p.bestStreak=math.max(p.streak,p.bestStreak)
   end)
  end
+ -- Verified server challenge results only. Never expose arbitrary XP through a remote.
+ function api.bonus(player,day,id,xp)
+  if not valid(day,2^32) or type(id)~="string" or #id<1 or #id>64 or not valid(xp,1000) or xp<1 then
+   return nil,"invalid bonus"
+  end
+  local now=math.floor(os.time()/86400)
+  if day<now-1 or day>now then return nil,"expired" end
+  return run(player,function(p)
+   if p.bonuses==nil then p.bonuses={} end
+   for key in p.bonuses do
+    if tonumber(key)<now-1 then p.bonuses[key]=nil end
+   end
+   local key=tostring(day)
+   local claims=p.bonuses[key] or {}
+   if not claims[id] then
+    claims[id]=true
+    p.bonuses[key]=claims
+    p.xp+=xp
+   end
+  end)
+ end
  function api.grant(player,key)
   if not unlock[key] then return nil,"unknown" end
   return run(player,function(p) p.owned[key]=true end)

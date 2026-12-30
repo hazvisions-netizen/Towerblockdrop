@@ -2,7 +2,7 @@
 -- so every client sees and enforces the same limits. Standard keeps the V0.4 rules unchanged.
 local Modes={
  {id="standard",name="STANDARD",budget=150,limit=8},
- {id="tight",name="TIGHT BUDGET",budget=100,limit=8}, -- budget is the constraint: about two Steel floors
+ {id="tight",name="TIGHT BUDGET",budget=120,limit=6}, -- six floors: 100/8 had one best build in every variant tested
  {id="highrise",name="HIGH RISE",budget=200,limit=12}, -- four more floors, the extra 50 covers them as Wood
 }
 local byId={}

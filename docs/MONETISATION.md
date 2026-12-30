@@ -1,5 +1,7 @@
 # Fair monetisation plan (V0.7, DA-055)
 
+**Update 2026-12-30 (Ben):** cheap repeat boosts with a mild advantage are now planned in DA-121 to DA-123, plus chaos purchases for the whole server in DA-125. For those boosts only, this replaces the cosmetic-only, no-consumables and always-earnable rules below; a free daily boost is proposed. Everything else stays: no random paid items, no countdown sales, clear words and prices, purchases off by default. Waiting for Haz to agree before anything is switched on.
+
 **Status:** plan only, for developer approval. Nothing has been created, priced, published or purchased on Roblox. Purchase code stays disabled by default until it is approved (DA-056).
 
 **Policy note:** the Roblox policy pages were not checked in this session. Every item marked "verify" must be checked against the Roblox Community Standards, the Creator Hub monetisation docs and the paid random items rules before approval.

@@ -31,3 +31,120 @@ No single build is best against every payload in any mode. Because the payload i
 - High Rise searches hit the node cap.
 - Optimal-search results are not how players build. Real playtests (DA-066) should check whether Bamboo now feels too weak and whether Tight Budget rounds feel fair.
 - Concrete is in no Tight Budget best build; acceptable for one mode but worth watching.
+
+# Dominant build fix (DA-090, proposal)
+
+Ben (Claude), 30 December 2026. Candidate only. Not tested in Studio, not integrated.
+
+## Problem
+
+DA-040 checked the best tower for each payload. It did not check whether one tower is good enough against all of them. It is: in Standard and in Tight Budget, no legal tower beats the top build on average over a random payload.
+
+- Standard: Brick, Wood x3, Bamboo, Rubber x3 (bottom to top). Wood x4, Brick, Concrete, Rubber x2 also keeps 7, 7, 6, 6, 7, 6 floors, against a best possible 8, 8, 6, 6, 8, 6 (payloads in Objects order).
+- Tight Budget: Wood x5, Rubber x2.
+
+Once players find these, rounds become ties.
+
+## Change
+
+- `Materials.Rubber.fade=.5`. In `Damage`, each further Rubber from the top soaks half as much as the one before. Other materials are unchanged.
+- Tight Budget moves from 100 credits and 8 floors to 120 credits and 6 floors. No Rubber value tested fixed 100/8.
+
+| Mode | Competitive builds before | After | Most used build after |
+|---|---|---|---|
+| Standard 150/8 | 1 | 9 | 25% |
+| Tight Budget | 1 | 8 | 30% |
+
+Material use across the competitive Standard builds after the change: Wood 100%, Rubber 91%, Steel 87%, Brick 79%, Bamboo 73%, Concrete 19%.
+
+## Method
+
+`tests/balance/verify.py` ports Damage and Scoring to Python, scores every legal tower (148,557 in Standard) against all six payloads, then finds the mix of builds that skilled players would settle on. "Competitive" means over 3% of that mix. No legal tower beats the final mix by more than 0.4%. Run from the repository root: `python tests/balance/verify.py`.
+
+## Limits
+
+- This is a port, not the Luau module. Replay a few stacks in Studio and compare before integrating.
+- Skilled play is modelled. Real players still need DA-065 and DA-066.
+- High Rise (200/12) also shows one dominant build, led by Steel and Brick, but was only searched to 8 floors. Not fixed here.
+- Wood is in every competitive build as cheap base floors. Concrete is still weak.
+
+# DA-066 competitive balance beta (absorbs DA-090)
+
+Haz (Claude), 30 December 2026. Builds on the DA-090 candidate (Rubber fade .5, Tight 120/6). Python port only; Studio test still needed.
+
+## Outcome
+
+- No code change. Materials.luau, Damage.luau and RoundRules.luau are unchanged from 84525ba.
+- High Rise (200/12) is not dominated at its real 12-floor cap. The earlier "one dominant build" note came from an 8-floor search. At 8 floors it still holds (100%), at 12 floors it does not.
+- Standard and Tight keep their DA-090 competitive counts (no regression, nothing changed).
+- Damage port verified against a line-by-line copy of Damage.luau: 0 mismatches (see Checks).
+
+## Before and after (exact search of every legal tower)
+
+Competitive = build share over 3% in the fictitious-play mix. Strict dominance = best tower's net payload wins against the top build (0 means the top build beats or ties every tower on average).
+
+| Mode | Pre-DA-090 competitive builds (top share, net wins vs top) | DA-090 candidate (top share, net) | DA-066 |
+|---|---|---|---|
+| Standard 150/8 | 1 (99.9%, 0) | 10 (20.2%, 2) | unchanged |
+| Tight 100/8 pre, 120/6 candidate | 1 (100%, 0) | 8 (26.4%, 1) | unchanged |
+| High Rise 200/12 | 3 (48.9%, 2) | 5 (31.6%, 2) | unchanged |
+| High Rise 200/8 (8-floor scope, as in DA-090 note) | 1 (100%, 0) | 1 (100%, 0) | not a real mode cap |
+
+Best exploiter edge against the candidate mix (any tower, averaged over six payloads): Standard +0.48%, Tight +0.51%, High Rise +0.31%.
+verify.py (Ben's pool) reports Standard 9 builds at 25% and Tight 8 at 30%. The small gap comes from the candidate pool. Both are in the same range.
+
+## High Rise alternatives measured (not applied)
+
+| Setting | Towers | Competitive builds | Top share | Net wins vs top |
+|---|---|---|---|---|
+| 200/12 (kept) | 13,820,123 | 5 | 31.6% | 2 |
+| 180/12 | 2,979,805 | 7 | 32.0% | 1 |
+| 200/10 | 6,355,615 | 3 | 56.0% | 2 |
+| 220/12 | 52,942,165 | 3 | 59.5% | 2 |
+| 240/12 | 161,859,329 | 1 | 100% | 0 |
+
+Budgets above 200 collapse High Rise back into one build. 180/12 gives a little more spread but changes a mode that already has several competitive builds. Not worth it for this pass; revisit after playtests (DA-065).
+
+## Checks
+
+- Port: `tests/balance/da066_stacks.py --check` runs a line-by-line Damage.luau port over every Standard tower (148,557; 891,342 payload checks), every Tight tower (10,229; 61,374 checks) and one High Rise subtree (8,624 towers; 51,744 checks). Mismatches: 0.
+- Count check: the exact enumerator finds 148,557 Standard and 10,229 Tight towers, matching the existing search. High Rise has 13,820,123.
+- Port notes: energy scaling assumes height 15 for every object (true in Objects.luau; `sqrt(height/15) = 1`). The pre-DA-090 fade-1 run is not compared with the port, because the port hard-codes Rubber fade .5.
+
+## Reproduce (repo root)
+
+```
+python -I tests/balance/verify.py
+python -I tests/balance/da066_exact.py "STD DA-090 150/8" 150 0.5 8 "TIGHT DA-090 120/6" 120 0.5 6 "HR DA-090 200/12" 200 0.5 12
+python -I tests/balance/da066_exact.py "STD pre 150/8" 150 1 8 "TIGHT pre 100/8" 100 1 8 "HR pre 200/12" 200 1 12
+python -I tests/balance/da066_stacks.py --check
+python -I tests/balance/da066_stacks.py
+```
+The exact High Rise run takes about 40 to 60 s on this 32-core machine.
+
+## Test stacks
+
+`tests/balance/da066_stacks.lua` holds 72 rows (12 stacks x 6 payloads, `{stack, object, alive, hp}`). Stacks are bottom first (index 1 = bottom). Object ids follow Objects.luau. Values are from the Python port, not Studio.
+
+| # | Mode | Floors | Credits | Stack (bottom first) | BALL | SOFA | ANVIL | SAFE | MATTRESS | KETTLE |
+|---|---|---|---|---|---|---|---|---|---|---|
+| S01 | Standard | 8 | 149 | Woo-Woo-Woo-Woo-Bam-Ste-Bri-Rub | 7 / 528 | 7 / 552 | 3 / 203 | 6 / 377 | 7 / 582 | 6 / 385 |
+| S02 | Standard | 8 | 149 | Bri-Woo-Woo-Woo-Bam-Woo-Ste-Rub | 7 / 591 | 7 / 584 | 2 / 149 | 5 / 350 | 7 / 604 | 5 / 361 |
+| S03 | Standard | 8 | 145 | Woo-Woo-Woo-Woo-Bam-Con-Rub-Rub | 7 / 556 | 7 / 560 | 2 / 135 | 6 / 362 | 7 / 602 | 6 / 368 |
+| S04 | Standard | 8 | 149 | Woo-Woo-Woo-Bri-Bam-Woo-Ste-Rub | 7 / 576 | 7 / 569 | 4 / 252 | 5 / 362 | 7 / 589 | 5 / 356 |
+| S05 | Standard | 3 | 74 | Woo-Bri-Ste | 1 / 45 | 3 / 151 | 0 / 0 | 0 / 0 | 3 / 212 | 0 / 0 |
+| S06 | Tight | 6 | 119 | Woo-Woo-Woo-Rub-Ste-Bri | 3 / 293 | 5 / 350 | 1 / 42 | 3 / 232 | 6 / 406 | 3 / 237 |
+| S07 | Tight | 6 | 119 | Woo-Bri-Woo-Woo-Ste-Rub | 5 / 422 | 5 / 415 | 2 / 80 | 2 / 150 | 5 / 435 | 2 / 148 |
+| S08 | Tight | 6 | 75 | Woo-Woo-Woo-Woo-Woo-Rub | 4 / 367 | 4 / 324 | 0 / 0 | 0 / 0 | 5 / 454 | 0 / 0 |
+| S09 | Tight | 4 | 109 | Bam-Bri-Rub-Ste | 2 / 195 | 2 / 195 | 0 / 0 | 1 / 53 | 4 / 275 | 1 / 62 |
+| S10 | High Rise | 12 | 198 | Woo x9-Bri-Ste-Ste | 12 / 676 | 12 / 746 | 7 / 594 | 9 / 744 | 12 / 776 | 9 / 764 |
+| S11 | High Rise | 12 | 194 | Woo x9-Con-Ste-Rub | 11 / 788 | 11 / 786 | 8 / 657 | 11 / 677 | 11 / 801 | 11 / 675 |
+| S12 | High Rise | 6 | 144 | Woo-Woo-Bri-Rub-Ste-Con | 5 / 362 | 3 / 285 | 3 / 193 | 3 / 266 | 6 / 409 | 3 / 275 |
+
+Cells are alive floors / hp. Object order: 1 BALL, 2 SOFA, 3 ANVIL, 4 SAFE, 5 MATTRESS, 6 KETTLEBELL.
+
+## Limits
+
+- Exact search of every tower, but the mix is still a skilled-play model. Real players still need DA-065 and DA-066 playtests.
+- Standard 10 versus verify.py's 9 builds is a pool difference, not a rules change.
+- Test stacks are Python results. Confirm two or three in Studio before relying on them.

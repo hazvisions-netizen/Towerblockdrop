@@ -20,5 +20,6 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | DA-040 balance: Bamboo 20 cr strength 24, Steel 44 cr | Removes Bamboo dominance and makes Steel usable in Tight Budget (docs/BALANCE.md) | Damage formula changes | Materials | Haz |
 
 | 2026-12-30 | Concurrent Team Create by verified path ownership, superseding routine place locks | Independent edits can proceed together | Global lock for every edit | DEVELOPMENT.md exceptional operations only | Ben |
+| 2026-12-30 | Main menu with Play, Party, Settings, Daily Spin, Shop and Profile. Players queue only after Play. The daily spin is free, once per UTC day, XP only, with odds shown. Party mode uses friend invites and reserved servers | Clear entry point and replay hooks for younger mobile players without paid randomness | Auto-join with no menu; paid spins | HUD, Rounds, Progression | Haz |
 
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

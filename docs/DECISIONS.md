@@ -27,4 +27,6 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | Cheap repeat boosts with a mild advantage are planned, starting with an unbreakable platform for about 10 Robux. Chaos purchases that hit the whole server are planned too (DA-125). How they work exactly is still a proposal. Replaces the cosmetic-only rule for these boosts. Purchases stay off until Haz agrees too | Repeat spending matters and cosmetics alone will not bring it | Cosmetic-only shop | DA-121, DA-122, DA-123, MONETISATION | Ben |
 | 2026-12-30 | Private builds may be published as work is integrated, while only Ben and Haz can play | Real phone and party tests need a published build | Studio only until launch | DEVELOPMENT, DA-075, DA-098 | Ben |
 
+| 2026-12-30 | Four more maps come before launch, right after the crowd platform: Skyscraper rooftop, Moon base, Everest summit, Underwater ruins. Replaces the earlier line that extra locations come after launch | Ben wants rich, varied worlds like the best Roblox games | Extra locations only after launch | DA-118, DA-119, DA-128 to DA-131 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -31,6 +31,14 @@ local dirty=false
 local syncAt={}
 dev.init({queue=queue,design=design,state=state,wins=wins})
 local seats={}
+-- DA-127: everyone stands on the crowd platform (studio/BuildCrowdPlatform, deck top y 5) facing the towers.
+-- Players may run and jump on it; anyone outside these bounds is put back on their spot.
+local CROWD={x0=-37,x1=37,z0=24,z1=34,y0=2,y1=30}
+local function spot(n)
+ local col,row=(n-1)%9,(n-1)//9
+ local at=Vector3.new((col-4)*7,8,27+(row%2)*4)
+ return CFrame.lookAt(at,at+Vector3.new(0,0,-1))
+end
 local function join(p)
  if design[p] then return end
  design[p]={}
@@ -38,10 +46,10 @@ local function join(p)
  seats[n]=p
  local function seat(character)
   if character:WaitForChild("HumanoidRootPart",8) and character.Parent then
-   character:PivotTo(CFrame.new((n-6)*4,8,26))
-   -- DA-076: the game is tap-to-build with a scripted camera, so characters stay seated (no unseen walking or footsteps)
+   character:PivotTo(spot(n))
+   -- DA-127 replaces DA-076's frozen characters: walking and jumping on the platform (footsteps stay muted by the empty RbxCharacterSounds)
    local hum=character:FindFirstChildOfClass("Humanoid")
-   if hum then hum.WalkSpeed=0 hum.UseJumpPower=true hum.JumpPower=0 end
+   if hum then hum.WalkSpeed=14 hum.UseJumpPower=true hum.JumpPower=40 end
   end
  end
  p.CharacterAdded:Connect(seat)
@@ -61,6 +69,22 @@ local function join(p)
  end)
 end
 P.PlayerAdded:Connect(join)
+-- DA-127: return anyone who leaves the crowd platform bounds (falls, glitches or gets flung) within about a second
+task.spawn(function()
+ while true do
+  task.wait(.5)
+  for n,p in seats do
+   local root=p and p.Character and p.Character:FindFirstChild("HumanoidRootPart")
+   if root then
+    local at=root.Position
+    if at.X<CROWD.x0 or at.X>CROWD.x1 or at.Z<CROWD.z0 or at.Z>CROWD.z1 or at.Y<CROWD.y0 or at.Y>CROWD.y1 then
+     p.Character:PivotTo(spot(n))
+     root.AssemblyLinearVelocity=Vector3.zero
+    end
+   end
+  end
+ end
+end)
 for _,p in P:GetPlayers() do join(p) end
 P.PlayerRemoving:Connect(function(p)
  local at=table.find(queue,p)

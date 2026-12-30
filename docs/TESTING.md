@@ -54,3 +54,10 @@ Solo Play via MCP with DevMode bots; bots replace extra clients for queue and pl
 ## 2026-12-30 - DA-034 sync bandwidth (Haz)
 
 Rounds now sets dirty=true on an accepted edit instead of calling sync(). The phase loop flushes once per 0.05 s tick, so broadcasts are capped at about 20 per second across all players, however many tap. Solo Play: 12 Wood taps 0.05 s apart gave 8 broadcasts in 1.23 s, the own stack ended at 8 floors (limit), the 4 over-limit taps were rejected, and there were no console errors. Studio and src match. Six simultaneous real clients not run.
+## 2026-12-30 - DA-020 source restore and V0.2 prototypes (Haz)
+
+Shared place saved (Team Create version 9) and closed. A blank local tmp/restore/blank.rbxlx was opened and given a Baseplate and SpawnLocation.
+- DA-020: all 13 files under src/ on GitHub main were fetched and created (11 ModuleScripts, 1 Script, 1 LocalScript, FirstDrop Folder, Signal RemoteEvent) with 0 errors. studio/BuildYard.luau returned 564 top-level children: DropYard has 576 descendants, BAY 01-06, 12 crane posts. Play with 3 DevMode bots at speed 5 ran BUILDING through RESET and back to BUILDING. Bot1 won, the client had HUD and DropShow, and the console had no errors.
+- Prototype branches loaded into the same disposable place (Hints, DropClient, Funnel, Rounds, Materials, Objects, HUD, Effects) with object 4 and 2 bots at speed 2. The SAFE payload dropped (4-part model). A Bamboo,Bamboo,Bamboo,Brick,Concrete,Steel bot won with 3 floors and 181 HP. The build bar had 6 tiles (Bamboo at 1/6). The first hint read "Tap a material to add a floor", was gone after Ready, and was not shown in the next round. Funnel hooks raised no errors (Studio does not send analytics). Console clean.
+- DA-029: Blender 5.2 headless built a traffic cone (144 tris, 2.0x2.0x2.38 studs), crate stack (108, 7.5x6.0x6.5) and jersey barrier (36, 10x2.25x2.5) as FBX plus a blend. Not imported.
+- The disposable file was saved to tmp only. The shared place was reopened: Rounds matches main with DA-034, DevMode is present, there is no Funnel or Hints, and the yard has 576 descendants.

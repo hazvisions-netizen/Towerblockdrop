@@ -19,4 +19,6 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | DA-039 round modes: Standard 150/8 odd rounds, Tight Budget 100/8 and High Rise 200/12 alternating on even rounds, reused designs trimmed from the top | Replayability without new controls | Random modes or player votes | Rounds, Tower, RoundRules | Haz |
 | 2026-12-30 | DA-040 balance: Bamboo 20 cr strength 24, Steel 44 cr | Removes Bamboo dominance and makes Steel usable in Tight Budget (docs/BALANCE.md) | Damage formula changes | Materials | Haz |
 
+| 2026-12-30 | Concurrent Team Create by verified path ownership, superseding routine place locks | Independent edits can proceed together | Global lock for every edit | DEVELOPMENT.md exceptional operations only | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

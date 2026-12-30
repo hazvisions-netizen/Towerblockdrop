@@ -46,16 +46,22 @@ P.PlayerRemoving:Connect(function(p)
  local s=table.find(seats,p)
  if s then seats[s]=false end
  for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
- design[p],last[p]=nil,nil
+ design[p],last[p],syncAt[p]=nil,nil,nil
  sync()
 end)
 local dirty=false
+local syncAt={}
 remote.OnServerEvent:Connect(function(p,key,round)
  if type(key)~="string" or #key>16 or not design[p] then return end
  local t=now()
  if t-(last[p] or 0)<.045 then return end
  last[p]=t
- if key=="Sync" then private(p) return end
+ if key=="Sync" then -- DA-059: full-state replies at most every 0.5 s per player
+  if t-(syncAt[p] or 0)<.5 then return end
+  syncAt[p]=t
+  private(p)
+  return
+ end
  if state.phase~="BUILDING" or t>=state.deadline or round~=state.round then return end
  for _,row in rows do
   if row.id==p.UserId and not row.ready then
@@ -83,7 +89,7 @@ local function phase(name,duration)
   task.wait(.05)
  end
 end
-while true do
+local function round()
  state.phase="WAITING"
  while #queue==0 do task.wait(.2) end
  state.round+=1
@@ -133,4 +139,14 @@ while true do
  state.drop,state.object,state.winners=nil,nil,nil
  phase("RESET",0)
  task.wait(.4)
+end
+-- DA-059: one failing round must not stop the server's round loop.
+while true do
+ local ok,err=pcall(round)
+ if not ok then
+  warn("Round failed: "..tostring(err))
+  table.clear(rows)
+  state.drop,state.object,state.winners=nil,nil,nil
+  task.wait(1)
+ end
 end

@@ -4,6 +4,8 @@ local me=game.Players.LocalPlayer
 local view=require(F:WaitForChild("View"))
 local effects=require(F:WaitForChild("Effects"))
 local hints=require(F:WaitForChild("Hints"))
+local impact=require(F:WaitForChild("Impact"))
+local plots=require(F.Plots)
 local lighting=game:GetService("Lighting")
 lighting.ClockTime=14
 lighting.Brightness=2.7
@@ -26,7 +28,7 @@ game:GetService("GuiService").TouchControlsEnabled=false
 signal.OnClientEvent:Connect(function(nextState)
  local fresh=not state or state.round~=nextState.round
  state=nextState
- if fresh or state.phase=="RESULTS" then restore() end
+ if fresh then restore() end
  effects.update(state)
  draw(state,view.target)
  hints.show(state,game.Players.LocalPlayer:WaitForChild("PlayerGui"))
@@ -37,6 +39,7 @@ game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Ca
  if not state then return end
  view.apply(state,false)
  effects.step(state)
+ impact.step(state,view.target,plots,me.UserId)
  elapsed+=dt
  if elapsed>.1 then elapsed=0 draw(state,view.target) end
 end)

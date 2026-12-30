@@ -71,7 +71,8 @@ if CONFIG.ENABLED and RunService:IsRunning() then
  local store=game:GetService("DataStoreService"):GetDataStore("DropPurchases")
  -- Ben's Progression.grant(player,key) is idempotent (owned[key]=true) and returns a snapshot on success.
  local prog=require(script.Parent.Progression)
- local function grant(player,cosmetic) return prog.grant(player,cosmetic)~=nil end
+ -- purchaseId is passed through so Ben's grant can be idempotent per receipt (note 191)
+ local function grant(player,cosmetic,purchaseId) return prog.grant(player,cosmetic,purchaseId)~=nil end
  live=service(store,grant,nil,{marketplace=market})
  market.ProcessReceipt=function(info) return Enum.ProductPurchaseDecision[live.processReceipt(info)] end
 end

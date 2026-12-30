@@ -46,6 +46,8 @@ function I.step(s,target,plots,uid)
    play("snap",1.45,.64)
    play("air",1.55,.27)
   elseif phase=="RESULTS" then
+   -- Long impact tails can outlast the drop at accelerated round speeds.
+   for _,sound in sounds do sound:Stop() end
    for _,r in s.rows do
     if r.id~=uid then continue end
     if r.hit.alive==0 then play("thud",.63,.52)

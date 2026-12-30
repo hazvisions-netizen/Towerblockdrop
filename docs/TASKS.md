@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is **held by Haz** for DA-026, DA-027, DA-030, paths ServerScriptService/Rounds, ServerScriptService/Funnel, ReplicatedStorage/FirstDrop/Hints, Materials, Objects, HUD, Effects, StarterPlayerScripts/DropClient, since 2026-12-30.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -101,3 +101,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Ben pushed DA-035 at d2e6d8a with DA-025/028 client code. Haz DA-026 remains separate. Reconcile HUD during reviewed integration after DA-024. No shared Studio edits.
 
 - 2026-12-30 · DA-035 isolated work tested, integration blocked on DA-024. Ben to reconcile DA-026 and DA-027 before combining. DA-036 records the device gap.
+- 2026-12-30 · Haz took the place lock for DA-026, DA-027, DA-030 (ServerScriptService/Rounds, ServerScriptService/Funnel, ReplicatedStorage/FirstDrop/Hints, Materials, Objects, HUD, Effects, StarterPlayerScripts/DropClient).

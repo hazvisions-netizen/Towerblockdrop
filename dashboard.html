@@ -93,7 +93,7 @@ const RAW=`https://raw.githubusercontent.com/${REPO}/main/docs/TASKS.md`;
 const DONE=["COMPLETE","COMPLETE_UNTESTED"], FLIGHT=["CLAIMED","IN_PROGRESS","NEEDS_TESTING","IN_TESTING","TESTED"], BAD=["NEEDS_FIXES","BLOCKED"];
 const $=id=>document.getElementById(id), esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Names and leads of the versions after launch. Everything else in "Road to launch" is worked out from the register.
-const AFTER={"V1.1":["First-week fixes","Ben"],"V1.2":["New drops","Haz"],"V1.3":["Chaos rounds","Ben"],"V1.4":["Show off","Haz"]}, LAUNCH="DA-071";
+const AFTER={"V1.1":["First-week fixes","Ben"],"V1.2":["New drops and places","Haz"],"V1.3":["Chaos rounds","Ben"],"V1.4":["Show off","Haz"]}, LAUNCH="DA-071";
 const rank=m=>(m.match(/\d+/g)||[0]).reduce((a,x,i)=>a+x/100**i,0); // V0.1.1 < V0.2 < V1.0 < V1.1
 let tasks=[];
 

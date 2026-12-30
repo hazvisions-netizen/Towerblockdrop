@@ -22,4 +22,6 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | Concurrent Team Create by verified path ownership, superseding routine place locks | Independent edits can proceed together | Global lock for every edit | DEVELOPMENT.md exceptional operations only | Ben |
 | 2026-12-30 | Main menu with Play, Party, Settings, Daily Spin, Shop and Profile. Players queue only after Play. The daily spin is free, once per UTC day, XP only, with odds shown. Party mode uses friend invites and reserved servers | Clear entry point and replay hooks for younger mobile players without paid randomness | Auto-join with no menu; paid spins | HUD, Rounds, Progression | Haz |
 
+| 2026-12-30 | The harbour map (DA-116) and crowd platform (DA-117) are part of launch; extra locations come after launch | Scenery and seeing your friends watch are central to the look Ben wants | Keep the current yard for launch; build several maps before launch | DropYard, View, Rounds seats, DA-069 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

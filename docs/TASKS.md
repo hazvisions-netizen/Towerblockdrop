@@ -38,7 +38,7 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 
 V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be COMPLETE. Coordinate overlapping systems before claiming edits.
 
-Valid owners are Unclaimed, Ben and Haz. Valid statuses are UNCLAIMED, CLAIMED, IN_PROGRESS, BLOCKED, NEEDS_TESTING, IN_TESTING, NEEDS_FIXES, TESTED, COMPLETE_UNTESTED and COMPLETE. COMPLETE_UNTESTED means judged over 80% likely to work with the unverified checks listed in its evidence. It satisfies dependencies. Follow [development](DEVELOPMENT.md) and [testing](TESTING.md) for transitions. Keep closed rows for history and never reuse IDs.
+Valid owners are Unclaimed, Ben and Haz. Valid statuses are UNCLAIMED, CLAIMED, IN_PROGRESS, BLOCKED, NEEDS_TESTING, IN_TESTING, NEEDS_FIXES, TESTED, COMPLETE_UNTESTED and COMPLETE. COMPLETE_UNTESTED means judged over 80% likely to work with the unverified checks listed in its evidence. It satisfies dependencies. BLOCKED and NEEDS_FIXES rows start Evidence with `Blocked: <reason>. Next: <action and who>.` Follow [development](DEVELOPMENT.md) and [testing](TESTING.md) for transitions. Keep closed rows for history and never reuse IDs.
 
 ## Coordination notes
 

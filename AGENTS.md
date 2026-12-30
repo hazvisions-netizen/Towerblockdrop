@@ -12,6 +12,7 @@ Original Roblox multiplayer game. Current milestone is V0.1.
 6. Record every task event in docs/TASKS.md on main as it happens: claiming, starting, creating a new task, needing testing, testing, needing fixes and completing. Update owner, status, branch, evidence and date, and add a dated coordination note for handovers, blockers and locks. Push and verify each update on GitHub. Never leave task state only in a branch, local file or chat.
 7. Mark a task COMPLETE when its acceptance checks pass. If they cannot all be run but you judge it over 80% likely to be working, mark it COMPLETE_UNTESTED and list the unverified checks in its evidence. These rules take precedence over the stricter completion rules in step 5 and docs/DEVELOPMENT.md.
 8. If a test or task reveals further work such as a defect, an untested gap or a follow-up, add it to docs/TASKS.md as a new Unclaimed task with the next DA number, its dependencies and the source task ID, in the same register update.
+9. When setting BLOCKED or NEEDS_FIXES, start the task's Evidence with `Blocked: <reason>. Next: <action and who>.` and add a dated coordination note. Clear the prefix when unblocked. The dashboard shows this reason.
 
 ## Milestone reviews
 

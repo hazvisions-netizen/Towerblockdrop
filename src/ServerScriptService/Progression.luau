@@ -1,5 +1,6 @@
 -- Server-only. Every mutation commits against the latest record, never a cached replacement.
 local studio = game:GetService("RunService"):IsStudio()
+local unlock={Badge=2,Trim=3,Burst=4}
 local STEP = 100
 local function valid(n, max)
  return type(n)=="number" and n>=0 and n<=max and n%1==0
@@ -10,6 +11,9 @@ local function open(old)
  for _,k in {"xp","wins","rounds","best","streak","bestStreak"} do
   assert(valid(p[k],2^52),"invalid "..k)
  end
+ if p.owned==nil then p.owned={} end
+ if p.disabled==nil then p.disabled={} end
+ assert(type(p.owned)=="table" and type(p.disabled)=="table")
  return p
 end
 
@@ -21,6 +25,10 @@ local function service(store,job,eligible,pause)
   if not p then return nil end
   local s={level=1+math.floor(p.xp/STEP),into=p.xp%STEP,needed=STEP}
   for _,k in {"xp","wins","rounds","best","streak","bestStreak"} do s[k]=p[k] end
+  s.owned={} s.equipped={}
+  for key,level in unlock do
+   if s.level>=level or p.owned[key] then s.owned[key]=true s.equipped[key]=not p.disabled[key] end
+  end
   for _,h in p.history do
    if h.job==job then s.lastRound=h.round s.lastXP=h.xp break end
   end
@@ -74,6 +82,19 @@ local function service(store,job,eligible,pause)
    p.wins+=won and 1 or 0
    p.streak=won and p.streak+1 or 0
    p.bestStreak=math.max(p.streak,p.bestStreak)
+  end)
+ end
+ function api.grant(player,key)
+  if not unlock[key] then return nil,"unknown" end
+  return run(player,function(p) p.owned[key]=true end)
+ end
+ function api.equip(player,key,on)
+  if not unlock[key] or type(on)~="boolean" then return nil,"invalid" end
+  local s=api.snapshot(player)
+  if not s or not s.owned[key] then return nil,"locked" end
+  return run(player,function(p)
+   assert(p.owned[key] or 1+math.floor(p.xp/STEP)>=unlock[key])
+   p.disabled[key]=not on
   end)
  end
  function api.leave(player) cache[player]=nil end

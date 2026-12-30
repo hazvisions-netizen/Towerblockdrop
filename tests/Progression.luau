@@ -15,6 +15,13 @@ end
 local a=connect("A")
 assert(a.load(p).level==1)
 assert(not a.award({},1,3,true) and not a.award(p,1,0,true))
+assert(not a.equip(p,"Burst",true))
+assert(a.grant(p,"Burst").owned.Burst)
+assert(a.grant(p,"Burst").equipped.Burst)
+assert(not a.equip(p,"Burst",false).equipped.Burst)
+assert(not connect("C").load(p).equipped.Burst)
+assert(not a.grant(p,"fake"))
+attempts=0
 fail=2
 local s=a.award(p,1,5,true)
 assert(attempts==3 and s.xp==30 and s.wins==1)

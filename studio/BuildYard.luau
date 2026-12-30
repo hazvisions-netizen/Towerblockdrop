@@ -35,18 +35,19 @@ for i,o in plots do
  l.Font=Enum.Font.FredokaOne
  l.TextScaled=true
  l.Text="BAY 0"..i
- b(-9,1,-11,5,6,5,blue)
- -- DA-080: crane tops sit 6 studs higher than V0.1 so a 12-floor High Rise tower clears the hook
- for _,x in {-10.3,-7.7} do b(x,31,-11,1.1,56,1.5,yellow) end
+ -- DA-080: crane tops sit 6 studs higher than V0.1 so a 12-floor High Rise tower clears the hook.
+ -- DA-104: the crane stands centred directly behind its tower (was 9 studs to the left) with the boom straight out over it.
+ b(0,1,-11,5,6,5,blue)
+ for _,x in {-1.3,1.3} do b(x,31,-11,1.1,56,1.5,yellow) end
  for j=0,12 do
-  beam(o+V(-10.3,4+j*4,-11),o+V(-7.7,8+j*4,-11),.73,"E79918")
-  b(-9,4+j*4,-11,3.4,.58,1.6,yellow)
+  beam(o+V(-1.3,4+j*4,-11),o+V(1.3,8+j*4,-11),.73,"E79918")
+  b(0,4+j*4,-11,3.4,.58,1.6,yellow)
  end
- b(-9,56,-11,3.4,.58,1.6,yellow)
- for _,y in {58,61} do b(-4,y,-5.5,13,1,2,yellow).CFrame*=CFrame.Angles(0,-.88,0) end
+ b(0,56,-11,3.4,.58,1.6,yellow)
+ for _,y in {58,61} do b(0,y,-4.75,2,1,14,yellow) end
  for k=0,4 do
-  local a=o+V(-10,58,-12)+V(2,0,2.5)*k
-  beam(a,a+V(2,3,2.5),.72,"E79918")
+  local a=o+V(0,58,-11)+V(0,0,2.5)*k
+  beam(a,a+V(0,3,2.5),.72,"E79918")
  end
  b(0,57,0,3,2,3,ink)
  b(0,55.7,0,2,.65,2,yellow)

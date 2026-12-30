@@ -18,7 +18,7 @@ main{max-width:1240px;margin:0 auto;padding:24px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
 .card{background:var(--surface);border-radius:10px;padding:14px 16px;box-shadow:0 2px 0 #0001}
 .card b{display:block;font-size:30px}.card small{font-size:14px;opacity:.75}
-.panel{background:var(--surface);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.panel{background:var(--surface);border-radius:10px;padding:18px 20px;margin-bottom:18px;overflow-x:auto}
 .panel h2{margin:0 0 12px;font-size:20px}
 .bar{height:22px;border-radius:11px;background:var(--track);overflow:hidden;display:flex}
 .bar i{display:block;height:100%;transition:width .6s}
@@ -51,7 +51,13 @@ html[data-theme=dark] .own.Ben{color:#8fb0f0}html[data-theme=dark] .own.Haz{colo
 .why{margin-top:6px;font-size:12px;color:var(--red);max-width:260px;line-height:1.35}
 .blocked{border-left:6px solid var(--red)}.blocked .item{padding:8px 0;border-bottom:1px solid var(--line)}.blocked .item:last-child{border:0}.blocked .item p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .err{background:var(--red);color:#fff;padding:12px;border-radius:10px}
-@media(max-width:760px){.hide-sm{display:none}.row{grid-template-columns:90px 1fr 50px}}
+.ver{border-top:2px solid var(--line);padding:14px 0}.ver:first-child{border:0;padding-top:0}
+.ver h3{margin:0 0 4px;font-size:18px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}.ver h3 small{font-weight:500}
+.ver>p{margin:4px 0 0;font-size:14px;color:var(--muted)}
+.cols{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:10px}.cols h4{margin:0 0 4px;font-size:15px}
+.cols ul{list-style:none;margin:0;padding:0;font-size:14px}.cols li{padding:5px 0;border-top:1px solid var(--line)}.cols li small{color:var(--muted)}
+.ver details{margin-top:10px;font-size:14px}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.hide-sm{display:none}.row{grid-template-columns:90px 1fr 50px}}
 </style>
 </head>
 <body>
@@ -62,6 +68,7 @@ html[data-theme=dark] .own.Ben{color:#8fb0f0}html[data-theme=dark] .own.Haz{colo
 <main>
  <div id="err"></div>
  <div class="cards" id="cards"></div>
+ <div class="panel"><h2>Road to launch and after</h2><div id="road"></div></div>
  <div class="panel"><h2>Overall progress</h2><div id="overall"></div>
   <div class="legend">
    <span style="--c:var(--green)">Complete</span><span style="--c:#7fcca2">Complete, untested</span>
@@ -85,6 +92,9 @@ const REPO="hazvisions-netizen/Towerblockdrop";
 const RAW=`https://raw.githubusercontent.com/${REPO}/main/docs/TASKS.md`;
 const DONE=["COMPLETE","COMPLETE_UNTESTED"], FLIGHT=["CLAIMED","IN_PROGRESS","NEEDS_TESTING","IN_TESTING","TESTED"], BAD=["NEEDS_FIXES","BLOCKED"];
 const $=id=>document.getElementById(id), esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Names and leads of the versions after launch. Everything else in "Road to launch" is worked out from the register.
+const AFTER={"V1.1":["First-week fixes","Ben"],"V1.2":["New drops","Haz"],"V1.3":["Chaos rounds","Ben"],"V1.4":["Show off","Haz"]}, LAUNCH="DA-071";
+const rank=m=>(m.match(/\d+/g)||[0]).reduce((a,x,i)=>a+x/100**i,0); // V0.1.1 < V0.2 < V1.0 < V1.1
 let tasks=[];
 
 function parse(md){
@@ -111,23 +121,47 @@ function bar(w){
  const p=x=>(x/(w.n||1)*100).toFixed(1)+"%";
  return `<div class="bar"><i class="done" style="width:${p(w.done)}"></i><i class="untested" style="width:${p(w.untested)}"></i><i class="flight" style="width:${p(w.flight)}"></i><i class="fix" style="width:${p(w.bad)}"></i></div>`;
 }
+// Who should act: the owner, else "Suggested owner X" in Evidence
+const who=t=>t.owner!=="Unclaimed"?t.owner:(t.evidence.match(/Suggested owner:? (Ben|Haz)\b/)||[])[1]||"Either";
+function people(list){
+ const order=t=>FLIGHT.includes(t.status)||t.status==="NEEDS_FIXES"?0:t.status==="UNCLAIMED"?1:2;
+ return `<div class="cols">${["Ben","Haz","Either"].map(o=>{
+  const mine=list.filter(t=>who(t)===o).sort((a,b)=>order(a)-order(b)||a.priority.localeCompare(b.priority));
+  return `<div><h4 class="own ${o}">${o==="Either"?"Both / not decided":o} (${mine.length})</h4><ul>${mine.map(t=>`<li><b>${t.id}</b> ${esc(t.title)} <span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span>${t.owner==="Unclaimed"&&o!=="Either"?" <small>suggested</small>":""}${t.waiting?` <span class="wait">⏳ ${esc(t.waiting)}</span>`:""}</li>`).join("")||"<li>Nothing open</li>"}</ul></div>`}).join("")}</div>`;
+}
+function road(by){
+ const must=new Set(), walk=id=>{if(by[id]&&!must.has(id)){must.add(id);by[id].depList.forEach(walk)}}; walk(LAUNCH);
+ const pre=tasks.filter(t=>rank(t.milestone)<=1), open=pre.filter(t=>!DONE.includes(t.status));
+ const hold=open.filter(t=>must.has(t.id)), extra=open.filter(t=>!must.has(t.id)), w=weights(pre);
+ const n=o=>hold.filter(t=>who(t)===o).length;
+ let html=`<div class="ver"><h3>V1.0 · Launch <small class="own Ben">Ben</small><small class="own Haz">Haz</small></h3><div class="row"><span>Progress</span>${bar(w)}<span class="pct">${pct(w)}%</span></div>
+  <p>${hold.length?`<b>${hold.length} tasks stand between us and launch:</b> Ben ${n("Ben")}, Haz ${n("Haz")}, both or not decided ${n("Either")}. ${w.untested} finished tasks are still marked untested.`:"Nothing left. Ready to launch."}</p>${people(hold)}
+  ${extra.length?`<details><summary>Can wait until after launch (${extra.length})</summary>${people(extra)}</details>`:""}</div>`;
+ for(const m of [...new Set(tasks.map(t=>t.milestone))].filter(m=>rank(m)>1).sort((a,b)=>rank(a)-rank(b))){
+  const l=tasks.filter(t=>t.milestone===m), x=weights(l), [name,lead]=AFTER[m]||["",""];
+  const stop=[...new Set(l.filter(t=>!DONE.includes(t.status)).flatMap(t=>t.depList))].filter(d=>by[d]&&by[d].milestone!==m&&!DONE.includes(by[d].status));
+  html+=`<div class="ver"><h3>${esc(m)}${name?" · "+name:""} ${lead?`<small class="own ${lead}">Lead: ${lead}</small>`:""}</h3><div class="row"><span>Progress</span>${bar(x)}<span class="pct">${pct(x)}%</span></div>
+  <p>${stop.length?`<b>Waiting for:</b> ${stop.map(d=>`${d} ${esc(by[d].title)}`).join(", ")}`:"Nothing in its way."}</p>${people(l.filter(t=>!DONE.includes(t.status)))}</div>`;
+ }
+ $("road").innerHTML=html;
+}
 const pct=w=>Math.round((w.done+w.untested)/(w.n||1)*100);
 function ready(t,by){return t.status==="UNCLAIMED"&&t.depList.every(d=>by[d]&&DONE.includes(by[d].status));}
 
 function render(){
- const by=Object.fromEntries(tasks.map(t=>[t.id,t])), w=weights(tasks);
+ const by=Object.fromEntries(tasks.map(t=>[t.id,t])), w=weights(tasks.filter(t=>rank(t.milestone)<=1)); road(by);
  const cnt=s=>tasks.filter(t=>s.includes(t.status)).length;
  $("cards").innerHTML=[
-  [pct(w)+"%","Done (incl. untested)"],[tasks.length,"Total tasks"],[cnt(FLIGHT),"In flight"],
+  [pct(w)+"%","Done towards V1.0 (incl. untested)"],[tasks.length,"Total tasks"],[cnt(FLIGHT),"In flight"],
   [tasks.filter(t=>ready(t,by)).length,"Ready to claim"],[cnt(BAD),"Needs fixes / blocked"],
   [tasks.filter(t=>t.owner==="Ben"&&!DONE.includes(t.status)).length+" / "+tasks.filter(t=>t.owner==="Haz"&&!DONE.includes(t.status)).length,"Open: Ben / Haz"],
   [tasks.filter(t=>t.waiting==="Ben").length+" / "+tasks.filter(t=>t.waiting==="Haz").length+" / "+tasks.filter(t=>t.waiting==="Developers").length,"Waiting on Ben / Haz / developers"]
  ].map(([b,s])=>`<div class="card"><b>${b}</b><small>${s}</small></div>`).join("");
- $("overall").innerHTML=`<div class="row"><b>All tasks</b>${bar(w)}<span class="pct">${pct(w)}%</span></div>`;
+ $("overall").innerHTML=`<div class="row"><b>Up to V1.0</b>${bar(w)}<span class="pct">${pct(w)}%</span></div>`;
  const bl=tasks.filter(t=>t.reason);
  $("blockedPanel").hidden=!bl.length;
  $("blocked").innerHTML=bl.map(t=>`<div class="item"><b>${t.id} · ${esc(t.title)}</b> <span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span> <span class="own ${esc(t.owner)}">${esc(t.owner)}</span>${t.waiting?` <span class="wait">⏳ waiting on ${esc(t.waiting)}</span>`:""}<p>${esc(t.reason)}</p></div>`).join("");
- const ms=[...new Set(tasks.map(t=>t.milestone))];
+ const ms=[...new Set(tasks.map(t=>t.milestone))].sort((a,b)=>rank(a)-rank(b));
  $("milestones").innerHTML=ms.map(m=>{const x=weights(tasks.filter(t=>t.milestone===m));return `<div class="row"><span>${esc(m)} <small>(${x.n})</small></span>${bar(x)}<span class="pct">${pct(x)}%</span></div>`}).join("");
  for(const [id,key] of [["fo","owner"],["fs","status"],["fm","milestone"]]){
   const sel=$(id), cur=sel.value, vals=[...new Set(tasks.map(t=>t[key]))].sort();

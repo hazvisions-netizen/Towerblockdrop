@@ -51,6 +51,7 @@ Use DevMode (DA-033) to test fast instead of waiting for real rounds or extra cl
 - `bot({"Steel","Wood"})` adds a bot with that tower. Bots take plots, auto-ready, score and win like players, but never get DropWins. Stacks follow the Tower limits. `clearbots()` removes them.
 - `object(n)` forces payload n from Objects (1 bowling ball, 2 sofa, 3 anvil, 4 safe). `object(nil)` restores random.
 - `speed(k)` runs phases k times faster from the next phase. `speed(1)` restores normal.
+- `rules("tight")` forces the next round's mode (standard, tight, highrise). `rules()` restores rotation.
 - `skip()` ends the current phase now. `state()` returns a copy of the round state, so call it again for fresh values.
 
 Reset to `speed(1)`, `object(nil)` and `clearbots()` when finished. Bots do not replace real multi-client checks such as replication, camera or HUD on a second screen, so record which evidence used bots.

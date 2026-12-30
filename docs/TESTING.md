@@ -79,3 +79,11 @@ Shared place on main code, solo Play via MCP.
 ## 2026-12-30 - V0.2 integration of DA-026, DA-027 and DA-030 (Haz)
 
 After DA-024 closed, the three prototype branches merged cleanly into main (6f532db). All 15 src files were synced into the shared place (Effects, HUD, Hints, Materials, Objects, Funnel, Rounds and DropClient changed) and hash-verified 15 of 15. One round at speed 2 with object 4 and 2 bots: SAFE dropped (4-part model), the Bamboo tile was present, Bot1 won, and the console was clean. Hints had already shown in round 1 before the bots joined, so they were correctly not repeated. The place was saved as Team Create version 10.
+
+## 2026-12-30 - Haz V0.5/V0.6 batch: DA-039, DA-040, DA-046, DA-058 (main bdd291b, Team Create v12)
+
+Before integration, all 19 sources matched main f321256 and the place was saved as v11 for backup. Merging DA-040, DA-039 and DA-046 changed Hints, Materials, RoundRules (new), Tower, DevMode and Rounds, and Studio then matched 20 of 20.
+- DA-039 server test, solo with 1 bot at speed 10: rotation 1 standard, 2 tight, 3 standard, 4 highrise. The Tight edit cap stopped at 2 Steel, the default at 3 Steel, High Rise at 12 Wood. Forced modes gave standard n3 cost 132, tight n2 cost 88 cut 1, highrise n2 cost 88. state.rules was present at BUILDING, object nil until reveal, client received highrise 200/12. PASS, no console errors.
+- DA-040 harness: see docs/BALANCE.md (before and after matrices, 3 modes x 4 payloads, plus the 2 prototype payloads).
+- DA-046: BuildPlayground returned 104 parts. CHECK PASS: 0 safety-box overlaps, 42 rays (6 overview to drop point, 30 overview to columns 0-24 studs, 6 build cameras) with 0 Playground hits. DropYard 693 descendants.
+- DA-058: see the task row. The Studio process memory rose 19 MB over 4 rounds while instance counts stayed flat; Studio memory includes editor and client and is not a server baseline.

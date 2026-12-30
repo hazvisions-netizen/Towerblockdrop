@@ -66,6 +66,7 @@ function Hints.show(state,gui)
  if started and not building then return finish() end
  if building and not started then
   started=true
+  TEXT[2]="Stronger floors cost more. You have "..(state.rules and state.rules.budget or Budget).." credits" -- DA-039 round budget
   ensure(gui)
   showAt(1)
  end

@@ -1,6 +1,12 @@
 # Drop Anything!
 
-Original Roblox multiplayer game. Current milestone is V0.1.
+Original Roblox multiplayer game. V0.5 development uses the shared Team Create experience.
+
+## Shared development for Ben and Haz
+
+Use Drop Anything! (PlaceId 133893526452208, universe 10797496419) as the primary Studio environment. Verify the name, IDs, Edit mode and Team Create connection before changes. Claim and verify the exclusive place lock with exact paths on GitHub main first. Compare live sources and editor buffers with main, preserve other developers' edits and back up before integration. Apply only owned changes. Test, save to Team Create without publishing, verify source parity with the reviewed GitHub integration and release the lock with evidence. Never publish without explicit authorization.
+
+Use local places only for specific isolated tests. Bring tested changes back through reviewed GitHub and shared Studio integration, then retire the test copy. Keep backups separate. Do not maintain parallel development places. These rules supersede earlier disposable-place guidance.
 
 ## Required session workflow
 
@@ -25,7 +31,7 @@ Ben, Haz and their agents must deliver a review pack at every completed developm
 
 The lead owns architecture, integration, project state, testing and scope decisions. Handle straightforward work directly. Delegate only when specialist expertise is necessary. Never start the whole roster automatically.
 
-For an isolated V0.2 prototype the lead may use its scoped specialist without starting shared V0.2 integration. During V0.1 only physics_gameplay is eligible. Keep the other three dormant until V0.2 (planned in docs/ROADMAP.md) starts. Update the milestone here when it changes.
+Use only the specialist needed for the current scope.
 
 - Physics & Gameplay uses `.codex/agents/physics_gameplay.toml`
 - Blender & Environment uses `.codex/agents/blender_environment.toml`

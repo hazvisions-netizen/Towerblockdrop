@@ -36,18 +36,20 @@ for i,o in plots do
  l.TextScaled=true
  l.Text="BAY 0"..i
  b(-9,1,-11,5,6,5,blue)
- for _,x in {-10.3,-7.7} do b(x,28,-11,1.1,50,1.5,yellow) end
- for j=0,11 do
+ -- DA-080: crane tops sit 6 studs higher than V0.1 so a 12-floor High Rise tower clears the hook
+ for _,x in {-10.3,-7.7} do b(x,31,-11,1.1,56,1.5,yellow) end
+ for j=0,12 do
   beam(o+V(-10.3,4+j*4,-11),o+V(-7.7,8+j*4,-11),.73,"E79918")
   b(-9,4+j*4,-11,3.4,.58,1.6,yellow)
  end
- for _,y in {52,55} do b(-4,y,-5.5,13,1,2,yellow).CFrame*=CFrame.Angles(0,-.88,0) end
+ b(-9,56,-11,3.4,.58,1.6,yellow)
+ for _,y in {58,61} do b(-4,y,-5.5,13,1,2,yellow).CFrame*=CFrame.Angles(0,-.88,0) end
  for k=0,4 do
-  local a=o+V(-10,52,-12)+V(2,0,2.5)*k
+  local a=o+V(-10,58,-12)+V(2,0,2.5)*k
   beam(a,a+V(2,3,2.5),.72,"E79918")
  end
- b(0,51,0,3,2,3,ink)
- b(0,49.7,0,2,.65,2,yellow)
+ b(0,57,0,3,2,3,ink)
+ b(0,55.7,0,2,.65,2,yellow)
 end
 for _,z in {-36,36} do
  for x=-80,80,8 do box(V(x,6,z),V(.65,4,.65),blue) end

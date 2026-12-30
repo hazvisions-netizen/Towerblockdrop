@@ -19,12 +19,12 @@ local payload={
 }
 local shape=Enum.PartType
 local pieces={
- Wood={shape.Block,V(3.3,.63,1),-.65},
- Bamboo={shape.Cylinder,V(3.8,.78,.78),-.5},
- Brick={shape.Block,V(2.25,1.1,1.3),.1},
+ Wood={shape.Block,V(3.7,.88,1.3),-.65},
+ Bamboo={shape.Cylinder,V(4,1,1),-.5},
+ Brick={shape.Block,V(2.6,1.3,1.5),.1},
  Rubber={shape.Ball,V(1.9,1.9,1.9),0},
  Concrete={shape.Wedge,V(2.45,1.85,1.75),.25},
- Steel={shape.Block,V(2.7,.65,1.75),-.35},
+ Steel={shape.Block,V(2.9,.88,1.95),-.35},
 }
 
 local function part(name)
@@ -61,7 +61,7 @@ local function newSlot()
  dust.Rotation=NumberRange.new(-180,180)
  dust.RotSpeed=NumberRange.new(-35,35)
  dust.Transparency=NumberSequence.new({
-  NumberSequenceKeypoint.new(0,.58),NumberSequenceKeypoint.new(.65,.76),NumberSequenceKeypoint.new(1,1)})
+  NumberSequenceKeypoint.new(0,.24),NumberSequenceKeypoint.new(.67,.46),NumberSequenceKeypoint.new(1,1)})
  local chips=emitter(host,"Splinters","SquareParticle.png",1.12)
  chips.RotSpeed=NumberRange.new(-300,300)
  chips.Acceleration=V(0,-35,0)
@@ -136,13 +136,14 @@ function FX.burst(origin,material,objectId,broken,reduced)
  slot.untilTime=now+1.6
  local hit=payload[objectId] or payload[1]
  local color=Color3.fromHex(materials[material].color)
- local force=if broken then 1 else .68
- local width,height=hit[1]*force,hit[2]*force
- slot.host.Position=origin
+ local force=if broken then 1 else .8
+ local width,height=math.max(7.8,hit[1]*force),hit[2]*force
+ -- Keep soft puffs in front of the roof lip on an intact stack.
+ slot.host.Position=origin+V(0,.45,4.6)
  local dust=slot.dust
  dust.Color=ColorSequence.new(color:Lerp(Color3.new(1,1,1),.42))
- dust.Size=NumberSequence.new(hit[4]*.55,hit[4]*1.4)
- dust.Speed=NumberRange.new(width*.38,width*.72)
+ dust.Size=NumberSequence.new(hit[4]*.78,hit[4]*1.65)
+ dust.Speed=NumberRange.new(3,6)
  dust:Emit(if material=="Rubber" then 1 else 4)
  local chips=slot.chips
  chips.Color=ColorSequence.new(color)
@@ -156,12 +157,12 @@ function FX.burst(origin,material,objectId,broken,reduced)
   local angle=angles[i]+objectId*.025
   local dir=V(math.cos(angle),0,math.sin(angle))
   local start=width*.16+(if objectId==2 then 1.4 else 0)
-  p.Color=if i==2 then color:Lerp(Color3.new(1,1,1),.16) else color
+  p.Color=if i==2 then color:Lerp(Color3.new(1,1,1),.24) else color
   p.Material=Enum.Material[materials[material].surface]
   p.Shape=spec[1]
   p.Size=spec[2]*force*(1.15-i*.08)
-  active[p]={age=0,life=1.24+i*.09,start=origin+dir*start,
-   throw=dir*(width-start)-V(0,math.min(7,origin.Y-7),0),
+  active[p]={age=0,life=1.24+i*.09,start=origin+dir*start+V(0,.4,2),
+   throw=dir*(width-start)-V(0,if broken then math.min(7,origin.Y-7) else 2,0),
    height=height*(.8+i*.1),spin=hit[3]*(if i==2 then -1 else 1),
    angle=angle,bounce=material=="Rubber" or objectId==1}
  end

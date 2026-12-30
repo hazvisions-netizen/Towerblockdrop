@@ -14,4 +14,9 @@ local function grant() grants+=1 return true end
 assert(make(grant).processReceipt(info)=="PurchaseGranted")
 assert(make(grant).processReceipt(info)=="PurchaseGranted" and grants==1)
 info.PurchaseId="nil-response"
-return "duplicate and thrown failure PASS, nil result: "..make(function() return nil,"unavailable" end).processReceipt(info)
+for _,f in {function() return nil,"unavailable" end,function() return false end} do
+ assert(make(f).processReceipt(info)=="NotProcessedYet")
+ assert(not ledger["receipt_"..info.PurchaseId])
+end
+assert(make(grant).processReceipt(info)=="PurchaseGranted" and grants==2)
+return "PASS disabled, duplicate, thrown, nil, false and recovery"

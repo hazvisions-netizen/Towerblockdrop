@@ -1,5 +1,6 @@
 -- Client presentation. All timing follows server snapshots and Effects' contact clock.
 local FX=require(script.Parent.ImpactFX)
+local Light=require(script.Parent.DropLight)
 local I={volume=.65,reduced=false}
 local V=Vector3.new
 local library={tick="volume_slider.ogg",air="action_falling.ogg",snap="action_footsteps_plastic.mp3",thud="action_jump_land.mp3",boom="impact_explosion_03.mp3",spring="action_jump.mp3"}
@@ -63,6 +64,14 @@ function I.step(s,target,plots,uid)
   local count=math.ceil(s.deadline-now)
   if count>0 and count~=tickNumber then tickNumber=count play("tick",1.65-.22*count,.58) end
  end
+ local base,top
+ if s.object==3 and not I.reduced then
+  for _,r in s.rows do
+   if r.id==target and #r.stack>0 then base=plots[r.plot] top=#r.stack*4 break end
+  end
+ end
+ Light.step(s,base,top,if s.drop then dt else -1,now)
+ FX.fall(if s.drop then dt else -1)
  FX.watch(if phase=="DROP" then target else nil)
  if phase~="DROP" or dt<1.17 then return end
  if sounds.air.IsPlaying then sounds.air:Stop() end
@@ -127,6 +136,19 @@ function I.frame(s,r,origin,screen)
  if aspect<.85 and not I.reduced then
   d=math.max(d,(y+10)*2.15)
   framing=if objectView then .83 else .66
+ end
+ if s.object==3 and not I.reduced and top>0 then
+  local endHit=age-(#r.stack-1)*.34
+  local finale=r.hit and r.hit.alive==0 and endHit>=0
+  local pull=if finale then 1-math.exp(-endHit*5) else 0
+  local push=math.clamp(t/1.17,0,1)
+  d=math.max(36+22*pull,30/aspect,(y+11)*(1.72-.3*push))
+  local focus=origin+V(0,y*.54+2+pull*5,0)
+  local delta=V(.21,.29+.15*push+.13*pull,1)*d
+  if finale then
+   delta+=V(math.sin(endHit*36)*3,math.sin(endHit*27)*5,-7)*math.exp(-endHit*7)
+  end
+  return focus,delta
  end
  local focus=origin+V(0,y*framing+1.5+(if short then .5 else 0),0)
  local delta=V(.18,.23+(if I.reduced then 0 else .09*zoom),1)*d

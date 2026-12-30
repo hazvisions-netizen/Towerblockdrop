@@ -1,5 +1,11 @@
--- DA-101 texture swap point. Geometry supplies the silhouettes until then.
+local Light=require(script.Parent.DropLight)
 local textures={
+ sparkline="rbxassetid://94289927069119",rush="rbxassetid://94289927069119",
+ core="rbxassetid://80301608569961",flare="rbxassetid://115009026882141",
+ fire="rbxassetid://94216350777907",smoke="rbxassetid://138960279916455",
+ ember="rbxassetid://114421421912204",ash="rbxassetid://114421421912204",
+ wave="rbxassetid://89583946893864",fracture="rbxassetid://120866884010079",
+ dustIn="rbxassetid://102986700748038",
  dust="rbxasset://textures/particles/smoke_main.dds",
  fleck="rbxasset://textures/particles/SquareParticle.png",
  spark="rbxasset://textures/particles/SquareParticle.png",
@@ -77,6 +83,8 @@ local target,connection
 local function stop(w)
  for _,p in w.parts do p.Transparency=1 end
  for _,e in w.spray do e:Clear() end
+ if w.wave then w.wave.SurfaceGui.Enabled=false end
+ if w.fracture then w.fracture.SurfaceGui.Enabled=false end
  active[w]=nil
 end
 local function animate(dt)
@@ -222,16 +230,6 @@ local function signature(w,o,id)
     arc(w,o,shape.Ball,white,plastic,V(.74,2.1,.32),V(i*(3+j),0,j%4),4+j%5,i*j,.66)
    end
   end
- elseif id==3 then
-  cracks(w,o,gold)
-  for i=1,10 do
-   local a=tau*i/10
-   arc(w,o,shape.Wedge,Color3.fromRGB(72,53,66),Enum.Material.Slate,V(3,2,3),
-    V(math.cos(a)*8,0,math.sin(a)*8),2,2,.6)
-  end
-  prop(w,shape.Cylinder,Color3.fromRGB(53,32,41),plastic,.48,function(t)
-   return at(o)*turn(0,0,math.pi/2),V(.24,10+t*5,10+t*5)
-  end)
  elseif id==4 then
   -- The door and coins are disposable props. No currency or reward UI.
   local function door(offset,kind,size,color)
@@ -269,6 +267,148 @@ local function flashAllowed()
  return true
 end
 
+-- Sprite layers share the two existing wave slots. Never reuse a legacy spray
+-- emitter for a flipbook, or its orientation and drag would leak to other objects.
+local range,seq,colors=NumberRange.new,NumberSequence.new,ColorSequence.new
+local rgb=Color3.fromRGB
+local orange=rgb(255,93,12)
+local function fade(alpha,hold)
+ local key=NumberSequenceKeypoint.new
+ return seq({key(0,1),key(.075,alpha),key(hold,alpha),key(1,1)})
+end
+local function jet(w,key,o,life,size,speed,color,glow)
+ local e=w.spray[key]
+ if not e then
+  e=emitter(part("Blast"),key,textures[key],life)
+  e.LightInfluence=0
+  if key=="fire" or key=="smoke" then
+   e.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4
+   e.FlipbookMode=Enum.ParticleFlipbookMode.OneShot
+   e.Rotation=range(-35,35)
+  elseif key=="sparkline" or key=="rush" then
+   e.Orientation=Enum.ParticleOrientation.VelocityParallel
+  end
+  w.spray[key]=e
+ end
+ e.Parent.Position=o
+ e.Lifetime=range(life)
+ e.Size=size
+ e.Speed=speed
+ e.Color=color
+ e.LightEmission=glow
+ e.Brightness=if glow>.8 then 3 else 1.25
+ e.Transparency=fade(0,.42)
+ return e
+end
+
+local function ground(w,key,base,size,life)
+ local p=w[key]
+ if not p then
+  p=part(key)
+  w[key]=p
+  local gui=Instance.new("SurfaceGui",p)
+  gui.Face=Enum.NormalId.Top
+  gui.LightInfluence=0
+  gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize
+  gui.CanvasSize=Vector2.new(512,512)
+  local label=Instance.new("ImageLabel",gui)
+  label.Size=UDim2.fromScale(1,1)
+  label.BackgroundTransparency=1
+  label.Image=textures[key]
+ end
+ local gui=p.SurfaceGui
+ local label=gui.ImageLabel
+ gui.Enabled=true
+ local ring=key=="wave"
+ p.Position=base+up*(if ring then .29 else .15)
+ local function draw(age)
+  local t=math.min(age/life,1)
+  local d=size*(if ring then .13+.87*t*(2-t) else .65+.35*math.min(1,t*12))
+  p.Size=V(d,.02,d)
+  gui.Brightness=if ring then 4 else 4-3*t
+  label.ImageColor3=if ring then white:Lerp(orange,t) else orange:Lerp(rgb(35,26,32),t)
+  label.ImageTransparency=if ring then t*t else math.max(1-t*12,t^4)
+ end
+ table.insert(w.draw,draw)
+ draw(0)
+end
+
+local function low()
+ local q=UserSettings().GameSettings.SavedQualityLevel.Value
+ return q>0 and q<=4
+end
+local falling={}
+function FX.fall(t)
+ local base=Light.base
+ if not base or t<0 or t>=1.05 then
+  if falling[1] and active[falling[1]] then stop(falling[1]) end
+  return
+ end
+ local w=falling[1]
+ if w and active[w] then return end
+ w=start(falling,1,1.1)
+ local e=jet(w,"rush",base+up*7,1.05,seq(5,15),range(33,47),colors(gold,white),1)
+ e.Parent.Size=V(16,3,13)
+ e.SpreadAngle=Vector2.zero
+ e:Emit(if low() then 12 else 34)
+ for _,key in {"ash","dustIn"} do
+  e=jet(w,key,base+up,1.05,if key=="ash" then seq(.55,.2) else seq(3,1),range(8,12),colors(gold,orange),if key=="ash" then 1 else .2)
+  e.Parent.Size=V(25,1,25)
+  e.Shape=Enum.ParticleEmitterShape.Disc
+  e.ShapeInOut=Enum.ParticleEmitterShapeInOut.Inward
+  e.ShapeStyle=Enum.ParticleEmitterShapeStyle.Surface
+  e.SpreadAngle=Vector2.zero
+  e:Emit(if low() then 6 else 16)
+ end
+end
+
+local function blast(w,o,base,spec,color,n,final,full)
+ local rich=full and not low()
+ local k=if final then 2.1 else .66+.067*math.min(8,n)
+ local hot=white:Lerp(orange,math.min(.8,n*.09))
+ local bright=full and flashAllowed()
+ if bright and Light.base then Light.hit(o,if final then 18 else 3+n*.75) end
+ if not full then k*=.65 end
+ local e=jet(w,"fire",o,if final then .8 else .5,seq(5*k,18*k),range(3,12*k),colors(Color3.new(1,1,1)),.55)
+ e:Emit(if rich then (if final then 9 else 3) else 1)
+ if full then
+  ground(w,"wave",base,if final then 104 else 26*k,if final then .61 else .32)
+  if final then ground(w,"fracture",base,24,2.5) end
+  if bright then
+   for _,key in {"core","flare"} do
+    local flare=key=="flare"
+    e=jet(w,key,o+V(0,1,4),if final then .43 else .21,seq(10*k,(if flare then 38 else 23)*k),range(0),colors(white,hot),1)
+    e.ZOffset=3
+    e.Squash=seq(if flare then -.58 else 0)
+    e.Transparency=seq(0,1)
+    e:Emit(1)
+   end
+  end
+  e=jet(w,"sparkline",o,if final then .82 else .5,seq(13*k,1),range(48*k,98*k),colors(white,orange),1)
+  e.Drag=3.1
+  e.Acceleration=-up*54
+  e.SpreadAngle=Vector2.new(125,125)
+  e:Emit(if rich then (if final then 80 else 26) else 9)
+  if final then
+   e=jet(w,"smoke",o-up*2,2.5,seq(9,21),range(9,19),colors(rgb(255,121,51),rgb(91,120,161)),.1)
+   e.Transparency=fade(.23,.38)
+   e.Acceleration=up*2
+   e:Emit(if rich then 12 else 4)
+   e=jet(w,"ember",o,2.45,seq(.72,.24),range(10,47),colors(gold,orange),1)
+   e.Drag=1.3
+   e.Acceleration=-up*22
+   e:Emit(if rich then 58 else 14)
+  end
+ end
+ for i=1,if rich then (if final then 18 else 7) else 2 do
+  local a=i*2.4
+  local delta=V(math.cos(a),0,math.sin(a))*(8+i%5)*k
+  if final and rich and i<=4 then delta=V((i%2*2-1)*(6+i),0,44+i*3) end
+  arc(w,o,spec[1],color:Lerp(rgb(39,24,25),if final then .85 else .42),plastic,
+   spec[2]*(1+i%3*.23),delta,(4+i%6)*k,i,if final then 1.04 else .64)
+ end
+end
+
 function FX.watch(id)
  target=id
  Words.show(history[id],history[id] and history[id].reduced)
@@ -285,6 +425,13 @@ function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
  elseif finale and alive==0 then word="PANCAKED!" end
  local hit={n=n,word=word,reduced=reduced}
  history[owner]=hit
+ if id==3 and full and not reduced and word=="PANCAKED!" then
+  hit.word=nil
+  task.delay(.46,function()
+   if history[owner]~=hit then return end
+   history[owner]={n=n,word=word}
+  end)
+ end
  if full then Words.show(hit,reduced) end
  local color=Color3.fromHex(materials[material].color)
  if reduced then
@@ -298,8 +445,13 @@ function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
   return
  end
 
- local w=start(slot,1+index%2,.67)
  local base=o-up*(alive+remaining+(if broken then 1 else 0))*4
+ local last=id==3 and full and word=="PANCAKED!"
+ local w=start(slot,1+index%2,if last then 2.53 else .67)
+ if id==3 then
+  blast(w,o,base,pieces[material],color,n,last,full)
+  return
+ end
  local scale=(.91+.076*n)*(if finale then 1.48 else 1)*(if full then 1 else .74)
  local hot=gold:Lerp(Color3.fromRGB(255,47,23),math.min(1,n*.112))
  local accent=if broken then color:Lerp(hot,.34+.05*n) else mint
@@ -341,6 +493,8 @@ function FX.burst(o,material,id,broken,reduced,index,alive,owner,remaining)
 end
 
 function FX.clear()
+ Light.stop()
+ FX.fall(-1)
  for _,slot in pool do
   for i=1,2 do if slot[i] then stop(slot[i]) end end
   slot.signed=nil

@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Exceptional operations lock for Drop Anything! (133893526452208) and its shared exports is **free**. Routine concurrent Studio work follows verified GitHub task ownership and named paths. Commit only owned drafts and verify scoped parity. See DEVELOPMENT.md. This supersedes historical global lock notes.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|

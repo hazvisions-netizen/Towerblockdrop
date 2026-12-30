@@ -49,8 +49,10 @@ function I.step(s,target,plots,uid)
    for _,r in s.rows do
     if r.id~=uid then continue end
     if r.hit.alive==0 then play("thud",.63,.52)
-    elseif r.rank==1 then play("spring",1.16,.58)
-     task.delay(.19,function() if phase=="RESULTS" and round==s.round then play("tick",1.88,.74) end end)
+    elseif r.rank==1 then
+     play("spring",1.02,.48)
+     task.delay(.14,function() if phase=="RESULTS" and round==s.round then play("tick",1.34,.52) end end)
+     task.delay(.29,function() if phase=="RESULTS" and round==s.round then play("tick",1.88,.58) end end)
     else play("tick",1.22,.48) end
    end
   end

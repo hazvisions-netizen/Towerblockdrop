@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **Ben · DA-011 · 2026-12-30 · ReplicatedStorage/FirstDrop/HUD only**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -14,7 +14,7 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 | DA-008 | V0.1 | Debris cleanup | Measure fragments and reset totals over repeated impacts | P1 | Unclaimed | UNCLAIMED | None | Cracks and breaks visible, chips clear after lifetime, no stale stacks or payloads across resets | Effects, Parts | — | Solo repeated count 135, six bays open | 2026-12-30 |
 | DA-009 | V0.1 | Plot isolation | Exercise concurrent build and player lifecycle | P0 | Haz | COMPLETE_UNTESTED | None | Distinct plots, edits isolated, late join waits, departure frees slot, six active maximum | Rounds, Plots, Signal | none (no code change) | 2-client run: distinct plots 3/4, edits isolated, departure frees row. Unverified: live late join, six max (code-reviewed only), follow-up DA-015. See TESTING.md | 2026-12-30 |
 | DA-010 | V0.1 | Camera recovery | Test own view, overview and navigation | P1 | Unclaimed | UNCLAIMED | DA-009 | Watch while eliminated, handle departure and respawn, next build returns home | View, DropClient | — | Solo Arena and Next passed | 2026-12-30 |
-| DA-011 | V0.1 | Mobile layout | Check touch interface at phone sizes | P1 | Ben | IN_PROGRESS | None | Both orientations show costs, time, tower, object, results and reachable actions without overlap | HUD, View | ben/DA-011-mobile-layout | iPhone 13 landscape simulation only | 2026-12-30 |
+| DA-011 | V0.1 | Mobile layout | Check touch interface at phone sizes | P1 | Ben | NEEDS_TESTING | None | Both orientations show costs, time, tower, object, results and reachable actions without overlap | HUD, View | ben/DA-011-mobile-layout | 6f8b425 on ben/DA-011-mobile-layout, Studio v5. iPhone 13 simulator both orientations passed solo. Independent review pending. DA-021 physical devices. | 2026-12-30 |
 | DA-012 | V0.1 | Results and rewards | Verify placement and session trophies | P1 | Unclaimed | UNCLAIMED | DA-007, DA-009 | Correct ranks and winners on both clients, one award per winner, no persistence or client awards | HUD, Scoring, Rounds | — | Solo win counter 1 then 2 | 2026-12-30 |
 | DA-013 | V0.1 | Arena baseline | Compare restored arena and six sightlines | P1 | Unclaimed | UNCLAIMED | None | Six numbered pads, cranes and markings match, neighboring drops visible from overview | BuildYard, Plots, Parts | — | Existing yard 576 descendants, restore untested | 2026-12-30 |
 | DA-014 | V0.1 | Shared milestone reviews | Document the workflow and archive retrospective evidence | P1 | Ben | COMPLETE | None | Index, agent rule, captions and test evidence verified on GitHub | AGENTS.md, reviews/ | ben/DA-014-milestone-reviews | Integrated 8eed661. Ben confirmed independent ChatGPT review of GitHub screenshots, testing notes and 29 s clip passed. Workflow only. | 2026-12-30 |
@@ -67,3 +67,5 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Ben DA-004 solo timings recorded. DA-011 simulation begins. Scope restricted to HUD layout. No edits to shared round, scoring or plot logic.
 
 - 2026-12-30 · DA-011 Ben locks place 133893526452208 for HUD-only source sync. Landscape results wrap the star and next-round timer. No .rbxl files involved. DA-016 to DA-018 record follow-up checks without assigning Haz.
+
+- 2026-12-30 · DA-011 Ben released 133893526452208 after saving unpublished version 5. HUD source is on ben/DA-011-mobile-layout pending reviewed integration. Preserve that change when syncing. DA-002 f6dc999, DA-003 4cdb4b5, DA-004 aa87ecf reports integrated.

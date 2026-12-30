@@ -25,3 +25,13 @@ Ben's agent compared all 12 Luau sources against Studio Edit mode in place 13389
 Commit 6b27d34, Studio Server & Clients, 2 clients (ids -1, -2), driven via Studio MCP. Round 2 BUILDING: client -1 sent Reset, Wood, Wood; client -2 sent Reset, Steel. Both clients received rows -1 plot 3 Wood,Wood and -2 plot 4 Steel, so plots are distinct and each edit reached only the sender's stack. Kicked client -2 mid-BUILDING: server players 1, rows -1:3 only, phase continued. Rounds code review: rows built only at round start (late joiners queue), at most 6 rows, rotation when the queue exceeds 6, edits matched by sender UserId. No defects found, no code change.
 
 Open: live late join during a round, rejoin, 3-6 clients and the 7+ queue rotation. Needs independent cross-test.
+
+## 2026-12-30 Â· Haz batch: DA-006, DA-007, DA-008, DA-013, DA-022
+
+Studio place 133893526452208 via MCP, no place edits. Haiku subagents wrote the test scripts; Haz's lead agent ran and reviewed them.
+
+- DA-006 (Edit, Damage module): 45 single-material runs valid across 3 payloads x 3 heights. Order permutations changed the outcome in 15 of 18 groups. Brick vs rubber in supported stacks differed in 11 of 12 (e.g. bowling ball on X,Steel,Steel: brick 3 alive and 143 HP, rubber 0). A single floor of either is destroyed by every payload, so they tie at 0. Identical inputs repeated 36 of 36.
+- DA-007 (Edit, Damage + Scoring): a partial collapse with 1 of 4 floors alive counts only connected floors and ranks below a taller survivor. One and two zero-survivor rows give no winners. Height beats HP, HP beats cost, lower cost wins at equal height and HP, and an exact tie gives both rank 1 and shared winners. Live tie not run.
+- DA-008 (solo Play, client): 3 consecutive rounds with design Brick,Brick,Wood,Wood and payloads sofa, sofa, anvil. DropShow 81 at reveal, 4 to 8 chips at DROP+2, 0 by DROP+3, 0 at RESET, 69 at each next build. No stale stacks or growth.
+- DA-013 (Edit): DropYard has 576 descendants, 6 pads, labels BAY 01-06, 12 crane posts and 6 markings. Raycasts from the overview camera (25,50,105) to each plot are clear. Restored arena not compared (DA-020).
+- DA-022: Studio test ids -1 to -6 seat at X 20,16,12,8,4,0, no overlap. Real UserIds: about 81% chance two of six share a seat. Raised DA-032.

@@ -15,6 +15,7 @@ Read and update GitHub directly. Autonomously claim available work and proceed w
 7. Mark a task COMPLETE when its acceptance checks pass. If they cannot all be run but you judge it over 80% likely to be working, mark it COMPLETE_UNTESTED and list the unverified checks in its evidence. These rules take precedence over the stricter completion rules in step 5 and docs/DEVELOPMENT.md.
 8. If a test or task reveals further work such as a defect, an untested gap or a follow-up, add it to docs/TASKS.md as a new Unclaimed task with the next DA number, its dependencies and the source task ID, in the same register update.
 9. When setting BLOCKED or NEEDS_FIXES, start the task's Evidence with `Blocked: <reason>. Next: <action and who>.` and add a dated coordination note. Clear the prefix when unblocked. The dashboard shows this reason.
+10. dashboard.html is the shared live tracker and reads docs/TASKS.md on main directly. Updating the register on main updates the tracker, so both AIs must push every task change to docs/TASKS.md as it happens, never batch it at the end. Keep the table format exact (13 columns, valid status names, DA IDs) so the tracker can parse it, and after each push open the tracker or re-read origin/main to confirm the change shows. Edit dashboard.html only to change the tracker itself.
 
 ## Milestone reviews
 

@@ -1,0 +1,229 @@
+{
+ "fields": "result,round,object,survivors,peak accents,mean FPS,frames >50ms,residual accents,headline,subtitle. Build rows give round, residual accents and competitor count. Exclude accelerated setup rounds.",
+ "initial": [
+  [
+   "build",
+   1,
+   0,
+   1
+  ],
+  [
+   "result",
+   1,
+   3,
+   0,
+   0,
+   60,
+   0,
+   0,
+   "NO SURVIVORS",
+   "Pancaked!  0 floors   /   Next 1s"
+  ],
+  [
+   "build",
+   2,
+   0,
+   5
+  ],
+  [
+   "result",
+   2,
+   3,
+   0,
+   44,
+   60,
+   0,
+   0,
+   "WIN  •  Bot1  •  2 FLOORS",
+   "Pancaked!  0 floors   /   Next 4s"
+  ],
+  [
+   "build",
+   3,
+   0,
+   5
+  ],
+  [
+   "result",
+   3,
+   1,
+   4,
+   0,
+   60,
+   0,
+   0,
+   "WIN  •  Bot4  •  6 FLOORS",
+   "Held on!  •  4 floors  #2   /   Next 1s"
+  ],
+  [
+   "build",
+   4,
+   0,
+   5
+  ],
+  [
+   "result",
+   4,
+   1,
+   3,
+   44,
+   60,
+   0,
+   0,
+   "WIN  •  Bot4  •  6 FLOORS",
+   "Held on!  •  3 floors  #4   /   Next 4s"
+  ],
+  [
+   "build",
+   5,
+   0,
+   5
+  ],
+  [
+   "result",
+   5,
+   2,
+   2,
+   0,
+   60,
+   0,
+   0,
+   "WIN  •  Bot4  •  6 FLOORS",
+   "Held on!  •  2 floors  #5   /   Next 1s"
+  ],
+  [
+   "build",
+   6,
+   0,
+   5
+  ],
+  [
+   "result",
+   6,
+   2,
+   5,
+   48,
+   60,
+   0,
+   0,
+   "WIN  •  Bot4  •  6 FLOORS",
+   "#2  •  5 floors  •  357 HP   /   Next 4s"
+  ],
+  [
+   "build",
+   7,
+   0,
+   5
+  ],
+  [
+   "result",
+   7,
+   2,
+   5,
+   4,
+   60,
+   0,
+   0,
+   "WIN  •  Bot4  •  6 FLOORS",
+   "#2  •  5 floors  •  357 HP   /   Next 1s"
+  ],
+  [
+   "build",
+   8,
+   0,
+   5
+  ],
+  [
+   "result",
+   8,
+   3,
+   0,
+   21,
+   60,
+   0,
+   0,
+   "WIN  •  Bot1  •  2 FLOORS",
+   "Pancaked!  0 floors   /   Next 4s"
+  ]
+ ],
+ "final": [
+  [
+   "build",
+   1,
+   0,
+   1
+  ],
+  [
+   "result",
+   1,
+   4,
+   0,
+   0,
+   60,
+   0,
+   0,
+   "NO SURVIVORS",
+   "Pancaked!  0 floors   /   Next 1s"
+  ],
+  [
+   "build",
+   2,
+   0,
+   5
+  ],
+  [
+   "result",
+   2,
+   4,
+   4,
+   44,
+   60,
+   0,
+   0,
+   "WIN  •  bennypenny10  •  4 FLOORS",
+   "VICTORY!  +1 ★   /   Next 4s"
+  ],
+  [
+   "build",
+   3,
+   0,
+   5
+  ],
+  [
+   "result",
+   3,
+   4,
+   4,
+   0,
+   60,
+   0,
+   0,
+   "WIN  •  bennypenny10  •  4 FLOORS",
+   "VICTORY!  +1 ★   /   Next 1s"
+  ],
+  [
+   "build",
+   4,
+   0,
+   5
+  ],
+  [
+   "result",
+   4,
+   2,
+   5,
+   48,
+   60,
+   0,
+   0,
+   "WIN  •  Bot4  •  6 FLOORS",
+   "#2  •  5 floors  •  357 HP   /   Next 4s"
+  ],
+  [
+   "build",
+   5,
+   0,
+   5
+  ]
+ ]
+}

@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## 2026-12-30 · DA-037 (Ben)
+
+[Combined candidate 315e45c](../reviews/v0.4/testing.md) passed two-client anvil, spectator, four forced payloads, cleanup and simulated phone layout checks in a disposable restore. DA-036 still needs hardware.
+
 ## 2026-12-30 · DA-035 with DA-025/028 (Ben)
 
 [Full test evidence](../reviews/v0.3/testing.md) at d2e6d8a. Two local clients agreed on anvil contact, 0 vs 2 floors and winner. Eliminated player watched the winner. Four normal-speed rounds with bots covered the three objects, reduced motion, reset and simulated phone layouts. Physical phone checks pending. Disposable place only.

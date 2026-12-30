@@ -5,6 +5,7 @@ local objects=require(F.Objects)
 local tower=require(F.Tower)
 local user=game.Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets
 gui.Name="FirstDrop"
 gui.ResetOnSpawn=false
 gui.DisplayOrder=5
@@ -99,12 +100,13 @@ return function(send,move)
   local phase=s.phase
   local secs=math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
   local viewing=if watch then watch.name else "All bays"
+  if utf8.len(viewing)>15 then viewing=viewing:sub(1,utf8.offset(viewing,15)-1).."…" end
   build.Visible=phase=="BUILDING" and mine~=nil and not mine.ready
   nav.Visible=not build.Visible and #s.rows>0
   watching.Size=UDim2.new(.88,-6,0,25)
   watching.Position=UDim2.new(.06,3,0,-29)
   watching.Visible=phase~="DROP" and phase~="RESOLUTION"
-  watching.Text=if watch==nil then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..watch.name
+  watching.Text=if watch==nil then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..viewing
   nav.ARENA.Text=if not watch and mine then "MY TOWER" else "ARENA"
   title.BackgroundColor3=color(navy)
   title.TextColor3=color(cream)
@@ -120,7 +122,10 @@ return function(send,move)
    local limit=if rules then rules.limit else 8
    sub.Text=mode.."   •   "..(if #mine.stack>=limit then #mine.stack.." / "..limit.." FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / "..limit.." floors")
    for key,b in buttons do
-    b.BackgroundColor3=color(if cash<M[key].cost or #mine.stack>=limit then "AEB8C0" else M[key].color)
+    local locked=cash<M[key].cost or #mine.stack>=limit
+    b.Text=key.."\n"..(if locked then "–" else M[key].icon).."  "..M[key].cost
+    b.BackgroundColor3=color(if locked then "AEB8C0" else M[key].color)
+    b.TextColor3=color(if key=="Brick" and not locked then "171627" else navy)
    end
   elseif phase=="BUILDING" then
    title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"..(if s.rules then "   •   "..s.rules.name else "")

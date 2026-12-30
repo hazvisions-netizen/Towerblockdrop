@@ -44,10 +44,10 @@ for i,o in plots do
   box(o+V(7*s,.08,7.5),V(2,.16,.4),orange)
  end
  -- Bolt-on crane collars, pulley cap and contrasting counterweight.
- box(o+V(-9,4,-11),V(4.6,1,3),orange)
- box(o+V(-9,52,-11),V(5,4,4),navy)
- box(o+V(-9,54,-11),V(5.2,.62,4.2),gold)
- box(o+V(0,49.2,0),V(1.2,.45,1.2),orange)
+ box(o+V(0,4,-11),V(4.6,1,3),orange)
+ box(o+V(0,58,-11),V(5,4,4),navy)
+ box(o+V(0,60,-11),V(5.2,.62,4.2),gold)
+ box(o+V(0,55.2,0),V(1.2,.45,1.2),orange)
  local anchor=box(o+V(0,1,7.8),V(.1,.1,.1),navy)
  anchor.Transparency=1
  local tag=Instance.new("BillboardGui",anchor)

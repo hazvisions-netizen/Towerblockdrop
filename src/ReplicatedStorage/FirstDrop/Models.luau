@@ -67,7 +67,7 @@ local function floor(o,i,key)
  elseif key=="Steel" then
   for _,s in {-1,1} do b(3.85*s,3.1,6.53,4.5,.26,.08,"FFC83D","SmoothPlastic","Trim") end -- hazard edge either side of the number
  elseif key=="Rubber" then
-  for _,x in {-6,6} do for _,z in {-6,6} do b(x,3.48,z,1,1,1,"75E5CB","SmoothPlastic","Trim").Shape=Enum.PartType.Ball end end -- squishy bumpers
+  for _,x in {-5.9,5.9} do for _,z in {-5.9,5.9} do b(x,1.7,z,1.3,1.3,1.3,"75E5CB","SmoothPlastic","Trim").Shape=Enum.PartType.Ball end end -- squishy bumpers on the corner posts
  end
  local count=if key=="Wood" then 6 elseif key=="Brick" then 4 elseif key=="Bamboo" then 5 else 2
  local shade=key=="Wood" or key=="Bamboo" or key=="Brick"

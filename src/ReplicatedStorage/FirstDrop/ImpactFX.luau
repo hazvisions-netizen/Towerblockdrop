@@ -70,13 +70,13 @@ end
 
 local function ring(origin,color,radius,reduced)
  local count=if reduced then 3 else 4
- local startRadius=radius*.5
+ local startRadius=radius*.16
  for i=1,count do
   local angle=(i/count)*math.pi*2
   local dir=direction(angle)
-  local p=piece(origin+dir*startRadius+Vector3.new(0,.1,0),Vector3.new(.1,.07,.48),color,Enum.Material.Neon)
+  local p=piece(origin+dir*startRadius+Vector3.new(0,.1,0),Vector3.new(.14,.09,.58),color,Enum.Material.Neon)
   fade(p,CFrame.new(origin+dir*radius+Vector3.new(0,.16,0))*CFrame.Angles(0,-angle,0),
-   Vector3.new(.045,.035,.8),.22)
+   Vector3.new(.07,.05,1),.22)
  end
 end
 
@@ -130,7 +130,7 @@ function FX.burst(origin,material,objectId,broken,reduced)
   elseif objectId==2 then rise=.2+random()*.48
   else rise=.12+random()*.23 end
   local destination=origin+dir*radius+Vector3.new(0,rise,0)
-  local start=origin+dir*spread*.55+Vector3.new(0,.08,0)
+  local start=origin+dir*spread*.16+Vector3.new(0,.08,0)
   local size,color,kind
   local duration=.28+random()*.1
 
@@ -165,8 +165,8 @@ function FX.burst(origin,material,objectId,broken,reduced)
 
   size*=({1.1,1.55,2.4,1.85,1.7,1.3})[objectId]
   if objectId==2 then
-   destination+=Vector3.new(dir.X*2,0,0)
-   start+=Vector3.new(dir.X*1.4,0,0)
+   destination+=dir*2
+   start+=dir*1.4
   elseif objectId==3 then
    start+=Vector3.new(0,.28,0)
   elseif objectId==4 then

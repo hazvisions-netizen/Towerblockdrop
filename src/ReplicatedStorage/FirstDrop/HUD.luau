@@ -60,13 +60,21 @@ local function settings()
  motion.Text=if impact.reduced then "Motion: low" else "Motion: full"
 end
 volume=tile(gui,"Volume",navy,cream,15,function() impact.volumeStep() settings() end)
-motion=tile(gui,"Motion",navy,cream,15,function() impact.reduced=not impact.reduced settings() end)
-settings()
+motion=tile(gui,"Motion",navy,cream,15,function() user:SetAttribute("ReducedMotion",not impact.reduced) end)
+local function syncSettings()
+ impact.reduced=user:GetAttribute("ReducedMotion")==true
+ settings()
+end
+user:GetAttributeChangedSignal("ReducedMotion"):Connect(syncSettings)
+syncSettings()
 for i,b in {volume,motion} do
  b.AnchorPoint=Vector2.new(1,0)
  b.Size=UDim2.fromOffset(98,44)
  b.Position=UDim2.new(1,-6,0,4+(i-1)*47)
 end
+local standings=require(F.Standings)(gui,tile,style)
+local resultScale=Instance.new("UIScale",head)
+local lastResult
 local collection=require(F.Collection)(gui,tile,style)
 return function(send,move)
  for i,key in M.Order do
@@ -88,9 +96,12 @@ return function(send,move)
  return function(s,target)
   local compact=gui.AbsoluteSize.Y<510
   collection(s,compact)
-  head.AnchorPoint=Vector2.new(if compact then 0 else .5,0)
-  head.Position=UDim2.new(if compact then 0 else .5,if compact then 6 else 0,4/1000,3)
-  head.Size=UDim2.new(if compact then (if s.phase=="RESULTS" then .69 else .39) else 1,-10,0,88)
+  standings(s,compact)
+  settings()
+  local narrow=gui.AbsoluteSize.X<820
+  head.AnchorPoint=Vector2.new(if narrow then 0 else .5,0)
+  head.Position=if narrow then UDim2.fromOffset(134,4) else UDim2.new(.5,0,0,4)
+  head.Size=UDim2.new(1,if narrow then (if compact then -242 else -140) else -10,0,88)
   for i,b in {volume,motion} do
    b.Position=if compact then UDim2.new(1,-6,0,4+(i-1)*47) else UDim2.new(1,-6-(i-1)*102,0,86)
   end
@@ -108,6 +119,7 @@ return function(send,move)
   watching.Size=UDim2.new(.88,-6,0,25)
   watching.Position=UDim2.new(.06,3,0,-29)
   watching.Visible=phase~="DROP" and phase~="RESOLUTION"
+  watching.BackgroundColor3=color(navy)
   watching.Text=if watch==nil then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..viewing
   nav.ARENA.Text=if not watch and mine then "MY TOWER" else "ARENA"
   title.BackgroundColor3=color(navy)
@@ -141,6 +153,13 @@ return function(send,move)
    sub.Visible=false
   elseif phase=="RESULTS" then
    title.Text,sub.Text=impact.result(s,mine,secs)
+   if lastResult~=s.round then
+    lastResult=s.round
+    if not impact.reduced then
+     resultScale.Scale=.87
+     game.TweenService:Create(resultScale,TweenInfo.new(.32,Enum.EasingStyle.Back),{Scale=1}):Play()
+    end
+   end
    local p=s.profile
    if p then
     local reward=if p.lastRound==s.round then p.lastResult else nil
@@ -152,6 +171,7 @@ return function(send,move)
      watching.Text="Played +"..reward.participation.." • Floors +"..reward.survival..(if reward.victory>0 then " • Win +"..reward.victory else "").." = "..p.lastXP.." XP\n"..watching.Text
     end
    end
+   watching.BackgroundColor3=color(if p and p.lastRound==s.round and p.lastResult and (p.lastResult.record or p.lastResult.levelUp) then blue else navy)
    if s.winners~="" then
     title.Text=(if s.winners:find(" + ",1,true) then "TIE" else "WIN").."  •  "..title.Text
     title.BackgroundColor3=color(gold)

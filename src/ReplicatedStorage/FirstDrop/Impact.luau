@@ -111,12 +111,12 @@ function I.frame(s,r,origin,screen)
  local y=roof+15*(1-math.clamp(t/1.17,0,1)^2)
  local zoom=math.clamp((t+.06)/1.23,0,1)
  local objectView=s.phase=="OBJECT_REVEAL"
- local framing=if objectView then .83 elseif s.phase=="RESULTS" then .54 else .62
+ local framing=if objectView then .95 elseif s.phase=="RESULTS" then .54 else .62
  local pad=if short then 1.54 else 1.76
  local d=math.max(29,25/aspect,(y+10)*pad)
  if objectView then
   local progress=math.clamp((workspace:GetServerTimeNow()-s.start)/3,0,1)
-  d=math.max(32,23/aspect,(top+21)*1.15)*(1-.08*progress)
+  d=math.max(32,23/aspect,(top+21)*1.15)*(1-.15*progress)
  end
  if I.reduced then
   d=math.max(27,23/aspect,(top+24)*pad)
@@ -127,7 +127,13 @@ function I.frame(s,r,origin,screen)
   framing=if objectView then .83 else .66
  end
  local focus=origin+V(0,y*framing+1.5+(if short then .5 else 0),0)
- local delta=V(.18,.23+(if I.reduced then 0 else .09*zoom),1)*d
+ -- Follow the viewed bay through each contact, including spectator switches.
+ local pan=if objectView and not I.reduced then .13*math.clamp((s.deadline-workspace:GetServerTimeNow())/3,0,1) else 0
+ local delta=V(.18+pan,.23+(if I.reduced then 0 else .09*zoom),1)*d
+ if not I.reduced and age>=0 and age<(#r.stack*4-surviving)*.085+.34 then
+  local beat=(age%.34)/.34
+  delta*=1-.044*math.sin(math.pi*beat)*(if age<.34 then 1 else .45)
+ end
  if not I.reduced and age>=0 and age<.34 then
   local k=(({.3,.15,.62,.42,.2,.5})[s.object] or .3)*(1-age/.34)^2
   delta+=V(math.sin(age*89),math.cos(age*69),0)*k
@@ -150,7 +156,8 @@ function I.result(s,r,secs)
   local n=r.hit.alive
   local count=n..(if n==1 then " floor" else " floors")
   if n==0 then status="Pancaked!  0 floors"
-  elseif r.rank==1 then status="VICTORY!  +1 ★"
+  elseif r.rank==1 then status=(if s.winners:find(" + ",1,true) then "JOINT WIN!" else "VICTORY!").."  +1 ★"
+  elseif r.rank<=3 then status="#"..r.rank.."  •  "..count.." survived"
   elseif n*2<=#r.stack then status="Held on!  •  "..count.."  #"..r.rank
   else status="#"..r.rank.."  •  "..count.."  •  "..r.hit.hp.." HP" end
  end

@@ -54,7 +54,9 @@ local function step(state)
    local broken=n-row.hit.alive
    local step=dt/.34
    local u=step%1
-   local travel=math.min(broken,math.floor(step)+u^(if state.object==3 then 1.45 elseif state.object==2 then 1.1 else 1.28))
+   -- Brief resistance at each slab, then accelerate into the next contact.
+   local plunge=if reduced then u else math.max(0,(u-.13)/.87)
+   local travel=math.min(broken,math.floor(step)+plunge^(if state.object==3 then 1.45 elseif state.object==2 then 1.1 else 1.28))
    height=4*(n-travel)
    local settle=dt-broken*.34
    if settle>0 then
@@ -72,7 +74,9 @@ local function step(state)
       local number=m:FindFirstChildWhichIsA("SurfaceGui",true)
       if number then number.Enabled=false end
      elseif hp<95 then
-      for _,p in m:GetChildren() do p.Color=p.Color:Lerp(Color3.fromHex("512F2A"),(100-hp)*.004) end
+      for _,p in m:GetChildren() do
+       if p:IsA("BasePart") then p.Color=p.Color:Lerp(Color3.fromHex("512F2A"),(100-hp)*.004) end
+      end
       for k=-1,1 do
        part(m,CFrame.new(base+V(k*.34+3,3.5,6.53))*CFrame.Angles(0,0,if k==0 then -.52 else .5),V(.15,1,.1),"342B31")
       end
@@ -90,12 +94,13 @@ local function step(state)
       m:Destroy() a.layers[i]=nil a.home[i]=nil
       continue
      end
-     local crush=math.min(1,age/.105)
-     local fall=math.max(0,age-.075)
+     local crush=math.min(1,age/.085)
+     local fall=math.max(0,age-.06)
      local force=(({.76,1.08,1.38,1.04,.9,1.2})[objectId] or 1)*(if reduced then .25 else 1)
      local spread=if objectId==2 then 1.55 else 1
      a.home[i]=a.home[i] or {}
      for k,p in m:GetChildren() do
+      if not p:IsA("BasePart") then continue end
       local home=a.home[i][p] or CFrame.new(base):ToObjectSpace(p.CFrame)
       a.home[i][p]=home
       local side=if home.X>0 then 1 elseif home.X<0 then -1 else direction

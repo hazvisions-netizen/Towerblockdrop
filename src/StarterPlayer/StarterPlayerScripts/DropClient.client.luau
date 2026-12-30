@@ -5,6 +5,11 @@ local view=require(F:WaitForChild("View"))
 local effects=require(F:WaitForChild("Effects"))
 local hints=require(F:WaitForChild("Hints"))
 local impact=require(F:WaitForChild("Impact"))
+local function motion()
+ impact.reduced=me:GetAttribute("ReducedMotion")==true
+end
+me:GetAttributeChangedSignal("ReducedMotion"):Connect(motion)
+motion()
 local plots=require(F.Plots)
 local lighting=game:GetService("Lighting")
 lighting.ClockTime=14

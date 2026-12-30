@@ -13,6 +13,25 @@ gui.Parent=user:WaitForChild("PlayerGui")
 local style=require(F.Style)
 local navy,gold,cream,blue,red=style.ink,style.signal,style.paper,style.action,style.danger
 local color=Color3.fromHex
+local Tween=game:GetService("TweenService")
+local function pop(b,scale)
+ if impact.reduced then return end
+ local u=b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",b)
+ u.Scale=scale
+ Tween:Create(u,TweenInfo.new(.24,Enum.EasingStyle.Back),{Scale=1}):Play()
+end
+local function edge(b,c)
+ local stroke=Instance.new("UIStroke",b)
+ stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+ stroke.Color=color(c)
+ stroke.Thickness=3
+ return stroke
+end
+local function at(b,x,y,w,h)
+ b.Position=UDim2.fromOffset(x,y)
+ b.Size=UDim2.fromOffset(w,h)
+ return b
+end
 local function tile(parent,name,bg,fg,cap,action)
  local p=Instance.new(if action then "TextButton" else "TextLabel")
  p.Name=name
@@ -29,7 +48,10 @@ local function tile(parent,name,bg,fg,cap,action)
  local pad=Instance.new("UIPadding",p)
  pad.PaddingLeft=UDim.new(0,4)
  pad.PaddingRight=UDim.new(0,4)
- if action then p.Activated:Connect(action) end
+ if action then
+  p.Activated:Connect(action)
+  p.MouseButton1Down:Connect(function() pop(p,.91) end)
+ end
  return p
 end
 local function bar(name,width,height,top)
@@ -42,102 +64,152 @@ local function bar(name,width,height,top)
  Instance.new("UISizeConstraint",f).MaxSize=Vector2.new(width,height)
  return f
 end
-local function place(p,x,y,w,h)
- p.Position=UDim2.new(x,3,0,y)
- p.Size=UDim2.new(w,-6,0,h)
- return p
-end
-local head=bar("Header",530,88,true)
-local title=place(tile(head,"Timer",navy,cream,27),0,0,1,42)
-local sub=place(tile(head,"Info",gold,navy,19),.025,44,.95,31)
-local build=bar("Build",660,108,false)
-local nav=bar("Watch",490,48,false)
-local watching=place(tile(nav,"Target",navy,cream,16),.18,-29,.64,25)
-local buttons={}
-local volume,motion
-local function settings()
- volume.Text="Sound "..math.round(impact.volume*100).."%"
- motion.Text=if impact.reduced then "Motion: low" else "Motion: full"
-end
-volume=tile(gui,"Volume",navy,cream,15,function() impact.volumeStep() settings() end)
-motion=tile(gui,"Motion",navy,cream,15,function() impact.reduced=not impact.reduced settings() end)
-settings()
-for i,b in {volume,motion} do
- b.AnchorPoint=Vector2.new(1,0)
- b.Size=UDim2.fromOffset(98,44)
- b.Position=UDim2.new(1,-6,0,4+(i-1)*47)
-end
+local head=bar("Header",680,110,true)
+local title=tile(head,"Timer",navy,cream,52)
+edge(title,cream)
+local sub=tile(head,"Info",gold,navy,19)
+local cash=tile(head,"Credits",gold,navy,32)
+edge(cash,navy)
+local info=tile(head,"Stats",navy,cream,18)
+local build=bar("Build",740,178,false)
+local nav=bar("Watch",338,44,false)
+local watching=tile(nav,"Target",navy,cream,16)
 local collection=require(F.Collection)(gui,tile,style)
+local scores=require(F.Standings)(gui,tile,style)
+local icons={117974697444581,118037544353299,94257214044435,99050481353721,132085198838334,95847248369246}
+local money=Instance.new("NumberValue")
+local function price()
+ cash.Text="● "..math.round(money.Value)
+end
+money.Changed:Connect(price)
+local amount,animation,second,round
+local buttons={}
 return function(send,move)
  for i,key in M.Order do
   local m=M[key]
-  local b=place(tile(build,key,m.color,navy,20,function() send(key) end),(i-1)/#M.Order,0,1/#M.Order,56)
-  b.Text=key.."\n"..m.icon.."  "..m.cost
-  local edge=Instance.new("UIStroke",b)
-  edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
-  edge.Color=color(navy)
-  edge.Thickness=2
-  buttons[key]=b
+  local b=tile(build,key,m.color,navy,18,function() send(key) end)
+  b.Text=""
+  local icon=Instance.new("ImageLabel",b)
+  icon.BackgroundTransparency=1
+  icon.Image="rbxassetid://"..icons[i]
+  icon.ScaleType=Enum.ScaleType.Fit
+  icon.Size=UDim2.fromScale(1,.57)
+  local caption=tile(b,key,navy,cream,17)
+  caption.Position=UDim2.fromScale(0,.55)
+  caption.Size=UDim2.fromScale(1,.45)
+  caption.UIPadding:Destroy()
+  buttons[i]={b=b,pic=icon,text=caption,line=edge(b,navy)}
  end
  for i,key in {"Undo","Reset","Ready"} do
-  place(tile(build,key,({blue,red,gold})[i],if i==3 then navy else cream,21,function() send(key) end),(i-1)/3,61,1/3,47)
+  local b=tile(build,key,if i==3 then gold else navy,if i==3 then navy else cream,if i==3 then 34 else 19,function() send(key) end)
+  b.Text=if i==3 then "READY!" else string.upper(key)
+  edge(b,if i==3 then navy else cream)
  end
  for i,label in {"‹ PREV","ARENA","NEXT ›"} do
-  place(tile(nav,label,if i==2 then blue else navy,cream,19,function() move(i-2) end),(i-1)/3,0,1/3,48)
+  local b=tile(nav,label,if i==2 then gold else navy,if i==2 then navy else cream,17,function() move(i-2) end)
+  b.Position=UDim2.fromScale((i-1)/3,0)
+  b.Size=UDim2.new(1/3,-5,0,44)
  end
+ build.Visible=false
  return function(s,target)
-  local compact=gui.AbsoluteSize.Y<510
-  collection(s,compact)
-  head.AnchorPoint=Vector2.new(if compact then 0 else .5,0)
-  head.Position=UDim2.new(if compact then 0 else .5,if compact then 6 else 0,4/1000,3)
-  head.Size=UDim2.new(if compact then (if s.phase=="RESULTS" then .69 else .39) else 1,-10,0,88)
-  for i,b in {volume,motion} do
-   b.Position=if compact then UDim2.new(1,-6,0,4+(i-1)*47) else UDim2.new(1,-6-(i-1)*102,0,86)
-  end
+  local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
+  if w<1 or h<1 then return end
+  local narrow,short=w<640,h<510
+  collection(s,short)
+  local phase=s.phase
+  local fall=phase=="DROP" or phase=="RESOLUTION"
+  local reveal=phase=="OBJECT_REVEAL" or phase=="COUNTDOWN"
   local mine,watch
   for _,r in s.rows do
    if r.id==user.UserId then mine=r end
    if r.id==target then watch=r end
   end
-  local phase=s.phase
+  local building=phase=="BUILDING" and mine~=nil and not mine.ready
+  local entering=building and not build.Visible
+  build.Visible=building
+  head.Visible=not fall and not gui.Collection.Visible
+  nav.Visible=not building and #s.rows>0 and not gui.Collection.Visible
+  nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,44)
+  nav.Position=UDim2.new(if short then .24 else .5,0,1,-8)
+  nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
+  watching.Visible=not fall and not reveal
+  watching.Size=UDim2.new(1,-5,0,24)
+  watching.Position=UDim2.fromOffset(0,-28)
+  watching.Text=if not watch then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..watch.name
+  scores(s,short,reveal)
+  if fall then return end
   local secs=math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
-  local viewing=if watch then watch.name else "All bays"
-  if utf8.len(viewing)>15 then viewing=viewing:sub(1,utf8.offset(viewing,15)-1).."…" end
-  build.Visible=phase=="BUILDING" and mine~=nil and not mine.ready
-  nav.Visible=not build.Visible and #s.rows>0
-  watching.Size=UDim2.new(.88,-6,0,25)
-  watching.Position=UDim2.new(.06,3,0,-29)
-  watching.Visible=phase~="DROP" and phase~="RESOLUTION"
-  watching.Text=if watch==nil then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..viewing
-  nav.ARENA.Text=if not watch and mine then "MY TOWER" else "ARENA"
-  title.BackgroundColor3=color(navy)
+  local cx=head.AbsoluteSize.X/2
   title.TextColor3=color(cream)
+  title.BackgroundColor3=color(navy)
+  cash.Visible=building
+  info.Visible=building
+  sub.Visible=not building
+  local tw=if narrow then math.min(w-284,112) elseif short then 116 else 152
+  local th=if short then 48 else 58
+  at(title,cx-tw/2,6,tw,th)
+  if building then
+   local stack,rules=mine.stack,s.rules
+   local left=rules.budget-tower.cost(stack)
+   title.Text="◷ "..secs
+   title.TextColor3=color(if secs<=3 then gold else cream)
+   if secs<=3 and second~=secs then pop(title,1.09) end
+   second=secs
+   if narrow then
+    at(cash,cx-52,71,104,42)
+    at(info,cx+w/2-116,71,104,42)
+   else
+    at(cash,cx+tw/2+10,10,if short then 101 else 132,th-8)
+    at(info,cx-tw/2-116,10,106,th-8)
+   end
+   info.Text="★ LV "..(if s.profile then s.profile.level else 1).."\n▤ "..#stack.."/"..rules.limit.." "..(if #stack==rules.limit then "FULL" else "floors")
+   if left~=amount or round~=s.round then
+    if animation then animation:Cancel() end
+    if round~=s.round or impact.reduced then money.Value=left price()
+    else
+     animation=Tween:Create(money,TweenInfo.new(.18),{Value=left})
+     animation:Play()
+    end
+    amount,round=left,s.round
+   end
+   local bh=if short then 68 elseif narrow then 88 else 110
+   local bw=math.min(w-12,if short then w-300 else 740)
+   build.Size=UDim2.fromOffset(bw,bh+60)
+   build.Visible=not gui.Collection.Visible
+   for i,item in buttons do
+    local key=M.Order[i]
+    local m=M[key]
+    local full=#stack>=rules.limit
+    local locked=left<m.cost or full
+    local selected=stack[#stack]==key
+    local b=item.b
+    at(b,(i-1)*bw/6+4,0,bw/6-8,bh)
+    b.Interactable=not locked
+    b.BackgroundColor3=color(if locked then cream else m.color)
+    item.pic.ImageTransparency=if locked then .65 else 0
+    item.text.Text=key.."\n"..(if full then "– " elseif locked then "× " else "● ")..m.cost
+    item.text.BackgroundColor3=color(if selected then gold else navy)
+    item.text.TextColor3=color(if selected then navy else cream)
+    item.line.Color=color(if selected then gold else navy)
+    item.line.Thickness=if selected then 4 else 2
+   end
+   at(build.Undo,5,bh+12,bw*.23-10,44)
+   at(build.Reset,bw*.23+5,bh+12,bw*.23-10,44)
+   at(build.Ready,bw*.46+5,bh+9,bw*.54-10,49)
+   if entering then pop(build.Ready,.7) end
+   return
+  end
   sub.BackgroundColor3=color(gold)
   sub.TextColor3=color(navy)
-  sub.Visible=true
-  if build.Visible then
-   local cash=(s.rules and s.rules.budget or M.Budget)-tower.cost(mine.stack)
-   title.Text=(if s.profile then "LV "..s.profile.level else "BUILD").."   /   "..secs.."s     •     "..cash.." CREDITS"
-   local rules=s.rules
-   local mode=if rules then rules.name else "STANDARD"
-   local limit=if rules then rules.limit else 8
-   sub.Text=mode.."   •   "..(if #mine.stack>=limit then #mine.stack.." / "..limit.." FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / "..limit.." floors")
-   for key,b in buttons do
-    local locked=cash<M[key].cost or #mine.stack>=limit
-    b.Text=key.."\n"..(if locked then "–" else M[key].icon).."  "..M[key].cost
-    b.BackgroundColor3=color(if locked then "AEB8C0" else M[key].color)
-    b.TextColor3=color(if key=="Brick" and not locked then "171627" else navy)
-   end
-  elseif phase=="BUILDING" then
-   title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"..(if s.rules then "   •   "..s.rules.name else "")
-   sub.Text=viewing
-  elseif phase=="OBJECT_REVEAL" or phase=="COUNTDOWN" then
-   local name=objects[s.object].name
-   title.Text=if phase=="COUNTDOWN" then "DROP IN  "..math.max(1,secs) else name
-   sub.Text=if phase=="COUNTDOWN" then name.."  •  ALL BAYS" else "Same drop for everyone"
-   if phase=="COUNTDOWN" and secs==1 then title.TextColor3=color(gold) end
-  elseif phase=="DROP" or phase=="RESOLUTION" then
-   title.Text=(if phase=="DROP" then "IMPACT" else "SCORING").."   /   "..viewing
+  local wide=math.min(w-296,if short then 288 else 420)
+  if narrow then wide=w-26 end
+  at(title,cx-wide/2,if narrow then 74 else 4,wide,if short then 38 else 46)
+  at(sub,cx-wide/2,if narrow then 124 elseif short then 46 else 54,wide,28)
+  if phase=="BUILDING" then
+   title.Text=(if mine then "READY" else "NEXT ROUND").."  •  "..secs.."s"
+   sub.Text=s.rules.name
+  elseif reveal then
+   title.Text=if phase=="COUNTDOWN" then "DROP IN  "..math.max(1,secs) else objects[s.object].name
    sub.Visible=false
   elseif phase=="RESULTS" then
    title.Text,sub.Text=impact.result(s,mine,secs)
@@ -161,10 +233,5 @@ return function(send,move)
     if mine and mine.rank==1 and mine.hit.alive>0 then sub.TextColor3=color(gold) end
    end
   else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
-  if compact then
-   -- Keep the reward and next-round time on their respective lines.
-   title.Text=title.Text:gsub(" +"," "):gsub("%+1 ★","+1★")
-   sub.Text=sub.Text:gsub(" +"," ")
-  end
  end
 end

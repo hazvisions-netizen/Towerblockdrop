@@ -10,6 +10,10 @@ Original Roblox multiplayer game. Current milestone is V0.1.
 4. Work on the named task branch. Keep approved decisions and shared interfaces intact. Get both developers' agreement before Rojo or an architecture migration. Specialists inherit the parent developer and verified task, read their .agents role and never claim, transfer or integrate work independently.
 5. Save source and Studio exports locally, run targeted checks, record actual results, limitations and next steps, update the register safely and push the task branch. Use reviewed integration. Only mark COMPLETE on main after acceptance, testing and integration. Leave enough evidence for a fresh session.
 
+## Milestone reviews
+
+Ben, Haz and their agents must deliver a review pack at every completed development milestone. Follow [the shared review workflow](reviews/README.md), link the version in its index and verify the evidence on GitHub before closing the milestone. Preserve prior versions and each contributor's submissions. Never claim multiplayer or real-device coverage from solo simulation.
+
 ## Team
 
 The lead owns architecture, integration, project state, testing and scope decisions. Handle straightforward work directly. Delegate only when specialist expertise is necessary. Never start the whole roster automatically.

@@ -15,10 +15,12 @@ local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion"
 local function parts(m) local o={} for _,d in m:GetDescendants() do if d:IsA("BasePart") then o[#o+1]=d end end return o end
 
 -- Copy bay 1's pad (DropYard parts within the 21-stud pad) under the demo tower, without its bay label
+-- With streaming on, the yard may arrive after the menu starts, so this waits and is retried every cycle until it works
 local function pad()
- local yard=workspace:FindFirstChild("DropYard")
+ if folder:FindFirstChild("DemoPad") then return end
+ local yard=workspace:WaitForChild("DropYard",8)
  local home=require(F:WaitForChild("Plots"))[1]
- if not yard then return end
+ if not yard or not folder then return end
  local m=Instance.new("Model")
  m.Name="DemoPad"
  for _,d in yard:GetDescendants() do
@@ -30,7 +32,7 @@ local function pad()
    c.Parent=m
   end
  end
- m.Parent=folder
+ if #m:GetChildren()>0 then m.Parent=folder else m:Destroy() end
 end
 
 local function cycle(my)
@@ -38,6 +40,8 @@ local function cycle(my)
  while running and gen==my do
   for _,o in stuff do o:Destroy() end
   table.clear(stuff)
+  pad()
+  if not running or gen~=my then break end
   local n=math.random(5,8)
   local floors={}
   for i=1,n do
@@ -93,7 +97,6 @@ function B.start()
  folder=Instance.new("Folder")
  folder.Name="MenuDemo"
  folder.Parent=workspace
- pad()
  blur=Instance.new("BlurEffect")
  blur.Name="MenuBlur"
  blur.Size=16

@@ -19,3 +19,9 @@ The Studio multiplayer session, real devices, portrait layout, six-player load a
 ## 2026-12-30 · DA-001 developer checks
 
 Ben's agent compared all 12 Luau sources against Studio Edit mode in place 133893526452208. Source text matched with file-end whitespace normalized. Verified Signal is a RemoteEvent and DropYard has 576 descendants. The builder comes from the original construction commands. No place edits or reconstruction test. Local checks passed for 13 register rows and dependencies, Markdown links, four TOML role files and Git exclusions. Independent review pending.
+
+## 2026-12-30 · DA-009 developer checks (Haz)
+
+Commit 6b27d34, Studio Server & Clients, 2 clients (ids -1, -2), driven via Studio MCP. Round 2 BUILDING: client -1 sent Reset, Wood, Wood; client -2 sent Reset, Steel. Both clients received rows -1 plot 3 Wood,Wood and -2 plot 4 Steel, so plots are distinct and each edit reached only the sender's stack. Kicked client -2 mid-BUILDING: server players 1, rows -1:3 only, phase continued. Rounds code review: rows built only at round start (late joiners queue), at most 6 rows, rotation when the queue exceeds 6, edits matched by sender UserId. No defects found, no code change.
+
+Open: live late join during a round, rejoin, 3-6 clients and the 7+ queue rotation. Needs independent cross-test.

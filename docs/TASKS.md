@@ -1,4 +1,4 @@
-﻿# Shared register
+# Shared register
 
 GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
 

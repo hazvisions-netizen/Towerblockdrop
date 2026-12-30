@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **Ben · DA-011 · 2026-12-30 · ReplicatedStorage/FirstDrop/HUD only**.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -19,6 +19,9 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 | DA-013 | V0.1 | Arena baseline | Compare restored arena and six sightlines | P1 | Unclaimed | UNCLAIMED | None | Six numbered pads, cranes and markings match, neighboring drops visible from overview | BuildYard, Plots, Parts | — | Existing yard 576 descendants, restore untested | 2026-12-30 |
 | DA-014 | V0.1 | Shared milestone reviews | Document the workflow and archive retrospective evidence | P1 | Ben | COMPLETE | None | Index, agent rule, captions and test evidence verified on GitHub | AGENTS.md, reviews/ | ben/DA-014-milestone-reviews | Integrated 8eed661. Ben confirmed independent ChatGPT review of GitHub screenshots, testing notes and 29 s clip passed. Workflow only. | 2026-12-30 |
 | DA-015 | V0.1 | Plot lifecycle load | Live-test DA-009 gaps (from DA-009) | P1 | Unclaimed | UNCLAIMED | DA-009 | Late join mid-round waits for next round, rejoin keeps a clean slot, 3-6 clients get distinct plots, 7+ queue rotates fairly | Rounds, Plots | — | Code-reviewed in DA-009 only | 2026-12-30 |
+| DA-016 | V0.1.1 | Locked builder and target checks | From DA-003, test with a second client | P0 | Unclaimed | UNCLAIMED | DA-009 | No edits after Ready while another builds, no foreign stack changes | Signal, Rounds | — | Solo only | 2026-12-30 |
+| DA-017 | V0.1.1 | Timing edge checks | From DA-004, trace waiting, all-ready and first contact | P1 | Unclaimed | UNCLAIMED | DA-009 | Empty server waits, all players ready advances once, first contact measured across clients | Rounds, Effects | — | Solo traces only | 2026-12-30 |
+| DA-018 | V0.1.1 | Zero-survivor placement | From DA-012, reproduce wipeout results | P1 | Unclaimed | UNCLAIMED | DA-007 | No winning placement or award for zero survivors | HUD, results | — | Solo #1 visible alongside NO SURVIVORS | 2026-12-30 |
 
 V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be COMPLETE. Coordinate overlapping systems before claiming edits.
 
@@ -49,3 +52,5 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Ben DA-003 blocked pending coordinated two-client isolation test. DA-009 normal edits are supporting evidence only. No edits to Rounds or Signal.
 
 - 2026-12-30 · Ben DA-004 solo timings recorded. DA-011 simulation begins. Scope restricted to HUD layout. No edits to shared round, scoring or plot logic.
+
+- 2026-12-30 · DA-011 Ben locks place 133893526452208 for HUD-only source sync. Landscape results wrap the star and next-round timer. No .rbxl files involved. DA-016 to DA-018 record follow-up checks without assigning Haz.

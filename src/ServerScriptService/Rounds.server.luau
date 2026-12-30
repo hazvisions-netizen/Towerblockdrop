@@ -11,12 +11,15 @@ local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
 local dev=require(script.Parent.DevMode)
 dev.init({queue=queue,design=design,state=state})
+local seats={}
 local function join(p)
  if design[p] then return end
  design[p]={}
+ local n=table.find(seats,false) or #seats+1
+ seats[n]=p
  local function seat(character)
   if character:WaitForChild("HumanoidRootPart",8) and character.Parent then
-   character:PivotTo(CFrame.new((p.UserId%11-5)*4,8,26))
+   character:PivotTo(CFrame.new((n-6)*4,8,26))
   end
  end
  p.CharacterAdded:Connect(seat)
@@ -29,6 +32,8 @@ for _,p in P:GetPlayers() do join(p) end
 P.PlayerRemoving:Connect(function(p)
  local at=table.find(queue,p)
  if at then table.remove(queue,at) end
+ local s=table.find(seats,p)
+ if s then seats[s]=false end
  for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
  design[p],last[p]=nil,nil
  sync()

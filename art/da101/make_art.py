@@ -78,6 +78,7 @@ def reset():
 
 def add(bm, mat, outline=True, M=None, smooth=False):
     if M is not None: bm.transform(M)
+    bm.normal_update()  # stale normals flip rotated parts and drop their outline
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     me = bpy.data.meshes.new("m"); bm.to_mesh(me); bm.free()
     if smooth:

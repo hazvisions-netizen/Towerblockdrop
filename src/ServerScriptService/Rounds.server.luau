@@ -5,6 +5,9 @@ local Tower=require(F.Tower)
 local RoundRules=require(F.RoundRules)
 local objects=require(F.Objects)
 local resolve=require(script.Parent.Damage)
+local oneMove=require(script.Parent.OneMove) -- DA-095
+local onboard=require(script.Parent.Onboarding) -- DA-106
+local tips={} -- DA-095: last One Move Away tip per player, sent only in that player's private state
 local score=require(script.Parent.Scoring)
 local queue,design,last,rows={},{},{},{}
 local wins={} -- DA-077: session wins by id for this server (bots included); copied onto rows as row.wins
@@ -21,7 +24,7 @@ local menuReply=F:FindFirstChild("MenuReply") or Instance.new("RemoteEvent")
 menuReply.Name="MenuReply"
 menuReply.Parent=F
 -- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
-local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) remote:FireClient(p,t) end
+local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) t.oneMove=tips[p] t.tutorialDone=onboard.done(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
 local dirty=false
@@ -51,6 +54,7 @@ local function join(p)
  p:SetAttribute("DropWins",0)
  task.spawn(function()
   task.spawn(challenges.load,p)
+  task.spawn(function() onboard.load(p) if p.Parent==P then private(p) end end) -- DA-106
   local s,err=prog.load(p)
   if s then funnel.level(p,s.level) end
   if s then if p.Parent==P then private(p) end else warn("Progression load failed: "..tostring(err)) end
@@ -64,7 +68,8 @@ P.PlayerRemoving:Connect(function(p)
  local s=table.find(seats,p)
  if s then seats[s]=false end
  for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
- design[p],last[p],syncAt[p],wins[p.UserId]=nil,nil,nil,nil
+ design[p],last[p],syncAt[p],wins[p.UserId],tips[p]=nil,nil,nil,nil,nil
+ onboard.leave(p)
  sync()
 end)
 remote.OnServerEvent:Connect(function(p,key,round)
@@ -92,6 +97,11 @@ remote.OnServerEvent:Connect(function(p,key,round)
  end
  if key:sub(1,3)=="PJ:" then -- DA-075: join a party by 6-character code
   task.spawn(function() local ok,msg=party.join(p,key:sub(4)) menuReply:FireClient(p,{party={ok=ok,msg=msg}}) end)
+  return
+ end
+ if key=="Tut:done" then -- DA-106: tutorial finished or skipped; idempotent
+  onboard.finish(p)
+  private(p)
   return
  end
  if key=="Play" then -- DA-073: main menu PLAY; idempotent, joins the next round
@@ -171,6 +181,13 @@ local function round()
    if p then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
   end
   row.wins=wins[row.id] or 0
+  -- DA-095: after a loss, one single-floor change that would have kept more floors against this payload and rules
+  if p then
+   local lost=row.rank>1 or row.hit.alive==0
+   local tip=lost and #row.stack>0 and oneMove(row.stack,objects[state.object],state.rules) or nil
+   tips[p]=tip and {round=state.round,object=tip.object,was=tip.was,alive=tip.alive,floor=tip.floor,from=tip.from,to=tip.to,add=tip.add} or nil
+   private(p)
+  end
  end
  -- DA-041: one authoritative award per real participant (bots have no Player), saved off the round loop.
  local r=state.round

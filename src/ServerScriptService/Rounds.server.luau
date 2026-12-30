@@ -15,6 +15,7 @@ local prog=require(script.Parent.Progression)
 local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
+local challenges=require(script.Parent.Challenges)
 dev.init({queue=queue,design=design,state=state})
 local seats={}
 local function join(p)
@@ -32,6 +33,7 @@ local function join(p)
  table.insert(queue,p)
  p:SetAttribute("DropWins",0)
  task.spawn(function()
+  task.spawn(challenges.load,p)
   local s,err=prog.load(p)
   if s then if p.Parent==P then private(p) end else warn("Progression load failed: "..tostring(err)) end
  end)
@@ -120,6 +122,8 @@ while true do
     local s,err=prog.award(p,r,alive,won)
     if s then if p.Parent==P then private(p) end else warn("Progression award failed: "..tostring(err)) end
    end)
+   -- DA-053: daily challenge progress from the same authoritative result
+   task.spawn(challenges.record,p,{round=r,surviving=alive,won=won,stack=table.clone(row.stack),rulesId=state.rules and state.rules.id or "standard"})
   end
  end
  for _,row in rows do funnel.step(P:GetPlayerByUserId(row.id),4) end

@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is **held by Haz** for DA-047, paths ReplicatedStorage/FirstDrop/Objects, Models, Effects, Impact, ImpactFX, since 2026-12-30.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -186,3 +186,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Haz took the place lock for DA-041, DA-053, DA-056, DA-059, DA-063, DA-072 (ServerScriptService/Rounds, Challenges, Purchases, Funnel and ReplicatedStorage/FirstDrop/Tower).
 - 2026-12-30 · Haz to Ben: DA-041, 053, 056/072, 059 and 063 are integrated in main 093146f and Team Create v13, and the lock is free. Contracts: private state.profile (Progression.snapshot) and state.challenges ({day, list={id,text,goal,progress,done,claimed,rewardXP}}) arrive only via FireClient (on Sync, after load, award and record). Claim with Signal:FireServer("Claim:"..id, 0). Awards need the player to have acted that round (edit or Ready) and have floors. You can restore c79d5c1 profile lines (DA-042) and check DA-043 trims with real awards now.
 - 2026-12-30 · Haz released the place lock after the V0.5 server integration. Changes exported to src on main.
+- 2026-12-30 · Haz took the place lock for DA-047 (ReplicatedStorage/FirstDrop/Objects, Models, Effects, Impact, ImpactFX).

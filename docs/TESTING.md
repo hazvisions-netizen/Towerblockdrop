@@ -35,3 +35,13 @@ Studio place 133893526452208 via MCP, no place edits. Haiku subagents wrote the 
 - DA-008 (solo Play, client): 3 consecutive rounds with design Brick,Brick,Wood,Wood and payloads sofa, sofa, anvil. DropShow 81 at reveal, 4 to 8 chips at DROP+2, 0 by DROP+3, 0 at RESET, 69 at each next build. No stale stacks or growth.
 - DA-013 (Edit): DropYard has 576 descendants, 6 pads, labels BAY 01-06, 12 crane posts and 6 markings. Raycasts from the overview camera (25,50,105) to each plot are clear. Restored arena not compared (DA-020).
 - DA-022: Studio test ids -1 to -6 seat at X 20,16,12,8,4,0, no overlap. Real UserIds: about 81% chance two of six share a seat. Raised DA-032.
+## 2026-12-30 - Haz batch: DA-010, DA-012, DA-018
+
+Solo Play in place 133893526452208 via MCP. Haiku subagents wrote the review and test scripts; Haz's lead agent ran them.
+
+- DA-018: cause was HUD.luau line 101 printing the rank for every row. Scoring correctly gives tied zero-survivor rows rank 1 and leaves winners empty. Fix shows the rank only when alive is above 0. Edited in Studio under the place lock and exported to src (bytes match apart from the trailing newline). Solo wipeout (one Wood floor) now shows NO SURVIVORS and "0 floors, 0 HP" with no #1.
+- DA-010: the camera stayed Scriptable on own plot 3 through build, drop and results while eliminated. The watch bar showed PREV, ARENA and NEXT, and the next build returned home. A forced server respawn was not achieved: the client set an attribute, and client attributes do not replicate.
+- DA-012: code review PASS for rank order, shared ties, winners string, one award per winner, session-only DropWins and no client writes. Repo grep found no DataStore. Two-client ranks not run.
+## 2026-12-30 - DA-033 developer testing mode (Haz)
+
+Solo Play, place 133893526452208, via MCP Server context. Added 5 bots (Steel,Steel,Wood / Brick x4 / Rubber,Concrete,Wood / Wood x9 / Steel x3). Tower rules trimmed Wood x9 to 8 and Steel to 3 under the 150 budget. With speed 5 and object 3, one round took 6.7 s through all eight phases. Six rows got plots 3,4,2,5,1,6, the anvil was used, and Bot5 (Steel x3, 2 floors alive) won with rank 1. Bots never award DropWins, and the real player's count stayed 0. skip moved BUILDING to OBJECT_REVEAL within 0.3 s, an unknown command returned the help text, and the console had no errors. Studio and src bytes match (trailing newline aside). The live-server guard is RunService:IsStudio(), checked by code review only.

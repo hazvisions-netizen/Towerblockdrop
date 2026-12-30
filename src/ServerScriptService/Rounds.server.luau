@@ -9,6 +9,8 @@ local queue,design,last,rows={},{},{},{}
 local state={phase="WAITING",round=0,rows=rows,deadline=0}
 local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
+local dev=require(script.Parent.DevMode)
+dev.init({queue=queue,design=design,state=state})
 local function join(p)
  if design[p] then return end
  design[p]={}
@@ -48,6 +50,7 @@ remote.OnServerEvent:Connect(function(p,key,round)
  end
 end)
 local function phase(name,duration)
+ duration*=dev.scale
  state.phase=name
  state.start=now()
  state.deadline=state.start+duration
@@ -67,10 +70,10 @@ while true do
  state.round+=1
  for i=1,math.min(#queue,6) do
   local p=queue[i]
-  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=false})
+  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=type(p)=="table"})
  end
  phase("BUILDING",15)
- state.object=math.random(#objects)
+ state.object=dev.object or math.random(#objects)
  phase("OBJECT_REVEAL",3)
  phase("COUNTDOWN",3)
  for _,row in rows do row.hit=resolve(row.stack,objects[state.object]) end

@@ -98,7 +98,7 @@ return function(send,move)
   elseif phase=="RESULTS" then
    title.Text=if s.winners=="" then "NO SURVIVORS" else "WIN   •   "..s.winners.."   +1 ★"
    local info=mine or watch
-   sub.Text=(if info then "#"..info.rank.."   •   "..info.hit.alive.." floors   •   "..info.hit.hp.." HP" else "Spectating").."   /   Next "..secs.."s"
+   sub.Text=(if info then (if info.hit.alive>0 then "#"..info.rank.."   •   " else "")..info.hit.alive.." floors   •   "..info.hit.hp.." HP" else "Spectating").."   /   Next "..secs.."s"
   else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
   if compact then
    -- Keep the reward and next-round time on their respective lines.

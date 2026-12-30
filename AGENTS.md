@@ -34,6 +34,21 @@ For an isolated V0.2 prototype the lead may use its scoped specialist without st
 
 Give each specialist one narrow deliverable, exclusive edit boundaries and a clear acceptance check. Keep shared interfaces with the lead. Avoid duplicate implementation and repeated independent audits. Use the lowest suitable available model and reasoning effort. Reassess the configured defaults only when availability or task complexity warrants it.
 
+## Skills
+
+All AIs on this project must use the shared skills in `.agents/skills/` (see its README). Before Roblox work, load the skills that fit the task, for example `roblox-luau-architecture`, `roblox-debugging-bugfix`, `roblox-playtest-qa`, `roblox-ui-implementation` or `roblox-studio-workflow`. Load `.agents/skills/ponytail/SKILL.md` at session start and keep it at ultra level. If your tool does not auto-discover `.agents/skills`, read the SKILL.md files directly. Project rules here and in docs/ take precedence over any skill, and docs/TASKS.md stays the only tracker.
+
+## Developer testing mode
+
+Use DevMode (DA-033) to test fast instead of waiting for real rounds or extra clients. It exists only in Studio playtests; live servers ignore it. From the Server context (for example Studio MCP `execute_luau` with `datamodel_type="Server"`), call `game.ServerStorage.DropDev:Invoke(command, ...)`:
+
+- `bot({"Steel","Wood"})` adds a bot with that tower. Bots take plots, auto-ready, score and win like players, but never get DropWins. Stacks follow the Tower limits. `clearbots()` removes them.
+- `object(n)` forces payload n from Objects (1 bowling ball, 2 sofa, 3 anvil). `object(nil)` restores random.
+- `speed(k)` runs phases k times faster from the next phase. `speed(1)` restores normal.
+- `skip()` ends the current phase now. `state()` returns a copy of the round state, so call it again for fresh values.
+
+Reset to `speed(1)`, `object(nil)` and `clearbots()` when finished. Bots do not replace real multi-client checks such as replication, camera or HUD on a second screen, so record which evidence used bots.
+
 ## Token efficiency
 
 - Prefer cheap subagents. Hand narrow, well-defined work such as searches, file lookups, boilerplate, register checks and log reading to the lightest capable model, for example Claude Haiku or an equivalent small or mini Codex model, at low reasoning effort. Reserve larger models for architecture, integration and hard debugging.

@@ -24,9 +24,18 @@ end
 local count=label("Counter",.205)
 local slam=label("Verdict",.335)
 local Words={}
-local last
+local last,shown,quiet
 function Words.show(hit,reduced)
- if last==hit then return end
+ local ready=hit and hit.word and (reduced or not hit.showAt or workspace:GetServerTimeNow()>=hit.showAt)
+ if ready then
+  local point=workspace.CurrentCamera:WorldToScreenPoint(hit.anchor)
+  local size=gui.AbsoluteSize
+  local width=math.min(size.X*.72,size.Y*.57,470)
+  local margin=width*.64
+  slam.Position=UDim2.fromOffset(math.clamp(point.X,margin,size.X-margin),size.Y*.38)
+ end
+ if last==hit and shown==ready and quiet==reduced then return end
+ shown,quiet=ready,reduced
  last=hit
  count.Visible=false
  slam.Visible=false
@@ -35,7 +44,7 @@ function Words.show(hit,reduced)
  count.Text=hit.n.." SMASHED"
  count.TextColor3=Color3.fromHSV(math.max(.025,.15-.015*hit.n),.87,1)
  count.Visible=hit.n>0
- if hit.word then
+ if ready then
   slam.Text=hit.word
   slam.TextColor3=if hit.word=="PANCAKED!" then Color3.fromRGB(255,207,28) else Color3.fromRGB(67,255,214)
   slam.Visible=true
@@ -43,7 +52,8 @@ function Words.show(hit,reduced)
  local function pose(scale,tilt)
   local size=math.min(if hit.anvil then .085 else .115,.064+.007*hit.n)
   count.Size=UDim2.fromScale(.58*scale,size*scale)
-  slam.Size=UDim2.fromScale(.79*scale,.154*scale)
+  local screen=gui.AbsoluteSize
+  slam.Size=UDim2.fromOffset(math.min(screen.X*.72,screen.Y*.57,470)*scale,screen.Y*.12*scale)
   slam.Rotation=tilt-3
   count.Rotation=-tilt
  end

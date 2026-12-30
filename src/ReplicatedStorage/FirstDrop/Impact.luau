@@ -72,7 +72,7 @@ function I.step(s,target,plots,uid)
  end
  Light.step(s,base,top,if s.drop then dt else -1,now)
  FX.fall(if s.drop then dt else -1)
- FX.watch(if phase=="DROP" then target else nil,I.reduced)
+ FX.watch(if phase=="DROP" or phase=="RESOLUTION" then target else nil,I.reduced)
  if phase~="DROP" or dt<1.17 then return end
  if sounds.air.IsPlaying then sounds.air:Stop() end
  local layer=math.floor((dt-1.17)/.34)
@@ -94,7 +94,7 @@ function I.step(s,target,plots,uid)
   local broken=h>r.hit.alive
   if material then
    FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced,
-    layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1))
+    layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1),s.drop+1.17+layer*.34)
   end
   if r.id~=audible then continue end
   if layer==0 then
@@ -137,7 +137,7 @@ function I.frame(s,r,origin,screen)
   d=math.max(d,(y+10)*2.15)
   framing=if objectView then .83 else .66
  end
- -- Keep the leaning roof beside the centred verdict on wide screens.
+ -- Keep the leaning roof in view during recovery on wide screens.
  local landing=age-(top-surviving)*.085
  local function frame(focus,delta)
   if aspect>=1.35 and r.hit and surviving>0 and not I.reduced then

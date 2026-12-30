@@ -30,14 +30,20 @@ local function service(store,job,eligible,pause)
    if s.level>=level or p.owned[key] then s.owned[key]=true s.equipped[key]=not p.disabled[key] end
   end
   for _,h in p.history do
-   if h.job==job then s.lastRound=h.round s.lastXP=h.xp break end
+   if h.job==job then s.lastRound=h.round s.lastXP=h.xp
+    s.lastResult=if h.result then table.clone(h.result) else nil
+    break end
   end
   return s
  end
  local function run(player,change)
   if not eligible(player) then return nil,"ineligible" end
   local id=tostring(player.UserId)
-  while busy[id] do task.wait() end
+  local deadline=os.clock()+8
+  while busy[id] do
+   if os.clock()>=deadline then return nil,"busy" end
+   task.wait()
+  end
   if not eligible(player) then return nil,"left" end
   if not change and cache[player] then return api.snapshot(player) end
   busy[id]=true
@@ -58,7 +64,11 @@ local function service(store,job,eligible,pause)
   if not ok or not value then return nil,"storage unavailable" end
   if not eligible(player) then return nil,"left" end
   cache[player]=value
-  return api.snapshot(player)
+  local snapshot=api.snapshot(player)
+  if typeof(player)=="Instance" then
+   for key in unlock do player:SetAttribute("Drop"..key,snapshot.equipped[key]==true) end
+  end
+  return snapshot
  end
  function api.load(player) return run(player) end
  function api.award(player,round,surviving,won)
@@ -74,7 +84,10 @@ local function service(store,job,eligible,pause)
     end
    end
    local xp=10+2*surviving+(won and 10 or 0)
-   table.insert(p.history,1,{job=job,round=round,xp=xp})
+   table.insert(p.history,1,{job=job,round=round,xp=xp,result={
+    participation=10,survival=2*surviving,victory=won and 10 or 0,
+    record=surviving>p.best,levelUp=math.floor((p.xp+xp)/STEP)>math.floor(p.xp/STEP),
+   }})
    if #p.history>32 then table.remove(p.history) end
    p.xp+=xp
    p.rounds+=1
@@ -105,9 +118,19 @@ local function service(store,job,eligible,pause)
    end
   end)
  end
- function api.grant(player,key)
+ function api.grant(player,key,purchaseId)
   if not unlock[key] then return nil,"unknown" end
-  return run(player,function(p) p.owned[key]=true end)
+  if purchaseId==nil then return run(player,function(p) p.owned[key]=true end) end
+  if type(purchaseId)~="string" or #purchaseId==0 or #purchaseId>128 then return nil,"invalid receipt" end
+  local s,err=run(player,function(p)
+   if p.receipts==nil then p.receipts={} end
+   local prior=p.receipts[purchaseId]
+   assert(not prior or prior==key,"receipt mismatch")
+   p.receipts[purchaseId]=key
+   p.owned[key]=true
+  end)
+  if not s then return nil,err end
+  return true
  end
  function api.equip(player,key,on)
   if not unlock[key] or type(on)~="boolean" then return nil,"invalid" end

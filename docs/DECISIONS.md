@@ -24,4 +24,7 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-30 | The harbour map (DA-116) and crowd platform (DA-117) are part of launch; extra locations come after launch | Scenery and seeing your friends watch are central to the look Ben wants | Keep the current yard for launch; build several maps before launch | DropYard, View, Rounds seats, DA-069 | Ben |
 
+| 2026-12-30 | Cheap repeat boosts with a mild advantage are planned, starting with an unbreakable platform for about 10 Robux. Chaos purchases that hit the whole server are planned too (DA-125). How they work exactly is still a proposal. Replaces the cosmetic-only rule for these boosts. Purchases stay off until Haz agrees too | Repeat spending matters and cosmetics alone will not bring it | Cosmetic-only shop | DA-121, DA-122, DA-123, MONETISATION | Ben |
+| 2026-12-30 | Private builds may be published as work is integrated, while only Ben and Haz can play | Real phone and party tests need a published build | Studio only until launch | DEVELOPMENT, DA-075, DA-098 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -92,8 +92,8 @@ const REPO="hazvisions-netizen/Towerblockdrop";
 const RAW=`https://raw.githubusercontent.com/${REPO}/main/docs/TASKS.md`;
 const DONE=["COMPLETE","COMPLETE_UNTESTED"], FLIGHT=["CLAIMED","IN_PROGRESS","NEEDS_TESTING","IN_TESTING","TESTED"], BAD=["NEEDS_FIXES","BLOCKED"];
 const $=id=>document.getElementById(id), esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-// Names and leads of the versions after launch. Everything else in "Road to launch" is worked out from the register.
-const AFTER={"V1.1":["First-week fixes","Ben"],"V1.2":["New drops and places","Haz"],"V1.3":["Chaos rounds","Ben"],"V1.4":["Show off","Haz"]}, LAUNCH="DA-071";
+// Names and leads of the versions still to come. Everything else in "Road to launch" is worked out from the register.
+const AFTER={"V0.9":["Playable and clear","Ben"],"V0.10":["Wow pass","Ben"],"V0.11":["Shop and boosts","Haz"],"V1.0":["Launch steps","Ben"],"V1.1":["First-week fixes","Ben"],"V1.2":["New drops and places","Haz"],"V1.3":["Chaos rounds","Ben"],"V1.4":["Show off","Haz"]}, LAUNCH="DA-071";
 const rank=m=>(m.match(/\d+/g)||[0]).reduce((a,x,i)=>a+x/100**i,0); // V0.1.1 < V0.2 < V1.0 < V1.1
 let tasks=[];
 
@@ -131,17 +131,16 @@ function people(list){
 }
 function road(by){
  const must=new Set(), walk=id=>{if(by[id]&&!must.has(id)){must.add(id);by[id].depList.forEach(walk)}}; walk(LAUNCH);
- const pre=tasks.filter(t=>rank(t.milestone)<=1), open=pre.filter(t=>!DONE.includes(t.status));
- const hold=open.filter(t=>must.has(t.id)), extra=open.filter(t=>!must.has(t.id)), w=weights(pre);
- const n=o=>hold.filter(t=>who(t)===o).length;
- let html=`<div class="ver"><h3>V1.0 · Launch <small class="own Ben">Ben</small><small class="own Haz">Haz</small></h3><div class="row"><span>Progress</span>${bar(w)}<span class="pct">${pct(w)}%</span></div>
-  <p>${hold.length?`<b>${hold.length} tasks stand between us and launch:</b> Ben ${n("Ben")}, Haz ${n("Haz")}, both or not decided ${n("Either")}. ${w.untested} finished tasks are still marked untested.`:"Nothing left. Ready to launch."}</p>${people(hold)}
-  ${extra.length?`<details><summary>Can wait until after launch (${extra.length})</summary>${people(extra)}</details>`:""}</div>`;
- for(const m of [...new Set(tasks.map(t=>t.milestone))].filter(m=>rank(m)>1).sort((a,b)=>rank(a)-rank(b))){
-  const l=tasks.filter(t=>t.milestone===m), x=weights(l), [name,lead]=AFTER[m]||["",""];
-  const stop=[...new Set(l.filter(t=>!DONE.includes(t.status)).flatMap(t=>t.depList))].filter(d=>by[d]&&by[d].milestone!==m&&!DONE.includes(by[d].status));
-  html+=`<div class="ver"><h3>${esc(m)}${name?" · "+name:""} ${lead?`<small class="own ${lead}">Lead: ${lead}</small>`:""}</h3><div class="row"><span>Progress</span>${bar(x)}<span class="pct">${pct(x)}%</span></div>
-  <p>${stop.length?`<b>Waiting for:</b> ${stop.map(d=>`${d} ${esc(by[d].title)}`).join(", ")}`:"Nothing in its way."}</p>${people(l.filter(t=>!DONE.includes(t.status)))}</div>`;
+ const isOpen=t=>!DONE.includes(t.status), pre=tasks.filter(t=>rank(t.milestone)<=1), w=weights(pre);
+ const hold=pre.filter(t=>isOpen(t)&&must.has(t.id)), n=o=>hold.filter(t=>who(t)===o).length;
+ let html=`<div class="ver"><h3>All the way to launch</h3><div class="row"><span>Tasks done</span>${bar(w)}<span class="pct">${pct(w)}%</span></div>
+  <p>${hold.length?`<b>${hold.length} tasks left before launch:</b> Ben ${n("Ben")}, Haz ${n("Haz")}, both or not decided ${n("Either")}. ${w.untested} finished tasks are still marked untested. The bar counts tasks, big and small, so it is not how close the game is to launch.`:"Nothing left before launch."}</p></div>`;
+ for(const m of [...new Set(tasks.filter(isOpen).map(t=>t.milestone))].sort((a,b)=>rank(a)-rank(b))){
+  const l=tasks.filter(t=>t.milestone===m), open=l.filter(isOpen), x=weights(l), [name,lead]=AFTER[m]||["Left over",""];
+  const stop=[...new Set(open.flatMap(t=>t.depList))].filter(d=>by[d]&&by[d].milestone!==m&&isOpen(by[d]));
+  const say=stop.length>6?`<b>Later.</b> Starts after ${stop.length} open tasks above.`:stop.length?`<b>Waiting for:</b> ${stop.map(d=>`${d} ${esc(by[d].title)}`).join(", ")}`:"Nothing in its way.";
+  html+=`<div class="ver"><h3>${esc(m)} · ${name} ${lead?`<small class="own ${lead}">Lead: ${lead}</small>`:""}</h3><div class="row"><span>Tasks done</span>${bar(x)}<span class="pct">${pct(x)}%</span></div>
+  <p>${say}</p>${people(open)}</div>`;
  }
  $("road").innerHTML=html;
 }
@@ -152,7 +151,7 @@ function render(){
  const by=Object.fromEntries(tasks.map(t=>[t.id,t])), w=weights(tasks.filter(t=>rank(t.milestone)<=1)); road(by);
  const cnt=s=>tasks.filter(t=>s.includes(t.status)).length;
  $("cards").innerHTML=[
-  [pct(w)+"%","Done towards V1.0 (incl. untested)"],[tasks.length,"Total tasks"],[cnt(FLIGHT),"In flight"],
+  [pct(w)+"%","Tasks before launch done (incl. untested)"],[tasks.length,"Total tasks"],[cnt(FLIGHT),"In flight"],
   [tasks.filter(t=>ready(t,by)).length,"Ready to claim"],[cnt(BAD),"Needs fixes / blocked"],
   [tasks.filter(t=>t.owner==="Ben"&&!DONE.includes(t.status)).length+" / "+tasks.filter(t=>t.owner==="Haz"&&!DONE.includes(t.status)).length,"Open: Ben / Haz"],
   [tasks.filter(t=>t.waiting==="Ben").length+" / "+tasks.filter(t=>t.waiting==="Haz").length+" / "+tasks.filter(t=>t.waiting==="Developers").length,"Waiting on Ben / Haz / developers"]

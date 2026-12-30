@@ -1,5 +1,9 @@
 # Testing and evidence
 
+## 2026-12-30 · DA-035 with DA-025/028 (Ben)
+
+[Full test evidence](../reviews/v0.3/testing.md) at d2e6d8a. Two local clients agreed on anvil contact, 0 vs 2 floors and winner. Eliminated player watched the winner. Four normal-speed rounds with bots covered the three objects, reduced motion, reset and simulated phone layouts. Physical phone checks pending. Disposable place only.
+
 The developer runs targeted checks, records actual results and moves implemented work to NEEDS_TESTING. Prefer Ben testing Haz and Haz testing Ben. The tester records their name, date, task, commit, Studio mode, devices and client count when setting IN_TESTING. Keep ownership unchanged. Record steps, expected vs observed, evidence and remaining gaps. Use NEEDS_FIXES for defects, retest fixes via NEEDS_TESTING, then TESTED only after passing required checks. COMPLETE requires acceptance and reviewed integration on main.
 
 ## Targeted checks

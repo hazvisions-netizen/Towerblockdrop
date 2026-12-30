@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<script>document.documentElement.dataset.theme=localStorage.daTheme||(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Drop Anything! · Task board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F5F0E6;--surface:#fff;--track:#e6e1d6;--line:#eee;--text:#20344B;--muted:#445;--link:#3867B5;--y:#FFC83D;--navy:#20344B;--blue:#3867B5;--red:#E45C42;--cream:#F5F0E6;--grey:#AEB8C0;--ink:#16253a;--green:#4CAF7A}
+*{box-sizing:border-box}
+body{margin:0;font-family:Fredoka,system-ui,sans-serif;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+header{background:var(--navy);color:var(--cream);padding:22px 28px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;border-bottom:6px solid var(--y)}
+h1{margin:0;font-size:28px;font-weight:700}h1 span{color:var(--y)}
+.meta{font-size:14px;opacity:.85}
+button{font:inherit;border:0;border-radius:10px;padding:8px 16px;background:var(--y);color:var(--navy);font-weight:600;cursor:pointer}
+main{max-width:1240px;margin:0 auto;padding:24px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:22px}
+.card{background:var(--surface);border-radius:10px;padding:14px 16px;box-shadow:0 2px 0 #0001}
+.card b{display:block;font-size:30px}.card small{font-size:14px;opacity:.75}
+.panel{background:var(--surface);border-radius:10px;padding:18px 20px;margin-bottom:18px}
+.panel h2{margin:0 0 12px;font-size:20px}
+.bar{height:22px;border-radius:11px;background:var(--track);overflow:hidden;display:flex}
+.bar i{display:block;height:100%;transition:width .6s}
+.done{background:var(--green)}.untested{background:repeating-linear-gradient(45deg,var(--green) 0 8px,#7fcca2 8px 16px)}
+.flight{background:var(--blue)}.fix{background:var(--red)}
+.row{display:grid;grid-template-columns:150px 1fr 70px;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.row .pct{text-align:right;font-weight:600}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;margin-top:10px}
+.legend span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select,input{font:inherit;padding:7px 10px;border-radius:10px;border:2px solid var(--track);background:var(--surface);color:var(--text)}
+input{flex:1;min-width:180px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;padding:8px;border-bottom:3px solid var(--text);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child,td:last-child{white-space:nowrap}
+tr.ready td:first-child{box-shadow:inset 4px 0 var(--y)}
+.chip{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap;color:#fff}
+.s-COMPLETE{background:var(--green)}.s-COMPLETE_UNTESTED{background:#7fb99a}.s-TESTED{background:#5aa37e}
+.s-IN_PROGRESS,.s-IN_TESTING{background:var(--blue)}.s-CLAIMED{background:#6f8fc9}.s-NEEDS_TESTING{background:#8a6fc9}
+.s-NEEDS_FIXES,.s-BLOCKED{background:var(--red)}.s-UNCLAIMED{background:var(--grey);color:var(--navy)}
+.own{font-weight:600}.own.Ben{color:var(--blue)}.own.Haz{color:#c2410c}.own.Unclaimed{color:var(--grey)}
+.tag{font-size:11px;background:var(--y);border-radius:6px;padding:1px 6px;margin-left:6px;font-weight:600}
+details summary{cursor:pointer;color:var(--link)}details p{margin:6px 0;color:var(--muted)}
+html[data-theme=dark]{--bg:#0f1824;--surface:#18263a;--track:#2a3b52;--line:#25354b;--text:#E6E1D6;--muted:#AEB8C0;--link:#8fb0f0}
+html[data-theme=dark] header{background:#0b131d}
+html[data-theme=dark] .own.Ben{color:#8fb0f0}html[data-theme=dark] .own.Haz{color:#ff9a5c}
+.hbtns{display:flex;gap:8px}button.ghost{background:transparent;color:var(--cream);border:2px solid var(--y)}
+.err{background:var(--red);color:#fff;padding:12px;border-radius:10px}
+@media(max-width:760px){.hide-sm{display:none}.row{grid-template-columns:90px 1fr 50px}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Drop Anything! <span>Task board</span></h1><div class="meta" id="meta">Loading docs/TASKS.md…</div></div>
+ <div class="hbtns"><button class="ghost" id="theme"></button><button id="refresh">↻ Refresh</button></div>
+</header>
+<main>
+ <div id="err"></div>
+ <div class="cards" id="cards"></div>
+ <div class="panel"><h2>Overall progress</h2><div id="overall"></div>
+  <div class="legend">
+   <span style="--c:var(--green)">Complete</span><span style="--c:#7fcca2">Complete, untested</span>
+   <span style="--c:var(--blue)">In flight</span><span style="--c:var(--red)">Needs fixes / blocked</span><span style="--c:var(--track)">Not started</span>
+  </div></div>
+ <div class="panel"><h2>By milestone</h2><div id="milestones"></div></div>
+ <div class="panel"><h2>Tasks</h2>
+  <div class="filters">
+   <input id="q" placeholder="Search tasks…">
+   <select id="fo"><option value="">All owners</option></select>
+   <select id="fs"><option value="">All statuses</option></select>
+   <select id="fm"><option value="">All milestones</option></select>
+   <label style="display:flex;align-items:center;gap:6px;font-size:14px"><input type="checkbox" id="fr" style="flex:none;min-width:0"> Ready to claim</label>
+  </div>
+  <table><thead><tr><th>ID</th><th>Task</th><th class="hide-sm">Milestone</th><th>Owner</th><th>Status</th><th class="hide-sm">Depends on</th><th class="hide-sm">Updated</th></tr></thead><tbody id="rows"></tbody></table>
+ </div>
+</main>
+<script>
+const REPO="hazvisions-netizen/Towerblockdrop";
+const RAW=`https://raw.githubusercontent.com/${REPO}/main/docs/TASKS.md`;
+const DONE=["COMPLETE","COMPLETE_UNTESTED"], FLIGHT=["CLAIMED","IN_PROGRESS","NEEDS_TESTING","IN_TESTING","TESTED"], BAD=["NEEDS_FIXES","BLOCKED"];
+const $=id=>document.getElementById(id), esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let tasks=[];
+
+function parse(md){
+ const cols=["id","milestone","title","desc","priority","owner","status","deps","accept","systems","branch","evidence","updated"];
+ return md.split(/\r?\n/).filter(l=>/^\|\s*DA-\d+/.test(l)).map(l=>{
+  const c=l.split("|").slice(1,-1).map(s=>s.trim()), t={};
+  cols.forEach((k,i)=>t[k]=c[i]||""); t.depList=(t.deps.match(/DA-\d+/g)||[]); return t;
+ });
+}
+function weights(list){
+ const n=list.length||1, f=s=>list.filter(t=>s.includes(t.status)).length;
+ return {n:list.length,done:f(["COMPLETE"]),untested:f(["COMPLETE_UNTESTED"]),flight:f(FLIGHT),bad:f(BAD)};
+}
+function bar(w){
+ const p=x=>(x/(w.n||1)*100).toFixed(1)+"%";
+ return `<div class="bar"><i class="done" style="width:${p(w.done)}"></i><i class="untested" style="width:${p(w.untested)}"></i><i class="flight" style="width:${p(w.flight)}"></i><i class="fix" style="width:${p(w.bad)}"></i></div>`;
+}
+const pct=w=>Math.round((w.done+w.untested)/(w.n||1)*100);
+function ready(t,by){return t.status==="UNCLAIMED"&&t.depList.every(d=>by[d]&&DONE.includes(by[d].status));}
+
+function render(){
+ const by=Object.fromEntries(tasks.map(t=>[t.id,t])), w=weights(tasks);
+ const cnt=s=>tasks.filter(t=>s.includes(t.status)).length;
+ $("cards").innerHTML=[
+  [pct(w)+"%","Done (incl. untested)"],[tasks.length,"Total tasks"],[cnt(FLIGHT),"In flight"],
+  [tasks.filter(t=>ready(t,by)).length,"Ready to claim"],[cnt(BAD),"Needs fixes / blocked"],
+  [tasks.filter(t=>t.owner==="Ben"&&!DONE.includes(t.status)).length+" / "+tasks.filter(t=>t.owner==="Haz"&&!DONE.includes(t.status)).length,"Open: Ben / Haz"]
+ ].map(([b,s])=>`<div class="card"><b>${b}</b><small>${s}</small></div>`).join("");
+ $("overall").innerHTML=`<div class="row"><b>All tasks</b>${bar(w)}<span class="pct">${pct(w)}%</span></div>`;
+ const ms=[...new Set(tasks.map(t=>t.milestone))];
+ $("milestones").innerHTML=ms.map(m=>{const x=weights(tasks.filter(t=>t.milestone===m));return `<div class="row"><span>${esc(m)} <small>(${x.n})</small></span>${bar(x)}<span class="pct">${pct(x)}%</span></div>`}).join("");
+ for(const [id,key] of [["fo","owner"],["fs","status"],["fm","milestone"]]){
+  const sel=$(id), cur=sel.value, vals=[...new Set(tasks.map(t=>t[key]))].sort();
+  sel.innerHTML=sel.options[0].outerHTML+vals.map(v=>`<option${v===cur?" selected":""}>${esc(v)}</option>`).join("");
+ }
+ const q=$("q").value.toLowerCase(), fo=$("fo").value, fs=$("fs").value, fm=$("fm").value, fr=$("fr").checked;
+ $("rows").innerHTML=tasks.filter(t=>(!fo||t.owner===fo)&&(!fs||t.status===fs)&&(!fm||t.milestone===fm)&&(!fr||ready(t,by))&&(!q||Object.values(t).join(" ").toLowerCase().includes(q)))
+ .map(t=>{const r=ready(t,by);return `<tr class="${r?"ready":""}">
+  <td><b>${t.id}</b></td>
+  <td><b>${esc(t.title)}</b>${r?'<span class="tag">READY</span>':""} <small>${esc(t.priority)}</small>
+   <details><summary>${esc(t.desc)}</summary><p><b>Acceptance:</b> ${esc(t.accept)}</p><p><b>Systems:</b> ${esc(t.systems)}</p><p><b>Branch:</b> ${esc(t.branch)}</p><p><b>Evidence:</b> ${esc(t.evidence)}</p></details></td>
+  <td class="hide-sm">${esc(t.milestone)}</td>
+  <td><span class="own ${esc(t.owner)}">${esc(t.owner)}</span></td>
+  <td><span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span></td>
+  <td class="hide-sm">${t.depList.map(d=>`<span title="${by[d]?esc(by[d].status):"?"}" style="color:${by[d]&&DONE.includes(by[d].status)?"var(--green)":"var(--red)"}">${d}</span>`).join(", ")||"None"}</td>
+  <td class="hide-sm">${esc(t.updated)}</td></tr>`}).join("");
+}
+
+async function load(){
+ $("err").innerHTML="";
+ try{
+  const r=await fetch(RAW+"?t="+Date.now(),{cache:"no-store"});
+  if(!r.ok) throw new Error("HTTP "+r.status);
+  tasks=parse(await r.text()); render();
+  $("meta").textContent=`${tasks.length} tasks · read live from main/docs/TASKS.md · ${new Date().toLocaleTimeString()}`;
+  fetch(`https://api.github.com/repos/${REPO}/commits?path=docs/TASKS.md&per_page=1`).then(r=>r.json()).then(c=>{
+   if(c[0]) $("meta").textContent+=` · last register commit: "${c[0].commit.message.split("\n")[0]}" by ${c[0].commit.author.name}, ${new Date(c[0].commit.author.date).toLocaleString()}`;
+  }).catch(()=>{});
+ }catch(e){$("err").innerHTML=`<p class="err">Could not load the register: ${esc(e.message)}</p>`}
+}
+["q","fo","fs","fm","fr"].forEach(id=>$(id).addEventListener("input",render));
+const th=$("theme"),setT=()=>th.textContent=document.documentElement.dataset.theme==='dark'?'☀ Light':'☾ Dark';setT();
+th.onclick=()=>{const d=document.documentElement,n=d.dataset.theme==='dark'?'light':'dark';d.dataset.theme=localStorage.daTheme=n;setT()};
+$("refresh").onclick=load; load(); setInterval(load,120000);
+</script>
+</body>
+</html>

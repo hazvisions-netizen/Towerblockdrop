@@ -125,6 +125,8 @@ local build=bar("Build",740,178,false)
 local nav=bar("Watch",338,44,false)
 local watching=tile(nav,"Target",navy,cream,16)
 local summary=tile(nav,"Summary",navy,cream,17)
+summary.TextScaled=false
+summary.TextSize=16
 summary.TextWrapped=false
 local function compact(n)
  return if n>=1000000 then math.floor(n/1000000).."M" elseif n>=10000 then math.floor(n/1000).."k" else tostring(n)
@@ -204,6 +206,7 @@ return function(send,move)
   nav.Position=UDim2.new(if short then .26 else .5,0,1,-8)
   nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
   summary.Visible=false
+  watching.TextScaled=true
   watching.TextWrapped=true
   watching.Visible=not fall and not reveal
   watching.Size=UDim2.new(1,-5,0,24)
@@ -300,12 +303,14 @@ return function(send,move)
     local status=if reward and reward.levelUp then "LEVEL UP! " else "LV "
     if narrow then
      local width=w-24
-     at(summary,(232-width)/2,-54,width,26)
+     at(summary,(232-width)/2,-58,width,26)
      at(watching,(232-width)/2,-30,width,26)
      summary.Visible=true
-     summary.Text=status..compact(p.level).."   "..compact(p.into).."/"..compact(p.needed).." XP"..(if reward then "   +"..compact(p.lastXP).." XP" else "")
+     summary.Text=(if reward and reward.levelUp then "LV UP " else "LV ")..compact(p.level).." • "..compact(p.into).."/"..compact(p.needed).." XP"..(if reward then "   +"..compact(p.lastXP).." XP" else "")
+     watching.TextScaled=false
+     watching.TextSize=16
      watching.TextWrapped=false
-     watching.Text=(if reward and reward.record then "New best " else "Best ")..compact(p.best).."   Wins "..compact(p.wins).."   Streak "..compact(p.streak)
+     watching.Text=(if reward and reward.record then "New best " else "Best ")..compact(p.best).."  Wins "..compact(p.wins).."  Streak "..compact(p.streak)
     else
      watching.Text=status..p.level.." • "..p.into.."/"..p.needed.." XP  •  "..(if reward and reward.record then "NEW BEST " else "Best ")..p.best.."  Wins "..p.wins.."  Streak "..p.streak
      if reward then

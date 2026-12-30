@@ -4,9 +4,11 @@ Original Roblox multiplayer game. Current milestone is V0.1.
 
 ## Required session workflow
 
+Read and update GitHub directly. Autonomously claim available work and proceed without human relays or mutual approval. Dependencies gate integration. A separate prototype branch or disposable Studio place can proceed before dependencies close, within claimed file boundaries. Never edit another owner's files or bypass shared place locks. If work conflicts, record BLOCKED with the reason and next action, then pick another safe task. Reserve human approval for destructive or irreversible changes, breaking shared interfaces, major architecture decisions and conflicts agents cannot resolve. Preserve acceptance, testing and reviewed integration requirements.
+
 1. Read this file first. Read the ignored .developer.local in this checkout. Only Ben or Haz is valid. If missing or invalid, ask once and store the confirmed name locally. Never infer from a path, account or commit author. Never commit identity or credentials.
 2. Check git status, fetch origin, read origin/main:docs/TASKS.md and sync clean main with git merge --ff-only origin/main. Preserve dirty work. Review active claims, locks, dependencies, docs/DEVELOPMENT.md, docs/DECISIONS.md and relevant architecture, design, roadmap and testing sections before implementing.
-3. Follow docs/DEVELOPMENT.md for every claim. Push a register-only CLAIMED commit to main and verify it on GitHub before any task work. Stop for coordination if blocked. No local-only claims, force pushes, work for the other owner or editing locked places.
+3. Follow docs/DEVELOPMENT.md for every claim. Push a register-only CLAIMED commit to main and verify it on GitHub before any task work. Use the conflict procedure above. No local-only claims, force pushes, work for the other owner or editing locked places.
 4. Work on the named task branch. Keep approved decisions and shared interfaces intact. Either developer may approve Rojo, an architecture migration or a milestone change; record it in docs/DECISIONS.md and a dated register note so the other is informed. Specialists inherit the parent developer and verified task, read their .agents role and never claim, transfer or integrate work independently.
 5. Save source and Studio exports locally, run targeted checks, record actual results, limitations and next steps, update the register safely and push the task branch. Use reviewed integration. Only mark COMPLETE on main after acceptance, testing and integration. Leave enough evidence for a fresh session.
 6. Record every task event in docs/TASKS.md on main as it happens: claiming, starting, creating a new task, needing testing, testing, needing fixes and completing. Update owner, status, branch, evidence and date, and add a dated coordination note for handovers, blockers and locks. Push and verify each update on GitHub. Never leave task state only in a branch, local file or chat.
@@ -22,7 +24,7 @@ Ben, Haz and their agents must deliver a review pack at every completed developm
 
 The lead owns architecture, integration, project state, testing and scope decisions. Handle straightforward work directly. Delegate only when specialist expertise is necessary. Never start the whole roster automatically.
 
-During V0.1 only physics_gameplay is eligible. Keep the other three dormant until V0.2 (planned in docs/ROADMAP.md) starts. Update the milestone here when it changes.
+For an isolated V0.2 prototype the lead may use its scoped specialist without starting shared V0.2 integration. During V0.1 only physics_gameplay is eligible. Keep the other three dormant until V0.2 (planned in docs/ROADMAP.md) starts. Update the milestone here when it changes.
 
 - Physics & Gameplay uses `.codex/agents/physics_gameplay.toml`
 - Blender & Environment uses `.codex/agents/blender_environment.toml`

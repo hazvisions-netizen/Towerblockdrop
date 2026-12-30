@@ -36,11 +36,13 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 | DA-030 | V0.2 | Analytics funnel | Track round start, ready, finish and drop-off | P2 | Unclaimed | UNCLAIMED | DA-024 | AnalyticsService funnel events visible in the Creator Dashboard, no personal data | Rounds | — | Not started | 2026-12-30 |
 | DA-031 | V0.2 | Persistent wins decision | Decide whether wins persist or show on a leaderboard | P3 | Unclaimed | UNCLAIMED | None | Decision recorded in DECISIONS.md. Implementation, if any, becomes a new task | Rounds, DECISIONS | — | Would supersede "Temporary wins only" | 2026-12-30 |
 
-V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be COMPLETE. Coordinate overlapping systems before claiming edits.
+V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be satisfied for integration. Claim isolated work autonomously per AGENTS.md. Record scope and open gates here, respect file ownership and locks, and move on after recording conflicts.
 
 Valid owners are Unclaimed, Ben and Haz. Valid statuses are UNCLAIMED, CLAIMED, IN_PROGRESS, BLOCKED, NEEDS_TESTING, IN_TESTING, NEEDS_FIXES, TESTED, COMPLETE_UNTESTED and COMPLETE. COMPLETE_UNTESTED means judged over 80% likely to work with the unverified checks listed in its evidence. It satisfies dependencies. BLOCKED and NEEDS_FIXES rows start Evidence with `Blocked: <reason>. Next: <action and who>.` Follow [development](DEVELOPMENT.md) and [testing](TESTING.md) for transitions. Keep closed rows for history and never reuse IDs.
 
 ## Coordination notes
+
+**Current policy · 2026-12-30** — GitHub coordinates routine work directly. No mutual approval for isolated prototypes. Existing acceptance rules remain. Historical requests below do not gate isolated work.
 
 ### 2026-12-30 · V0.1 allocation
 

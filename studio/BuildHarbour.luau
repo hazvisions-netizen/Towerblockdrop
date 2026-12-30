@@ -63,6 +63,16 @@ if refine then
   end
  end
 end
+-- The DA-046 toy skyline (BuildPlayground, z about -210) also stands in the sea behind the towers; store it too
+local pg=yard:FindFirstChild("Playground")
+if pg then
+ for _,c in pg:GetChildren() do
+  if c:IsA("BasePart") and c.Position.Z<-150 then
+   c.Parent=industrial
+   moved+=1
+  end
+ end
+end
 
 local old=scenery:FindFirstChild("Harbour")
 if old then old:Destroy() end

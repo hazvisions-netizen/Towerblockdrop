@@ -4,6 +4,9 @@ local models=require(F.Models)
 local objects=require(F.Objects)
 local plots=require(F.Plots)
 local Impact=require(F.Impact)
+local Sounds=require(F.DropSounds) -- DA-093 layered destruction sounds
+local uid=game.Players.LocalPlayer.UserId
+local wonRound
 local V=Vector3.new
 -- DA-080: bottom of the crane hook plate above the plot base (studio/BuildYard). Payloads hang below it.
 local HOOK=55.3
@@ -49,6 +52,12 @@ local function update(state)
   a.row=row
  end
  for id,a in active do if not seen[id] then a.root:Destroy() active[id]=nil end end
+ -- DA-093: win sting once per round for the local winner, only after results are final
+ if state.phase=="RESULTS" and state.confirmed and state.round~=wonRound then
+  for _,row in state.rows do
+   if row.id==uid and row.rank==1 and row.hit and row.hit.alive>0 then wonRound=state.round Sounds.win() end
+  end
+ end
 end
 -- Compliance, recovery frequency and damping, blended over the load-bearing stack.
 local response={
@@ -145,6 +154,7 @@ local function step(state)
    local settle=dt-broken*.34
    if broken==n and settle>0 then
     height+=math.abs(math.sin(settle*7))*math.exp(-settle*3)*obj.bounce*14
+    if not a.debris and broken>0 and settle<.4 then a.debris=true Sounds.debris(a.o+V(0,4*(n-broken)+2,0)) end
    end
    tilt=math.sin(dt*8)*(if reduced then .035 else (({.22,.13,.26,.16,.2,.18})[state.object] or .2))*math.exp(-math.max(settle,0)*3)
    local alive=row.hit.alive
@@ -162,6 +172,7 @@ local function step(state)
     local base=a.o+V(0,4*(i-1),0)
     if age>=0 and not a.done[i] then
      a.done[i]=true
+     if age<.3 and hp<95 then Sounds.floor(row.stack[i],base+V(0,3,0),hp==0) end -- DA-093 material break
      if hp==0 then
       local number=m:FindFirstChildWhichIsA("SurfaceGui",true)
       if number then number.Enabled=false end
@@ -226,6 +237,13 @@ local function step(state)
    local hook=a.o+V(0,HOOK,0)
    local pivot=CFrame.new(a.o+V(0,n*4+hang,0))
    local reel=math.clamp(t/.35,0,1)
+   -- DA-093: release, whoosh and impact body, each once per drop and skipped when joining late
+   if state.drop then
+    a.snd=a.snd or {}
+    if t>=0 and t<.4 and not a.snd.release then a.snd.release=true Sounds.release(hook) end
+    if t>=.25 and t<.7 and not a.snd.whoosh then a.snd.whoosh=true Sounds.whoosh(a.o+V(0,n*4+hang*.5,0),state.object) end
+    if t>=1.17 and t<1.5 and not a.snd.hit then a.snd.hit=true Sounds.hit(a.o+V(0,n*4,0),state.object) end
+   end
    for k,c in a.cables do
     local low=if t>0 then (pivot*CFrame.new(a.rigs[k])).Position:Lerp(hook,reel) else (a.ball:GetPivot()*CFrame.new(a.rigs[k])).Position
     local len=(hook-low).Magnitude

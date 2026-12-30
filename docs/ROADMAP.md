@@ -27,5 +27,8 @@ DA-065–DA-068. Invited human playtest after approved private access, bounded b
 ## V1.0 — Final refinement and launch readiness
 DA-069–DA-071. Consolidate evidence-driven polish, rehearse release and rollback, verify data and performance, prepare acceptance and monitoring handoff. Public launch requires explicit human authorization and genuinely verified release-critical gates.
 
+## After launch: V1.1-V1.4 (draft ideas)
+DA-108-DA-115 and DA-118-DA-120. Not agreed yet: Ben and Haz can change, swap or remove any of them, and real player behaviour decides the order. V1.1 First-week fixes (lead Ben), V1.2 New drops and places (lead Haz), V1.3 Chaos rounds (lead Ben), V1.4 Show off (lead Haz). None of it starts before V1.0 launches. The Road to launch panel in dashboard.html shows what each version is waiting for. Version names and leads are the AFTER line in that file.
+
 ## Scope guardrails
 Keep one-tap building, short rounds, shared random objects, deterministic server scoring, multiplayer spectacle and mobile accessibility. No freeform construction, competitive paid advantages, extra worlds, rebirths or speculative feature expansion for V1.0.

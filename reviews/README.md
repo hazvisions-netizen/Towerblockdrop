@@ -1,0 +1,13 @@
+# Milestone reviews
+
+| Version | Gameplay baseline | Evidence | Review status |
+| --- | --- | --- | --- |
+| [V0.1 · The First Drop](v0.1/README.md) | [02977a7](https://github.com/hazvisions-netizen/Towerblockdrop/commit/02977a73a2a9a6d23e5ca80ef64a1ca254889ab9) | [Gallery](v0.1/screenshots/) · [Clip](v0.1/ben-sofa-round.mp4) · [Tests](v0.1/testing.md) | Retrospective, solo simulation only |
+
+## How Ben and Haz submit evidence
+
+1. At each completed milestone create only the version now under review, using `reviews/vX.Y/README.md`, `screenshots/` and `testing.md`. Add its row above. Pin the full gameplay commit, version, date and responsible developer. Describe features, differences from the last version, known issues, open task IDs and source paths.
+2. Caption arena, construction, reveal, impact, results, multiplayer spectating and mobile screenshots. Include paired before/after views for visual changes when practical. Mark missing coverage and how to capture it. If video is unavailable, show the full sequence through reset with stills.
+3. Use small compressed clips or accessible external links. Keep large originals outside Git. Check links and permissions from a second checkout.
+4. In testing.md record tester, environment, steps, expected and actual behaviour, verdict and unverified work. Separate solo from multiplayer and emulation from hardware. A submitted review does not certify acceptance.
+5. Keep earlier versions intact. Prefix filenames with developer and a unique take or sequence number. Append dated contributions with attribution and new filenames. Never replace another developer's submissions. Verify the pushed index, version pages and media against GitHub before handoff.

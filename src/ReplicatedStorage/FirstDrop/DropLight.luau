@@ -3,7 +3,7 @@ local L=game.Lighting
 local player=game.Players.LocalPlayer
 local V,rgb=Vector3.new,Color3.fromRGB
 local amber=rgb(255,115,28)
-local dusk={ClockTime=19.15,Brightness=.74,ExposureCompensation=-.48,
+local dusk={ClockTime=19.04,Brightness=.74,ExposureCompensation=-.34,
  Ambient=rgb(33,48,88),OutdoorAmbient=rgb(59,83,137)}
 local grade=Instance.new("ColorCorrectionEffect")
 local bloom=Instance.new("BloomEffect")
@@ -78,28 +78,28 @@ function Light.step(s,base,top,t,now)
  end
  L.ExposureCompensation-=dip*.84
  grade.TintColor=Color3.new(1,1,1):Lerp(rgb(191,219,255),k)
- grade.Contrast=.13*k
- grade.Brightness=-.04*k-.055*dip
- bloom.Intensity=.82*k
+ grade.Contrast=.065*k
+ grade.Brightness=-.011*k-.055*dip
+ bloom.Intensity=.32*k
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
- heat.FillTransparency=1-.86*burn
+ heat.FillTransparency=1-.81.6*burn
  heat.OutlineTransparency=1-warm*(.36+.64*burn)
- lamp(1,base+V(-9,53,-8),18,6*warm)
- lamp(2,base+V(0,top*.68,-8),25,4*warm)
- lamp(3,base+V(0,3,8),16,2*warm)
+ lamp(1,base+V(-9,53,-8),18,1.6*warm)
+ lamp(2,base+V(0,top*.68,-8),25,1.65*warm)
+ lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base
  lamp(4,pos+V(0,3,3),17,6*burn*warm)
  if Light.power>0 then
   local age=now-Light.start
   local v=Light.power*k*(math.exp(-age*11)+.22*math.exp(-age*2.4))
-  lamp(5,Light.origin+V(0,3,-3),51,v,rgb(255,155,56))
-  lamp(6,base+V(0,4,0),48,v*.45)
+  lamp(5,Light.origin+V(0,3,-3),38,v,rgb(255,155,56))
+  lamp(6,base+V(0,4,0),34,v*.26)
  end
 end
 function Light.hit(o,power)
  Light.origin=o Light.start=workspace:GetServerTimeNow() Light.power=power
- lamp(5,o+V(0,3,-3),51,power,rgb(255,173,72))
- lamp(6,Light.base+V(0,4,0),48,power*.45)
+ lamp(5,o+V(0,3,-3),38,power,rgb(255,173,72))
+ lamp(6,Light.base+V(0,4,0),34,power*.26)
 end
 return Light

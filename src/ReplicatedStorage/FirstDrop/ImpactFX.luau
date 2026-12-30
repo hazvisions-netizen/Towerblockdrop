@@ -83,6 +83,7 @@ local target,connection
 local function stop(w)
  for _,p in w.parts do p.Transparency=1 end
  for _,e in w.spray do e:Clear() end
+ for k,a in w do if type(k)=="string" and typeof(a)=="Instance" and a:FindFirstChild("BillboardGui") then a.BillboardGui.Enabled=false end end
  if w.wave then w.wave.SurfaceGui.Enabled=false end
  if w.fracture then w.fracture.SurfaceGui.Enabled=false end
  active[w]=nil
@@ -281,11 +282,7 @@ local function jet(w,key,o,life,size,speed,color,glow)
  if not e then
   e=emitter(part("Blast"),key,textures[key],life)
   e.LightInfluence=0
-  if key=="fire" or key=="smoke" then
-   e.FlipbookLayout=Enum.ParticleFlipbookLayout.Grid4x4
-   e.FlipbookMode=Enum.ParticleFlipbookMode.OneShot
-   e.Rotation=range(-35,35)
-  elseif key=="sparkline" or key=="rush" then
+  if key=="sparkline" or key=="rush" then
    e.Orientation=Enum.ParticleOrientation.VelocityParallel
   end
   w.spray[key]=e
@@ -296,7 +293,7 @@ local function jet(w,key,o,life,size,speed,color,glow)
  e.Speed=speed
  e.Color=color
  e.LightEmission=glow
- e.Brightness=if glow>.8 then 3 else 1.25
+ e.Brightness=if glow>.8 then 1.65 else 1.25
  e.Transparency=fade(0,.42)
  return e
 end
@@ -347,7 +344,7 @@ function FX.fall(t)
  local w=falling[1]
  if w and active[w] then return end
  w=start(falling,1,1.1)
- local e=jet(w,"rush",base+up*7,1.05,seq(5,15),range(33,47),colors(gold,white),1)
+ local e=jet(w,"rush",base+up*17,1.05,seq(5,15),range(33,47),colors(gold,white),1)
  e.Parent.Size=V(16,3,13)
  e.SpreadAngle=Vector2.zero
  e:Emit(if low() then 12 else 34)
@@ -362,38 +359,73 @@ function FX.fall(t)
  end
 end
 
+-- Billboard atlases also work where the particle flipbook representation is unavailable.
+local function cloud(w,key,i,o,delta,d,life)
+ local id=key..i
+ local a=w[id]
+ if not a then
+  a=part(id)
+  w[id]=a
+  local gui=Instance.new("BillboardGui",a)
+  gui.LightInfluence=0
+  gui.Brightness=if key=="fire" then 1.5 else 1
+  local img=Instance.new("ImageLabel",gui)
+  img.BackgroundTransparency=1
+  img.Size=UDim2.fromScale(1,1)
+  img.Image=textures[key]
+  img.ImageRectSize=Vector2.new(256,256)
+ end
+ local gui=a.BillboardGui
+ local img=gui.ImageLabel
+ local function draw(age)
+  local t=math.min(1,age/life)
+  local frame=math.min(15,math.floor(t*16))
+  img.ImageRectOffset=Vector2.new(frame%4*256,frame//4*256)
+  img.ImageTransparency=math.max(1-t*12,t^3)
+  if key=="smoke" then img.ImageColor3=rgb(255,123,51):Lerp(rgb(98,135,183),math.min(1,t*1.8)) end
+  img.Rotation=i*37+42*t
+  local size=d*(.49+.51*math.sin(t*1.6))
+  gui.Size=UDim2.fromScale(size,size)
+  a.Position=o+delta*(t*(2-t))
+  gui.Enabled=t<1
+ end
+ table.insert(w.draw,draw)
+ draw(0)
+end
+
 local function blast(w,o,base,spec,color,n,final,full)
  local rich=full and not low()
  local k=if final then 2.1 else .66+.067*math.min(8,n)
  local hot=white:Lerp(orange,math.min(.8,n*.09))
  local bright=full and flashAllowed()
- if bright and Light.base then Light.hit(o,if final then 18 else 3+n*.75) end
+ if bright and Light.base then Light.hit(o,if final then 3.6 else .72+n*.13) end
  if not full then k*=.65 end
- local e=jet(w,"fire",o,if final then .8 else .5,seq(5*k,18*k),range(3,12*k),colors(Color3.new(1,1,1)),.55)
- e:Emit(if rich then (if final then 9 else 3) else 1)
+ local e
+ for i=1,if rich then (if final then 9 else 3) else 1 do
+  local a=i*2.4
+  local dir=V(math.cos(a),.35+(i%3)*.35,math.sin(a)*.6)
+  cloud(w,"fire",i,o+V(0,0,2),dir*8*k,19*k,if final then .9 else .55)
+  if final then cloud(w,"smoke",i,o+V(0,0,-4),dir*22,28,2.5) end
+ end
  if full then
   ground(w,"wave",base,if final then 104 else 26*k,if final then .61 else .32)
   if final then ground(w,"fracture",base,24,2.5) end
   if bright then
    for _,key in {"core","flare"} do
     local flare=key=="flare"
-    e=jet(w,key,o+V(0,1,4),if final then .43 else .21,seq(10*k,(if flare then 38 else 23)*k),range(0),colors(white,hot),1)
+    e=jet(w,key,o+V(0,1,4),if final then .43 else .21,seq(5*k,(if flare then 28 else 14)*k),range(0),colors(white,hot),1)
     e.ZOffset=3
     e.Squash=seq(if flare then -.58 else 0)
     e.Transparency=seq(0,1)
     e:Emit(1)
    end
   end
-  e=jet(w,"sparkline",o,if final then .82 else .5,seq(13*k,1),range(48*k,98*k),colors(white,orange),1)
+  e=jet(w,"sparkline",o,if final then .82 else .5,seq(9*k,1),range(48*k,98*k),colors(white,orange),1)
   e.Drag=3.1
   e.Acceleration=-up*54
   e.SpreadAngle=Vector2.new(125,125)
-  e:Emit(if rich then (if final then 80 else 26) else 9)
+  e:Emit(if rich then (if final then 65 else 20) else 9)
   if final then
-   e=jet(w,"smoke",o-up*2,2.5,seq(9,21),range(9,19),colors(rgb(255,121,51),rgb(91,120,161)),.1)
-   e.Transparency=fade(.23,.38)
-   e.Acceleration=up*2
-   e:Emit(if rich then 12 else 4)
    e=jet(w,"ember",o,2.45,seq(.72,.24),range(10,47),colors(gold,orange),1)
    e.Drag=1.3
    e.Acceleration=-up*22

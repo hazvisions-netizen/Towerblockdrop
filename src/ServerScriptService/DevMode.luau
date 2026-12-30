@@ -6,9 +6,10 @@ function Dev.init(r)
  if not game:GetService("RunService"):IsStudio() then return end
  local bots,cmds=0,{}
  -- Bots are plain tables in the queue, so they take plots, build, auto-ready and score like players.
- function cmds.bot(stack)
+ function cmds.bot(stack,rulesId) -- rulesId (optional) builds under that mode's limits, e.g. "highrise" for 12 floors
   bots+=1
-  local s={} for _,k in stack or {"Wood"} do Tower.edit(s,k) end
+  local rules=rulesId and require(game.ReplicatedStorage.FirstDrop.RoundRules).get(rulesId) or nil
+  local s={} for _,k in stack or {"Wood"} do Tower.edit(s,k,rules) end
   local b={UserId=-1000-bots,Name="Bot"..bots}
   r.design[b]=s
   table.insert(r.queue,b)
@@ -16,6 +17,7 @@ function Dev.init(r)
  end
  function cmds.clearbots()
   for i=#r.queue,1,-1 do local b=r.queue[i] if type(b)=="table" then r.design[b]=nil table.remove(r.queue,i) end end
+  if r.wins then for id in r.wins do if id<0 then r.wins[id]=nil end end end -- bot ids are reused after clearbots
   bots=0
   return true
  end

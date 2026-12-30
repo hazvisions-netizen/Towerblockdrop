@@ -5,6 +5,8 @@ local objects=require(F.Objects)
 local plots=require(F.Plots)
 local Impact=require(F.Impact)
 local V=Vector3.new
+-- DA-080: bottom of the crane hook plate above the plot base (studio/BuildYard). Payloads hang below it.
+local HOOK=55.3
 local folder=Instance.new("Folder",workspace)
 folder.Name="DropShow"
 local active={}
@@ -33,6 +35,15 @@ local function update(state)
    if state.object then
     a.ball=models.payload(state.object)
     a.ball.Parent=a.root
+    -- Payloads are built upright from y=0 with an identity pivot, so heights and rig offsets read straight off
+    a.size=a.ball:GetExtentsSize().Y
+    a.rigs,a.cables={},{}
+    for _,p in a.ball:GetChildren() do
+     if p.Name=="Rig" then
+      a.rigs[#a.rigs+1]=p.Position
+      a.cables[#a.cables+1]=part(a.root,CFrame.new(),V(.14,.14,1),"2A2F36","Metal","Cable")
+     end
+    end
    end
   end
   a.row=row
@@ -47,7 +58,9 @@ local function step(state)
  for _,a in active do
   local row=a.row
   local n=#row.stack
-  local height=n*4+obj.height*(1-math.clamp(t/1.17,0,1)^2)
+  -- DA-080: hang up to obj.height above the tower, but never into the crane hook; impact time is unchanged
+  local hang=math.clamp(HOOK-.8-n*4-(a.size or 4),0,obj.height)
+  local height=n*4+hang*(1-math.clamp(t/1.17,0,1)^2)
   local tilt=0
   if row.hit and t>=1.17 then
    local dt=t-1.17
@@ -146,6 +159,21 @@ local function step(state)
   if not a.rest then
    a.ball:PivotTo(CFrame.new(a.o+V(0,height,0))*CFrame.Angles(0,0,tilt))
    if t>4.9 then a.rest=true end
+  end
+  -- Cables run from the hook to each rig point; on release they stay put, then reel up into the hook
+  if a.cables and #a.cables>0 then
+   local hook=a.o+V(0,HOOK,0)
+   local pivot=CFrame.new(a.o+V(0,n*4+hang,0))
+   local reel=math.clamp(t/.35,0,1)
+   for k,c in a.cables do
+    local low=if t>0 then (pivot*CFrame.new(a.rigs[k])).Position:Lerp(hook,reel) else (a.ball:GetPivot()*CFrame.new(a.rigs[k])).Position
+    local len=(hook-low).Magnitude
+    if len<.2 then c.Transparency=1 else
+     c.Transparency=0
+     c.Size=V(.14,.14,len)
+     c.CFrame=CFrame.lookAt((hook+low)/2,low)
+    end
+   end
   end
  end
 end

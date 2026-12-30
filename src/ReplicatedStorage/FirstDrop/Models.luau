@@ -81,12 +81,22 @@ local function payload(id)
  local function b(x,y,z,w,h,d,c,mat,name)
   return part(m,V(x,y,z),V(w,h,d),c,mat,name)
  end
+ -- DA-080: lifting points named "Rig"; Effects hangs crane cables from them. Visual only, damage comes from Objects.
+ local function rig(x,y,z)
+  b(x,y-.12,z,.7,.24,.7,"20344B","Metal","Trim")
+  local eye=b(x,y+.18,z,.16,.6,.6,"C9CED6","Metal","Rig")
+  eye.Shape=Enum.PartType.Cylinder
+ end
  if id==1 then
   b(0,2,0,4,4,4,"38344B").Shape=Enum.PartType.Ball
   for _,v in {V(-.42,2.7,1.76),V(.42,2.7,1.76),V(0,1.88,1.94)} do
    local stud=part(m,v,V(.43,.43,.43),"100E1E")
    stud.Shape=Enum.PartType.Ball
   end
+  local band=b(0,2,0,.5,4.06,4.06,"E45C42","SmoothPlastic","Trim") -- red band reads as a bowling ball at range
+  band.Shape=Enum.PartType.Cylinder
+  band.CFrame*=CFrame.Angles(0,0,math.pi/2)
+  rig(0,4.05,0)
  elseif id==2 then
   b(0,.68,0,10,.64,5,"63332E","Wood","Trim")
   b(0,1.28,0,8.7,1.1,4.25,"C83236","Fabric","Trim")
@@ -101,6 +111,7 @@ local function payload(id)
    b(x,1.84,2.34,.09,.12,.08,"FFD2A0","SmoothPlastic","Trim")
    b(x,2.55,-.91,.09,.12,.08,"FFD2A0","SmoothPlastic","Trim")
   end
+  for _,s in {-1,1} do rig(4.5*s,2.95,0) end -- two-point sling on the armrests
  elseif id==3 then
   b(0,.48,0,5,.96,3.6,"303E51","Metal","Trim")
   b(0,1.25,0,4.5,.72,3.3,"52677D","Metal","Trim")
@@ -112,6 +123,8 @@ local function payload(id)
   horn.Shape=Enum.PartType.Wedge
   horn.CFrame*=CFrame.Angles(0,math.pi/2,math.pi)
   b(0,.89,1.74,4.3,.12,.12,"B4C4D1","Metal","Trim")
+  b(1.6,3.86,0,.5,.06,.5,"1C2633","Metal","Trim") -- hardy hole on the face
+  rig(-.6,4.1,0)
  elseif id==4 then
   b(0,.3,0,3.6,.6,3.6,"2E3238","Metal","Trim")
   b(0,.75,0,3.3,.35,3.3,"777E88","Metal","Trim")
@@ -119,15 +132,22 @@ local function payload(id)
   b(0,2,1.62,2.9,3.1,.12,"6B727C","Metal","Trim")
   b(0,2.6,1.72,.9,.9,.1,"C9CED6","Metal","Trim").Shape=Enum.PartType.Ball
   for _,x in {-1,1} do for _,y in {1,3} do b(x*1.05,y,1.7,.16,.16,.12,"D9B765","Metal","Trim").Shape=Enum.PartType.Ball end end
+  for _,y in {1.1,2.9} do b(-1.62,y,1.62,.22,.6,.22,"2E3238","Metal","Trim") end -- hinges
+  b(.75,1.7,1.74,.12,.7,.12,"C9CED6","Metal","Trim") -- handle
+  rig(0,3.95,0)
  elseif id==5 then -- DA-047 MATTRESS: wide, soft, buttoned
   b(0,.9,0,9.4,1.8,6.2,"8FB8E8","Fabric","Trim")
   b(0,1.9,0,9,.5,6,"C9E2FA","Fabric","Trim")
   for _,z in {-2.1,0,2.1} do b(0,2.25,z,9.1,.12,.18,"5C86B8","Fabric","Trim") end
   for _,x in {-3.2,0,3.2} do b(x,2.2,3.02,.5,.5,.16,"F5F7FA","SmoothPlastic","Trim") end
+  for _,s in {-1,1} do rig(3.8*s,2.3,0) end -- two-point sling
  elseif id==6 then -- DA-047 KETTLEBELL: small, dense ball with a handle
   b(0,1.6,0,3.2,3.2,3.2,"3A3F47","Metal","Trim").Shape=Enum.PartType.Ball
   for _,x in {-.9,.9} do b(x,3.35,0,.36,1.3,.36,"3A3F47","Metal","Trim") end
   b(0,4,0,2.1,.4,.4,"3A3F47","Metal","Trim")
+  b(0,1.6,1.5,1.2,.5,.3,"FFC83D","SmoothPlastic","Trim") -- weight plate label
+  local eye=b(0,4.35,0,.16,.5,.5,"C9CED6","Metal","Rig") -- hook straight through the handle
+  eye.Shape=Enum.PartType.Cylinder
  else
   b(0,2,0,4,4,4,"38344B").Shape=Enum.PartType.Ball
  end

@@ -10,8 +10,15 @@ local queue,design,last,rows={},{},{},{}
 local state={phase="WAITING",round=0,rows=rows,deadline=0}
 local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
+-- DA-041: a player's own progression snapshot travels only in private copies of state, as state.profile.
+local prog=require(script.Parent.Progression)
+local challenges=require(script.Parent.Challenges)
+-- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
+local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
+local dirty=false
+local syncAt={}
 dev.init({queue=queue,design=design,state=state})
 local seats={}
 local function join(p)
@@ -28,6 +35,12 @@ local function join(p)
  if p.Character then task.spawn(seat,p.Character) end
  table.insert(queue,p)
  p:SetAttribute("DropWins",0)
+ task.spawn(function()
+  task.spawn(challenges.load,p)
+  local s,err=prog.load(p)
+  if s then funnel.level(p,s.level) end
+  if s then if p.Parent==P then private(p) end else warn("Progression load failed: "..tostring(err)) end
+ end)
 end
 P.PlayerAdded:Connect(join)
 for _,p in P:GetPlayers() do join(p) end
@@ -37,22 +50,39 @@ P.PlayerRemoving:Connect(function(p)
  local s=table.find(seats,p)
  if s then seats[s]=false end
  for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
- design[p],last[p]=nil,nil
+ design[p],last[p],syncAt[p]=nil,nil,nil
  sync()
 end)
-local dirty=false
 remote.OnServerEvent:Connect(function(p,key,round)
  if type(key)~="string" or #key>16 or not design[p] then return end
  local t=now()
  if t-(last[p] or 0)<.045 then return end
  last[p]=t
- if key=="Sync" then remote:FireClient(p,state) return end
+ if key=="Sync" then -- DA-059: full-state replies at most every 0.5 s per player
+  if t-(syncAt[p] or 0)<.5 then return end
+  syncAt[p]=t
+  private(p)
+  return
+ end
+ if key:sub(1,6)=="Claim:" then -- DA-053: claim a finished daily challenge, any phase
+  local id=key:sub(7)
+  task.spawn(function()
+   local snap=challenges.snapshot(p)
+   for _,o in (snap and snap.list or {}) do
+    -- bonus is idempotent per day and id, so a retry after a failed claim never grants twice
+    if o.id==id and o.done and not o.claimed and prog.bonus(p,snap.day,id,o.rewardXP) then challenges.claim(p,id) end
+   end
+   if p.Parent==P then private(p) end
+  end)
+  return
+ end
  if state.phase~="BUILDING" or t>=state.deadline or round~=state.round then return end
  for _,row in rows do
   if row.id==p.UserId and not row.ready then
    if key=="Ready" and #row.stack>0 then row.ready=true funnel.step(p,3)
    elseif not Tower.edit(row.stack,key,state.rules) then return
    else funnel.step(p,2) end
+   row.acted=true -- DA-041: only rounds the player took part in earn progression
    dirty=true -- flushed by the phase loop, at most one broadcast per tick
    return
   end
@@ -74,7 +104,7 @@ local function phase(name,duration)
   task.wait(.05)
  end
 end
-while true do
+local function round()
  state.phase="WAITING"
  while #queue==0 do task.wait(.2) end
  state.round+=1
@@ -103,6 +133,22 @@ while true do
   local p=P:GetPlayerByUserId(row.id)
   if p and row.rank==1 and row.hit.alive>0 then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
  end
+ -- DA-041: one authoritative award per real participant (bots have no Player), saved off the round loop.
+ local r=state.round
+ for _,row in rows do
+  local p=P:GetPlayerByUserId(row.id)
+  if p and row.acted and #row.stack>0 then -- no XP farming from idle rounds or empty towers
+   local alive,won=row.hit.alive,row.rank==1 and row.hit.alive>0
+   task.spawn(function()
+    local s,err=prog.award(p,r,alive,won)
+    if s then funnel.level(p,s.level) if p.Parent==P then private(p) end else warn("Progression award failed: "..tostring(err)) end
+   end)
+   funnel.result(p,state.rules and state.rules.id or "standard",objects[state.object].name,alive,won) -- DA-063
+   -- DA-053: daily challenge progress from the same authoritative result
+   local result={round=r,surviving=alive,won=won,stack=table.clone(row.stack),rulesId=state.rules and state.rules.id or "standard"}
+   task.spawn(function() if challenges.record(p,result) and p.Parent==P then private(p) end end)
+  end
+ end
  for _,row in rows do funnel.step(P:GetPlayerByUserId(row.id),4) end
  phase("RESULTS",4)
  if #queue>6 then for i=1,6 do table.insert(queue,table.remove(queue,1)) end end
@@ -110,4 +156,14 @@ while true do
  state.drop,state.object,state.winners=nil,nil,nil
  phase("RESET",0)
  task.wait(.4)
+end
+-- DA-059: one failing round must not stop the server's round loop.
+while true do
+ local ok,err=pcall(round)
+ if not ok then
+  warn("Round failed: "..tostring(err))
+  table.clear(rows)
+  state.drop,state.object,state.winners=nil,nil,nil
+  task.wait(1)
+ end
 end

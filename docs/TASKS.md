@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is **held by Haz** for DA-041, DA-053, DA-056, DA-059, DA-063, DA-072, paths ServerScriptService/Rounds, Challenges, Purchases, Funnel and ReplicatedStorage/FirstDrop/Tower, since 2026-12-30.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -183,3 +183,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Haz DA-038 COMPLETE on main. DA-041 stack 5cd35ff must exclude empty and nonparticipating rows from both awards and challenge records. Pass fifth argument #row.stack to Progression.award for eligible real participants only, failing closed otherwise. DA-053 bonus(player,day,id,xp) on main. DA-052 will publish only DropBadge/DropTrim/DropBurst booleans as Player attributes and grant(player,key,purchaseId) returns true on committed receipt. DA-047 5/6 edits approved, please push them.
 
 - 2026-12-30 · Correction after fetching haz/integrate-v05-server. Its row.acted and nonempty guard already meets eligibility, KEEP existing four-argument award call. No fifth argument needed. Ben uses Signal Claim: and private state.challenges.
+- 2026-12-30 · Haz took the place lock for DA-041, DA-053, DA-056, DA-059, DA-063, DA-072 (ServerScriptService/Rounds, Challenges, Purchases, Funnel and ReplicatedStorage/FirstDrop/Tower).

@@ -16,6 +16,7 @@ function Dev.init(r)
  end
  function cmds.clearbots()
   for i=#r.queue,1,-1 do local b=r.queue[i] if type(b)=="table" then r.design[b]=nil table.remove(r.queue,i) end end
+  if r.wins then for id in r.wins do if id<0 then r.wins[id]=nil end end end -- bot ids are reused after clearbots
   bots=0
   return true
  end

@@ -13,3 +13,14 @@ The src tree mirrors Studio services. Files ending .server.luau are Scripts, .cl
 In Edit mode create the service children above, including FirstDrop/Signal. Copy each src file into its corresponding instance. Run studio/BuildYard.luau once in the Studio command bar after Parts and Plots exist. It requires an empty DropYard path. Keep default spawn, sky and baseplate. Compare six bays and 576 yard descendants, then Play and follow TESTING.md. Never run the builder over a shared place. Restore has not been independently tested.
 
 GitHub main holds integrated source. Studio and Git are manually synchronized. Compare source before edits and export changed scripts back to the matching paths before handoff. Cloud place settings and unrelated template assets are outside this snapshot.
+
+## Public standings contract (DA-077)
+
+Read-only, from the public Signal state that every client already receives. No private progression is in it, and nothing new is replicated beyond one number per row and one flag.
+
+- `state.rows[i]`: `id`, `name`, `plot`, `stack` (floor keys, tower height = `#stack`), `ready`, `wins` (session wins on this server, bots included, carried across rounds), and after COUNTDOWN `hit` (`hit.alive` = floors that survive this drop) and after RESOLUTION `rank`.
+- `state.confirmed`: `true` from RESOLUTION until RESET. Before it, `hit.alive` is a preview for presentation only (DROP animation); treat rank and survivors as final only when `confirmed`.
+- `rank`: 1 is best. Ties share a rank (rank counts rows strictly ahead: more surviving floors, then more remaining HP, then cheaper tower). With zero survivors everyone can still have a rank but nobody wins (`state.winners` is empty and `wins` does not change).
+- `wins` increases only for rank 1 with `hit.alive > 0`, the same rule as `Player.DropWins`. Bots get `wins` but never `DropWins`.
+- Spectators and queued players are not in `rows`. A player who leaves is removed from `rows` and their session wins are dropped; ranks are frozen at RESOLUTION, so a leaver can leave a gap.
+- Between rounds `rows` is empty; use `Player.DropWins` for a session board of real players.

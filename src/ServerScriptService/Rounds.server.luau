@@ -7,6 +7,7 @@ local objects=require(F.Objects)
 local resolve=require(script.Parent.Damage)
 local score=require(script.Parent.Scoring)
 local queue,design,last,rows={},{},{},{}
+local wins={} -- DA-077: session wins by id for this server (bots included); copied onto rows as row.wins
 local state={phase="WAITING",round=0,rows=rows,deadline=0}
 local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
@@ -25,7 +26,7 @@ local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
 local dirty=false
 local syncAt={}
-dev.init({queue=queue,design=design,state=state})
+dev.init({queue=queue,design=design,state=state,wins=wins})
 local seats={}
 local function join(p)
  if design[p] then return end
@@ -63,7 +64,7 @@ P.PlayerRemoving:Connect(function(p)
  local s=table.find(seats,p)
  if s then seats[s]=false end
  for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
- design[p],last[p],syncAt[p]=nil,nil,nil
+ design[p],last[p],syncAt[p],wins[p.UserId]=nil,nil,nil,nil
  sync()
 end)
 remote.OnServerEvent:Connect(function(p,key,round)
@@ -143,7 +144,7 @@ local function round()
  state.round+=1
  for i=1,math.min(#queue,6) do
   local p=queue[i]
-  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=type(p)=="table"})
+  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=type(p)=="table",wins=wins[p.UserId] or 0})
  end
  local rules=RoundRules.get(dev.nextRules) or RoundRules.pick(state.round)
  dev.nextRules=nil
@@ -162,9 +163,14 @@ local function round()
  phase("DROP",5)
  phase("RESOLUTION",1)
  state.winners=score(rows)
+ state.confirmed=true -- DA-077: rank and hit.alive are final from here until RESET
  for _,row in rows do
   local p=P:GetPlayerByUserId(row.id)
-  if p and row.rank==1 and row.hit.alive>0 then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
+  if row.rank==1 and row.hit.alive>0 then
+   wins[row.id]=(wins[row.id] or 0)+1
+   if p then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
+  end
+  row.wins=wins[row.id] or 0
  end
  -- DA-041: one authoritative award per real participant (bots have no Player), saved off the round loop.
  local r=state.round
@@ -186,7 +192,7 @@ local function round()
  phase("RESULTS",4)
  if #queue>6 then for i=1,6 do table.insert(queue,table.remove(queue,1)) end end
  table.clear(rows)
- state.drop,state.object,state.winners=nil,nil,nil
+ state.drop,state.object,state.winners,state.confirmed=nil,nil,nil,nil
  phase("RESET",0)
  task.wait(.4)
 end
@@ -196,7 +202,7 @@ while true do
  if not ok then
   warn("Round failed: "..tostring(err))
   table.clear(rows)
-  state.drop,state.object,state.winners=nil,nil,nil
+  state.drop,state.object,state.winners,state.confirmed=nil,nil,nil,nil
   task.wait(1)
  end
 end

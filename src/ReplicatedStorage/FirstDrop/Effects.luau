@@ -60,7 +60,7 @@ local function step(state)
    if settle>0 then
     height+=math.abs(math.sin(settle*7))*math.exp(-settle*3)*obj.bounce*14
    end
-   tilt=math.sin(dt*8)*(if reduced then .035 else ({.22,.13,.26,.16})[state.object])*math.exp(-math.max(settle,0)*3)
+   tilt=math.sin(dt*8)*(if reduced then .035 else (({.22,.13,.26,.16,.2,.18})[state.object] or .2))*math.exp(-math.max(settle,0)*3)
    for i,m in a.layers do
     local age=dt-(n-i)*.34
     if age<0 or a.done[i]=="rest" then continue end
@@ -92,7 +92,7 @@ local function step(state)
      end
      local crush=math.min(1,age/.105)
      local fall=math.max(0,age-.075)
-     local force=({.76,1.08,1.38,1.04})[objectId]*(if reduced then .25 else 1)
+     local force=(({.76,1.08,1.38,1.04,.9,1.2})[objectId] or 1)*(if reduced then .25 else 1)
      local spread=if objectId==2 then 1.55 else 1
      a.home[i]=a.home[i] or {}
      for k,p in m:GetChildren() do

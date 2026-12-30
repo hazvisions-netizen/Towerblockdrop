@@ -85,7 +85,7 @@ function I.step(s,target,plots,uid)
   end
   if r.id~=audible then continue end
   if layer==0 then
-   play("thud",({1.32,.86,.56,.72})[s.object],.85)
+   play("thud",(({1.32,.86,.56,.72,1.02,.62})[s.object] or .8),.85)
    if s.object==2 then play("spring",.66,.4) end
    if s.object==3 then play("boom",.68,.55) elseif s.object==4 then play("tick",.48,.56) end
   end
@@ -127,7 +127,7 @@ function I.frame(s,r,origin,screen)
  local focus=origin+V(0,y*framing+1.5+(if short then .5 else 0),0)
  local delta=V(.18,.23+(if I.reduced then 0 else .09*zoom),1)*d
  if not I.reduced and age>=0 and age<.34 then
-  local k=({.3,.15,.62,.42})[s.object]*(1-age/.34)^2
+  local k=(({.3,.15,.62,.42,.2,.5})[s.object] or .3)*(1-age/.34)^2
   delta+=V(math.sin(age*89),math.cos(age*69),0)*k
  end
  return focus,delta

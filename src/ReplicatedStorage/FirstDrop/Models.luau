@@ -56,8 +56,23 @@ local function floor(o,i,key)
   end
   for _,z in {-4,0,4} do b(0,2.35,z,9.6,.24,.38,"168E7A","SmoothPlastic","Support") end
  end
+ -- DA-081 signature details on visible faces, readable at phone scale. Named Trim so impact animation moves them.
+ -- Footprint (13 x 13), height (4) and the server hitboxes are unchanged. Keep before the deck: the number sign uses the last part.
+ if key=="Bamboo" then
+  for _,x in {-3.8,3.8} do for _,y in {1,2.3} do b(x,y,0,.46,.14,.46,"D6E89A","Wood","Trim") end end -- node rings
+ elseif key=="Brick" then
+  for _,x in {-4.9,-1.65,1.65,4.9} do b(x,2.4,0,1.08,.12,1.08,"F4A174","Concrete","Trim") end -- second mortar course
+ elseif key=="Concrete" then
+  for _,x in {-4.6,4.6} do b(x,.22,0,2.4,.44,2.4,"8F8D84","Concrete","Trim") end -- cast plinths
+ elseif key=="Steel" then
+  for _,s in {-1,1} do b(3.85*s,3.1,6.53,4.5,.26,.08,"FFC83D","SmoothPlastic","Trim") end -- hazard edge either side of the number
+ elseif key=="Rubber" then
+  for _,x in {-5.9,5.9} do for _,z in {-5.9,5.9} do b(x,1.7,z,1.3,1.3,1.3,"75E5CB","SmoothPlastic","Trim").Shape=Enum.PartType.Ball end end -- squishy bumpers on the corner posts
+ end
  local count=if key=="Wood" then 6 elseif key=="Brick" then 4 elseif key=="Bamboo" then 5 else 2
- for k=1,count do b(-6.5+(k-.5)*13/count,3.48,0,13/count-.07,1,13,nil,nil,"Deck") end
+ local shade=key=="Wood" or key=="Bamboo" or key=="Brick"
+ local alt=Color3.fromHex(t.color):Lerp(Color3.new(0,0,0),.13):ToHex()
+ for k=1,count do b(-6.5+(k-.5)*13/count,3.48,0,13/count-.07,1,13,if shade and k%2==0 then alt else nil,nil,"Deck") end
  b(0,3.44,6.54,2.2,1.06,.12,"20344B","Metal","Trim")
  local gui=Instance.new("SurfaceGui")
  gui.Face=Enum.NormalId.Back

@@ -31,6 +31,20 @@ Full colour. Use with ImageColor3 white. Checked at 48, 32 and 24 pixels on navy
 | vfx/coin_front.png, coin_side.png | Safe. Decorative only, never shown as a reward | Full colour | - |
 | vfx/spring.png | Mattress | Full colour | - |
 
+## Light, smoke and fire (transparent, for DA-102)
+
+![Light sheet](contact-sheet-light.png)
+
+Soft and realistic on purpose, for LightEmission and Bloom. Made by `make_light.py`.
+
+| File | Size | Use | Colour | Asset ID |
+|---|---|---|---|---|
+| light/streak_thin.png | 512 | Hair-thin spark, head at the top. VelocityParallel | White, tint white to amber | - |
+| light/glow_soft.png | 512 | Hot core and halo behind contact | White, tint | - |
+| light/flare_cross.png | 512 | Contact flash, very short life | White, tint | - |
+| light/ember.png | 128 | Drifting embers | White, tint amber | - |
+| light/fireball_flipbook_4x4.png | 1024 | 16 frames, left to right then down, play once | Full colour | - |
+| light/smoke_flipbook_4x4.png | 1024 | 16 frames, left to right then down, play once | Light grey, tint | - |
 ## Style
 
 - Outline navy 20344B, about 3 percent of the canvas, on icons and objects. No outline on smoke, rings or cracks.

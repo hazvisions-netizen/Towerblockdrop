@@ -1,5 +1,6 @@
 -- Client presentation. All timing follows server snapshots and Effects' contact clock.
 local FX=require(script.Parent.ImpactFX)
+local Light=require(script.Parent.DropLight)
 local I={volume=.65,reduced=false}
 local V=Vector3.new
 local library={tick="volume_slider.ogg",air="action_falling.ogg",snap="action_footsteps_plastic.mp3",thud="action_jump_land.mp3",boom="impact_explosion_03.mp3",spring="action_jump.mp3"}
@@ -63,6 +64,15 @@ function I.step(s,target,plots,uid)
   local count=math.ceil(s.deadline-now)
   if count>0 and count~=tickNumber then tickNumber=count play("tick",1.65-.22*count,.58) end
  end
+ local base,top
+ if s.object==3 and not I.reduced then
+  for _,r in s.rows do
+   if r.id==target and #r.stack>0 then base=plots[r.plot] top=#r.stack*4 break end
+  end
+ end
+ Light.step(s,base,top,if s.drop then dt else -1,now)
+ FX.fall(if s.drop then dt else -1)
+ FX.watch(if phase=="DROP" then target else nil,I.reduced)
  if phase~="DROP" or dt<1.17 then return end
  if sounds.air.IsPlaying then sounds.air:Stop() end
  local layer=math.floor((dt-1.17)/.34)
@@ -82,8 +92,9 @@ function I.step(s,target,plots,uid)
   local h=n-layer
   local material=r.stack[h]
   local broken=h>r.hit.alive
-  if material and (target==0 or target==r.id or (not I.reduced and layer==0)) then
-   FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced)
+  if material then
+   FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced,
+    layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1))
   end
   if r.id~=audible then continue end
   if layer==0 then
@@ -125,6 +136,19 @@ function I.frame(s,r,origin,screen)
  if aspect<.85 and not I.reduced then
   d=math.max(d,(y+10)*2.15)
   framing=if objectView then .83 else .66
+ end
+ if s.object==3 and not I.reduced and top>0 then
+  local endHit=age-(#r.stack-1)*.34
+  local finale=r.hit and r.hit.alive==0 and endHit>=0
+  local pull=if finale then 1-math.exp(-endHit*5) else 0
+  local push=math.clamp(t/1.17,0,1)
+  d=math.max(41+22*pull,30/aspect,(y+11)*(1.62-.14*push))
+  local focus=origin+V(0,y*.65+2.8+pull*4,0)
+  local delta=V(.21,.29+.15*push+.13*pull,1)*d
+  if finale then
+   delta+=V(math.sin(endHit*36)*3,math.sin(endHit*27)*5,-7)*math.exp(-endHit*7)
+  end
+  return focus,delta
  end
  local focus=origin+V(0,y*framing+1.5+(if short then .5 else 0),0)
  local delta=V(.18,.23+(if I.reduced then 0 else .09*zoom),1)*d

@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is **held by Haz** for DA-034, paths ServerScriptService/Rounds (src/ServerScriptService/Rounds.server.luau), since 2026-12-30.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -37,7 +37,7 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is
 | DA-031 | V0.2 | Persistent wins decision | Decide whether wins persist or show on a leaderboard | P3 | Haz | COMPLETE | None | Decision recorded in DECISIONS.md. Implementation, if any, becomes a new task | Rounds, DECISIONS | haz/DA-031-persistent-wins | Decided (Haz): keep temporary session wins through V0.2, revisit with DA-030 retention data. Recorded in DECISIONS.md | 2026-12-30 |
 | DA-032 | V0.1 | Spawn seat fix | Seat players by slot instead of UserId mod 11 (from DA-022) | P2 | Haz | COMPLETE | DA-022 | Six real players never share a spawn seat | Rounds | haz/DA-032-spawn-seat-fix | Fixed (Haz): join assigns the lowest free seat, PlayerRemoving frees it, X=(seat-6)*4. Solo spawn and respawn at X -20 (seat 1). Studio and src match. Integrated on main | 2026-12-30 |
 | DA-033 | V0.1.1 | Developer testing mode | Studio-only DevMode: bots, forced payload, time scale, phase skip for fast AI testing | P1 | Haz | COMPLETE | None | Studio-only, inert on live servers, server-only access, bots fill plots and score, forced payload and speed work, no errors over repeated rounds | Rounds, DevMode | haz/DA-033-dev-mode | Solo Play (Haz): 5 bots plus 1 player filled plots 3,4,2,5,1,6, forced anvil used, speed 5 round 6.7 s vs about 31 s, Bot5 won, player wins stayed 0, skip moved BUILDING to OBJECT_REVEAL, invalid bot stacks trimmed by Tower rules, no console errors. Live inertness by code (RunService:IsStudio guard). Integrated on main | 2026-12-30 |
-| DA-034 | V0.1.1 | Sync bandwidth | Throttle or batch Signal broadcasts during BUILDING (from DA-023) | P2 | Haz | IN_PROGRESS | DA-023 | Six clients tapping at the throttle stay under 50 KB/s per client, state stays correct on every client | Rounds, Signal | haz/DA-034-sync-bandwidth | Full state about 1.2 KB is sent to all clients on every accepted tap | 2026-12-30 |
+| DA-034 | V0.1.1 | Sync bandwidth | Throttle or batch Signal broadcasts during BUILDING (from DA-023) | P2 | Haz | COMPLETE_UNTESTED | DA-023 | Six clients tapping at the throttle stay under 50 KB/s per client, state stays correct on every client | Rounds, Signal | haz/DA-034-sync-bandwidth | Fixed (Haz): accepted edits set a dirty flag and the phase loop sends at most one broadcast per 0.05 s tick for all players (cap about 20/s, about 24 KB/s per client with six rows). Solo test: 12 taps in 1.23 s gave 8 broadcasts and an 8-floor stack (4 rejected at the limit), no errors. Unverified: six real clients tapping together. Integrated on main | 2026-12-30 |
 
 V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be satisfied for integration. Claim isolated work autonomously per AGENTS.md. Record scope and open gates here, respect file ownership and locks, and move on after recording conflicts.
 
@@ -91,3 +91,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Haz took the place lock for DA-032 (ServerScriptService/Rounds (src/ServerScriptService/Rounds.server.luau)).
 - 2026-12-30 · Haz released the place lock after DA-032. Changes exported to src on main.
 - 2026-12-30 · Haz took the place lock for DA-034 (ServerScriptService/Rounds (src/ServerScriptService/Rounds.server.luau)).
+- 2026-12-30 · Haz released the place lock after DA-034. Changes exported to src on main.

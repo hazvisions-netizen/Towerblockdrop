@@ -193,7 +193,10 @@ radius(menuBtn,UDim.new(0,28))
 local fade
 local function fadeHub(show,t)
  if fade then fade:Cancel() end
+ -- DA-099: the veil gui is switched off entirely once faded out, so nothing can dim gameplay after PLAY
+ if show then veilGui.Enabled=true end
  fade=tween(backdrop,t,{BackgroundTransparency=if show then 0 else 1})
+ if not show then fade.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed then veilGui.Enabled=false end end) end
  if show and not reduced() then
   hubScale.Scale=.96
   tween(hubScale,t,{Scale=1})

@@ -1,0 +1,91 @@
+local F=game.ReplicatedStorage.FirstDrop
+local remote=F.Signal
+local P=game.Players
+local Tower=require(F.Tower)
+local objects=require(F.Objects)
+local resolve=require(script.Parent.Damage)
+local score=require(script.Parent.Scoring)
+local queue,design,last,rows={},{},{},{}
+local state={phase="WAITING",round=0,rows=rows,deadline=0}
+local function now() return workspace:GetServerTimeNow() end
+local function sync() remote:FireAllClients(state) end
+local function join(p)
+ if design[p] then return end
+ design[p]={}
+ local function seat(character)
+  if character:WaitForChild("HumanoidRootPart",8) and character.Parent then
+   character:PivotTo(CFrame.new((p.UserId%11-5)*4,8,26))
+  end
+ end
+ p.CharacterAdded:Connect(seat)
+ if p.Character then task.spawn(seat,p.Character) end
+ table.insert(queue,p)
+ p:SetAttribute("DropWins",0)
+end
+P.PlayerAdded:Connect(join)
+for _,p in P:GetPlayers() do join(p) end
+P.PlayerRemoving:Connect(function(p)
+ local at=table.find(queue,p)
+ if at then table.remove(queue,at) end
+ for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
+ design[p],last[p]=nil,nil
+ sync()
+end)
+remote.OnServerEvent:Connect(function(p,key,round)
+ if type(key)~="string" or #key>16 or not design[p] then return end
+ local t=now()
+ if t-(last[p] or 0)<.045 then return end
+ last[p]=t
+ if key=="Sync" then remote:FireClient(p,state) return end
+ if state.phase~="BUILDING" or t>=state.deadline or round~=state.round then return end
+ for _,row in rows do
+  if row.id==p.UserId and not row.ready then
+   if key=="Ready" and #row.stack>0 then row.ready=true
+   elseif not Tower.edit(row.stack,key) then return end
+   sync()
+   return
+  end
+ end
+end)
+local function phase(name,duration)
+ state.phase=name
+ state.start=now()
+ state.deadline=state.start+duration
+ sync()
+ while now()<state.deadline and #rows>0 do
+  if name=="BUILDING" then
+   local all=true
+   for _,row in rows do if not row.ready then all=false break end end
+   if all then break end
+  end
+  task.wait(.05)
+ end
+end
+while true do
+ state.phase="WAITING"
+ while #queue==0 do task.wait(.2) end
+ state.round+=1
+ for i=1,math.min(#queue,6) do
+  local p=queue[i]
+  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=false})
+ end
+ phase("BUILDING",15)
+ state.object=math.random(#objects)
+ phase("OBJECT_REVEAL",3)
+ phase("COUNTDOWN",3)
+ for _,row in rows do row.hit=resolve(row.stack,objects[state.object]) end
+ state.drop=now()
+ phase("DROP",5)
+ phase("RESOLUTION",1)
+ state.winners=score(rows)
+ for _,row in rows do
+  local p=P:GetPlayerByUserId(row.id)
+  if p and row.rank==1 and row.hit.alive>0 then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
+ end
+ phase("RESULTS",4)
+ if #queue>6 then for i=1,6 do table.insert(queue,table.remove(queue,1)) end end
+ table.clear(rows)
+ state.drop,state.object,state.winners=nil,nil,nil
+ phase("RESET",0)
+ task.wait(.4)
+end

@@ -1,0 +1,26 @@
+# Drop Anything!
+
+Original Roblox multiplayer game. Current milestone is V0.1.
+
+## Required session workflow
+
+1. Read this file first. Read the ignored .developer.local in this checkout. Only Ben or Haz is valid. If missing or invalid, ask once and store the confirmed name locally. Never infer from a path, account or commit author. Never commit identity or credentials.
+2. Check git status, fetch origin, read origin/main:docs/TASKS.md and sync clean main with git merge --ff-only origin/main. Preserve dirty work. Review active claims, locks, dependencies, docs/DEVELOPMENT.md, docs/DECISIONS.md and relevant architecture, design, roadmap and testing sections before implementing.
+3. Follow docs/DEVELOPMENT.md for every claim. Push a register-only CLAIMED commit to main and verify it on GitHub before any task work. Stop for coordination if blocked. No local-only claims, force pushes, work for the other owner or editing locked places.
+4. Work on the named task branch. Keep approved decisions and shared interfaces intact. Get both developers' agreement before Rojo or an architecture migration. Specialists inherit the parent developer and verified task, read their .agents role and never claim, transfer or integrate work independently.
+5. Save source and Studio exports locally, run targeted checks, record actual results, limitations and next steps, update the register safely and push the task branch. Use reviewed integration. Only mark COMPLETE on main after acceptance, testing and integration. Leave enough evidence for a fresh session.
+
+## Team
+
+The lead owns architecture, integration, project state, testing and scope decisions. Handle straightforward work directly. Delegate only when specialist expertise is necessary. Never start the whole roster automatically.
+
+During V0.1 only physics_gameplay is eligible. Keep the other three dormant until a subsequent milestone is explicitly in scope. Update the milestone here when it changes.
+
+- Physics & Gameplay uses `.codex/agents/physics_gameplay.toml`
+- Blender & Environment uses `.codex/agents/blender_environment.toml`
+- UI/UX uses `.codex/agents/ui_ux.toml`
+- Lighting & VFX uses `.codex/agents/lighting_vfx.toml`
+
+Give each specialist one narrow deliverable, exclusive edit boundaries and a clear acceptance check. Keep shared interfaces with the lead. Avoid duplicate implementation and repeated independent audits. Use the lowest suitable available model and reasoning effort. Reassess the configured defaults only when availability or task complexity warrants it.
+
+Preserve approved systems unless explicitly instructed otherwise. Avoid speculative redesign and open-ended refinement. Run targeted tests against the changed behaviour and stop when acceptance criteria are met. Report completed work, blockers and known limitations concisely.

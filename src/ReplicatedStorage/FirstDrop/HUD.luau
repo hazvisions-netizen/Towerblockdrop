@@ -1,0 +1,104 @@
+local F=script.Parent
+local M=require(F.Materials)
+local objects=require(F.Objects)
+local tower=require(F.Tower)
+local user=game.Players.LocalPlayer
+local gui=Instance.new("ScreenGui")
+gui.Name="FirstDrop"
+gui.ResetOnSpawn=false
+gui.DisplayOrder=5
+gui.Parent=user:WaitForChild("PlayerGui")
+local navy,gold,cream,blue,red="20344B","FFC83D","F5F0E6","3867B5","E45C42"
+local color=Color3.fromHex
+local function tile(parent,name,bg,fg,cap,action)
+ local p=Instance.new(if action then "TextButton" else "TextLabel")
+ p.Name=name
+ p.Text=name
+ p.Font=Enum.Font.FredokaOne
+ p.TextScaled=true
+ p.TextWrapped=true
+ p.BorderSizePixel=0
+ p.BackgroundColor3=color(bg)
+ p.TextColor3=color(fg)
+ p.Parent=parent
+ Instance.new("UICorner",p).CornerRadius=UDim.new(0,10)
+ Instance.new("UITextSizeConstraint",p).MaxTextSize=cap
+ local pad=Instance.new("UIPadding",p)
+ pad.PaddingLeft=UDim.new(0,4)
+ pad.PaddingRight=UDim.new(0,4)
+ if action then p.Activated:Connect(action) end
+ return p
+end
+local function bar(name,width,height,top)
+ local f=Instance.new("Frame",gui)
+ f.Name=name
+ f.BackgroundTransparency=1
+ f.AnchorPoint=Vector2.new(.5,if top then 0 else 1)
+ f.Position=UDim2.new(.5,0,if top then 0 else 1,if top then 4 else -6)
+ f.Size=UDim2.new(1,-12,0,height)
+ Instance.new("UISizeConstraint",f).MaxSize=Vector2.new(width,height)
+ return f
+end
+local function place(p,x,y,w,h)
+ p.Position=UDim2.new(x,3,0,y)
+ p.Size=UDim2.new(w,-6,0,h)
+ return p
+end
+local head=bar("Header",530,88,true)
+local title=place(tile(head,"Timer",navy,cream,27),0,0,1,42)
+local sub=place(tile(head,"Info",gold,navy,19),.05,44,.9,31)
+local build=bar("Build",660,108,false)
+local nav=bar("Watch",490,48,false)
+local buttons={}
+return function(send,move)
+ for i,key in M.Order do
+  local m=M[key]
+  local b=place(tile(build,key,m.color,navy,20,function() send(key) end),(i-1)/5,0,.2,56)
+  b.Text=key.."\n"..m.icon.."  "..m.cost
+  buttons[key]=b
+ end
+ for i,key in {"Undo","Reset","Ready"} do
+  place(tile(build,key,({blue,red,gold})[i],if i==3 then navy else cream,21,function() send(key) end),(i-1)/3,61,1/3,47)
+ end
+ for i,label in {"‹ PREV","ARENA","NEXT ›"} do
+  place(tile(nav,label,if i==2 then blue else navy,cream,19,function() move(i-2) end),(i-1)/3,0,1/3,48)
+ end
+ return function(s,target)
+  local compact=gui.AbsoluteSize.Y<510
+  head.AnchorPoint=Vector2.new(if compact then 0 else .5,0)
+  head.Position=UDim2.new(if compact then 0 else .5,if compact then 6 else 0,4/1000,3)
+  head.Size=UDim2.new(if compact then .35 else 1,-10,0,88)
+  local mine,watch
+  for _,r in s.rows do
+   if r.id==user.UserId then mine=r end
+   if r.id==target then watch=r end
+  end
+  local phase=s.phase
+  local secs=math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
+  local viewing=if watch then watch.name else "All bays"
+  build.Visible=phase=="BUILDING" and mine~=nil and not mine.ready
+  nav.Visible=not build.Visible and #s.rows>0
+  sub.Visible=true
+  if build.Visible then
+   local cash=M.Budget-tower.cost(mine.stack)
+   title.Text="BUILD   /   "..secs.."s     •     "..cash.." CREDITS"
+   sub.Text=if #mine.stack==8 then "8 / 8 FLOORS   •   FULL" elseif cash<10 then #mine.stack.." FLOORS   •   OUT OF CREDITS" else "Tap to stack    •    "..#mine.stack.." / 8 floors"
+   for key,b in buttons do
+    b.BackgroundColor3=color(if cash<M[key].cost or #mine.stack>=8 then "AEB8C0" else M[key].color)
+   end
+  elseif phase=="BUILDING" then
+   title.Text=(if mine then "READY" else "JOIN NEXT ROUND").."   •   "..secs.."s"
+   sub.Text=viewing
+  elseif phase=="OBJECT_REVEAL" or phase=="COUNTDOWN" then
+   title.Text=objects[s.object].name
+   sub.Text=if phase=="COUNTDOWN" then "DROP IN   "..math.max(1,secs) else "Incoming!   •   "..viewing
+  elseif phase=="DROP" or phase=="RESOLUTION" then
+   title.Text=(if phase=="DROP" then "IMPACT" else "SCORING").."   /   "..viewing
+   sub.Visible=false
+  elseif phase=="RESULTS" then
+   title.Text=if s.winners=="" then "NO SURVIVORS" else "WIN   •   "..s.winners.."   +1 ★"
+   local info=mine or watch
+   sub.Text=(if info then "#"..info.rank.."   •   "..info.hit.alive.." floors   •   "..info.hit.hp.." HP" else "Spectating").."   /   Next "..secs.."s"
+  else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
+ end
+end

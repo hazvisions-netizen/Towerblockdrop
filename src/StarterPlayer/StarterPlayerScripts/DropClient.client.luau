@@ -1,0 +1,40 @@
+local F=game.ReplicatedStorage:WaitForChild("FirstDrop")
+local signal=F:WaitForChild("Signal")
+local me=game.Players.LocalPlayer
+local view=require(F:WaitForChild("View"))
+local effects=require(F:WaitForChild("Effects"))
+local lighting=game:GetService("Lighting")
+lighting.ClockTime=14
+lighting.Brightness=2.7
+lighting.Ambient=Color3.fromRGB(108,110,133)
+local state
+local draw=require(F:WaitForChild("HUD"))(function(key)
+ if state then signal:FireServer(key,state.round) end
+end,function(delta)
+ if state then view.move(state,delta) view.apply(state,true) end
+end)
+local function restore()
+ view.target=0
+ if state then
+  for _,row in state.rows do if row.id==me.UserId then view.target=row.id end end
+  view.apply(state,true)
+ end
+end
+me.CharacterAdded:Connect(function() task.defer(restore) end)
+game:GetService("GuiService").TouchControlsEnabled=false
+signal.OnClientEvent:Connect(function(nextState)
+ local fresh=not state or state.round~=nextState.round
+ state=nextState
+ if fresh or state.phase=="RESULTS" then restore() end
+ effects.update(state)
+ draw(state,view.target)
+end)
+signal:FireServer("Sync")
+local elapsed=0
+game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Camera.Value+1,function(dt)
+ if not state then return end
+ view.apply(state,false)
+ effects.step(state)
+ elapsed+=dt
+ if elapsed>.1 then elapsed=0 draw(state,view.target) end
+end)

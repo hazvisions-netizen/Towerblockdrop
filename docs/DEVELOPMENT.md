@@ -18,7 +18,7 @@ Only the owner can release a task to Unclaimed / UNCLAIMED. Record the reason an
 
 ## Studio lock
 
-Before editing the shared place or an rbxl/rbxlx, claim its ID and exact file paths with owner, task and date in the register. Push and verify the exclusive lock first. No concurrent edits without an agreed safe workflow. Preserve unrelated assets. Save edits locally, commit source, changed reusable assets and required place exports on the task branch. Check exports for private content. Release the lock explicitly after safe handoff. Never merge conflicting binary places blindly. No Rojo or architecture migration without both approvals.
+Before editing the shared place or an rbxl/rbxlx, claim its ID and exact file paths with owner, task and date in the register. Push and verify the exclusive lock first. No concurrent edits without an agreed safe workflow. Preserve unrelated assets. Save edits locally, commit source, changed reusable assets and required place exports on the task branch. Check exports for private content. Release the lock explicitly after safe handoff. Never merge conflicting binary places blindly. Either developer may approve a Rojo or architecture migration. Record it in DECISIONS.md and a register note first.
 
 ## Delivery
 

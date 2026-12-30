@@ -1,6 +1,6 @@
 # Decision log
 
-Dates record when requirements were documented. Approval means specified by the project brief, not independent acceptance of the implementation. Mark changes Proposed until explicitly agreed. Preserve earlier entries and record supersession.
+Dates record when requirements were documented. Approval means specified by the project brief, not independent acceptance of the implementation. Either developer may approve a change. Record who approved it. Preserve earlier entries and record supersession.
 
 | Date | Decision | Reason | Alternative considered | Systems | Approval |
 |---|---|---|---|---|---|
@@ -10,5 +10,6 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | Tap controls and industrial palette | Fast mobile comprehension | Precision placement | HUD, View | V0.1 brief |
 | 2026-12-30 | Temporary wins only | No paid advantage | Persistent economy | Rounds | V0.1 brief |
 | 2026-12-30 | GitHub main, explicit place lock and manual source sync | Avoid conflicting place edits | Automatic Rojo migration | All | Setup brief |
+| 2026-12-30 | Single-developer approval, V0.2 planned (audio, onboarding, one payload and material, VFX, props, analytics) | Faster progress for a two-person team | Both developers approve every change | All | Haz |
 
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) is **held by Haz** for DA-039, DA-040, DA-046, paths ServerScriptService/Rounds, ServerScriptService/DevMode, ReplicatedStorage/FirstDrop/RoundRules, Tower, Materials, Hints, Workspace/DropYard/Playground, since 2026-12-30.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -155,3 +155,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Ben claims suggested roadmap allocation. DA-038 first. Dependencies gate integration.
 
 - 2026-12-30 · DA-038 contract for Haz DA-041. require ServerScriptService.Progression. Dot calls load(player) on join and award(player, round, surviving, won) yield, return snapshot or nil,error. Spawn off round clock. round is positive increasing server round number. Eligible real participants only, surviving integer 0..32, won true for tied positive winners only. XP 10 + 2 per surviving floor + 10 win. snapshot(player) synchronous returns nil until ready. Send private state.profile = snapshot with xp, level, into, needed, wins, rounds, best, streak, bestStreak, lastRound, lastXP. Refresh private Sync after award. Service handles leave. Studio memory only. No client award inputs. Independent specialist paths run in parallel.
+- 2026-12-30 · Haz took the place lock for DA-039, DA-040, DA-046 (ServerScriptService/Rounds, ServerScriptService/DevMode, ReplicatedStorage/FirstDrop/RoundRules, Tower, Materials, Hints, Workspace/DropYard/Playground).

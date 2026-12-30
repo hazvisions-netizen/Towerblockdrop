@@ -136,7 +136,7 @@ return function(send,move)
   b.Size=UDim2.new(1/3,-5,0,44)
  end
  build.Visible=false
- return function(s,target)
+ local function draw(s,target)
   local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
   if w<1 or h<1 then return end
   local narrow,short=w<640,h<510
@@ -165,7 +165,7 @@ return function(send,move)
   scores(s,short,reveal)
   if fall then return end
   local secs=math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
-  local cx=head.AbsoluteSize.X/2
+  local cx=math.min(w-12,680)/2
   title.TextColor3=color(cream)
   title.BackgroundColor3=color(navy)
   cash.Visible=building
@@ -266,5 +266,13 @@ return function(send,move)
     if mine and mine.rank==1 and mine.hit.alive>0 then sub.TextColor3=color(gold) end
    end
   else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
+ end
+ local snapshot,watched
+ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+  if snapshot then draw(snapshot,watched) end
+ end)
+ return function(s,target)
+  snapshot,watched=s,target
+  draw(s,target)
  end
 end

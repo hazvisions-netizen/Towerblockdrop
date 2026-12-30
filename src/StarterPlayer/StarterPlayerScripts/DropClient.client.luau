@@ -21,6 +21,12 @@ local draw=require(F:WaitForChild("HUD"))(function(key)
 end,function(delta)
  if state then view.move(state,delta) view.apply(state,true) end
 end)
+F:WaitForChild("Equip").OnClientEvent:Connect(function(profile)
+ if state and profile then
+  state.profile=profile
+  decorate(state,me.UserId)
+ end
+end)
 local function restore()
  view.target=0
  if state then

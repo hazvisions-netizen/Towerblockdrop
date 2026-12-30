@@ -1,0 +1,56 @@
+-- Private collection. Only the server can confirm changes.
+local remote=script.Parent:WaitForChild("Equip")
+return function(gui,tile,style)
+ local panel=Instance.new("Frame",gui)
+ panel.Name="Collection"
+ panel.AnchorPoint=Vector2.new(.5,.5)
+ panel.Position=UDim2.fromScale(.5,.5)
+ panel.Size=UDim2.new(.92,0,0,250)
+ Instance.new("UISizeConstraint",panel).MaxSize=Vector2.new(355,250)
+ panel.BackgroundColor3=Color3.fromHex(style.ink)
+ Instance.new("UICorner",panel)
+ panel.Visible=false
+ panel.ZIndex=10
+ local profile,buttons,last=nil,{},0
+ local function row(text,i,action)
+  local b=tile(panel,text,style.paper,style.ink,17,action)
+  b.ZIndex=11
+  b.Size=UDim2.new(1,-12,0,44)
+  b.Position=UDim2.fromOffset(6,5+i*49)
+  return b
+ end
+ local title=row("MY GEAR    ×",0,function() panel.Visible=false end)
+ title.BackgroundColor3=Color3.fromHex(style.signal)
+ local challenge=row("Earn gear by levelling up",4)
+ local function paint()
+  for key,item in buttons do
+   local active=profile.equipped[key]
+   item.button.Text=item.label.."   •   "..(if not profile.owned[key] then "LV "..item.level.." LOCKED" elseif active then "ON / REMOVE" else "EQUIP")
+   item.button.BackgroundColor3=Color3.fromHex(if active then style.mint else style.paper)
+  end
+ end
+ for i,key in {"Badge","Trim","Burst"} do
+  local b=row(key,i,function()
+   if not profile.owned[key] or os.clock()<last then return end
+   last=os.clock()+1.1
+   remote:FireServer(key,not profile.equipped[key])
+  end)
+  buttons[key]={button=b,level=i+1,label=({"◆ Nameplate","▰ Mint bay","✦ Candy burst"})[i]}
+ end
+ local open=tile(gui,"GEAR",style.signal,style.ink,17,function() panel.Visible=not panel.Visible end)
+ open.Size=UDim2.fromOffset(82,44)
+ open.Visible=false
+ remote.OnClientEvent:Connect(function(p)
+  if p then profile=p paint() else challenge.Text="Could not equip • Try again" end
+ end)
+ return function(s,compact)
+  open.Visible=s.phase=="BUILDING" and s.profile~=nil and s.profile.owned~=nil
+  if not open.Visible then panel.Visible=false return end
+  open.Position=if compact then UDim2.new(1,-88,0,98) else UDim2.fromOffset(6,86)
+  if profile~=s.profile then
+   profile=s.profile
+   paint()
+   challenge.Text=s.challengeText or "Earn gear by levelling up"
+  end
+ end
+end

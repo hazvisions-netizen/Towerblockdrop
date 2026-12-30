@@ -67,6 +67,7 @@ for i,b in {volume,motion} do
  b.Size=UDim2.fromOffset(98,44)
  b.Position=UDim2.new(1,-6,0,4+(i-1)*47)
 end
+local collection=require(F.Collection)(gui,tile,style)
 return function(send,move)
  for i,key in M.Order do
   local m=M[key]
@@ -86,6 +87,7 @@ return function(send,move)
  end
  return function(s,target)
   local compact=gui.AbsoluteSize.Y<510
+  collection(s,compact)
   head.AnchorPoint=Vector2.new(if compact then 0 else .5,0)
   head.Position=UDim2.new(if compact then 0 else .5,if compact then 6 else 0,4/1000,3)
   head.Size=UDim2.new(if compact then (if s.phase=="RESULTS" then .69 else .39) else 1,-10,0,88)

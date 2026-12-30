@@ -11,6 +11,11 @@ local textures={
  spark="rbxasset://textures/particles/SquareParticle.png",
  feather="rbxasset://textures/particles/SquareParticle.png",
 }
+task.spawn(function()
+ local ids={}
+ for _,id in textures do table.insert(ids,id) end
+ game.ContentProvider:PreloadAsync(ids)
+end)
 local Words=require(script.Parent.ImpactWords)
 -- Local only. One pool slot per plot, independent of floor count and camera.
 local RunService=game:GetService("RunService")
@@ -318,13 +323,13 @@ local function ground(w,key,base,size,life)
  local label=gui.ImageLabel
  gui.Enabled=true
  local ring=key=="wave"
- p.Position=base+up*(if ring then .29 else .15)
+ p.Position=base+up*(if ring then .32 else .25)
  local function draw(age)
   local t=math.min(age/life,1)
   local d=size*(if ring then .13+.87*t*(2-t) else .65+.35*math.min(1,t*12))
   p.Size=V(d,.02,d)
-  gui.Brightness=if ring then 1.2 else 5-4*t
-  label.ImageColor3=if ring then gold:Lerp(orange,t) else orange:Lerp(rgb(35,26,32),t)
+  gui.Brightness=if ring then 1.4 else 8-7*t*t
+  label.ImageColor3=if ring then gold:Lerp(orange,t) else rgb(255,106,11):Lerp(rgb(35,26,32),t*t)
   label.ImageTransparency=if ring then .22+.78*t*t else math.max(1-t*12,t^4)
  end
  table.insert(w.draw,draw)
@@ -345,12 +350,12 @@ function FX.fall(t)
  local w=falling[1]
  if w and active[w] then return end
  w=start(falling,1,1.1)
- local e=jet(w,"rush",base+up*math.max(3,Light.top-15),1.05,seq(4,10),range(28,52),colors(orange,gold),1)
+ local e=jet(w,"rush",base+up*math.max(3,Light.top-15),1.05,seq(6,16),range(31,55),colors(orange,gold),1)
  e.Parent.Size=V(20,6,12)
- e.Brightness=.95
+ e.Brightness=1.55
  e.Squash=seq(-.55)
  e.SpreadAngle=Vector2.zero
- e:Emit(if low() then 12 else 34)
+ e:Emit(if low() then 15 else 48)
  for _,key in {"ash","dustIn"} do
   e=jet(w,key,base+up,1.05,if key=="ash" then seq(.55,.2) else seq(3,1),range(8,12),colors(gold,orange),if key=="ash" then 1 else .2)
   e.Parent.Size=V(25,1,25)
@@ -385,7 +390,7 @@ local function cloud(w,key,i,o,delta,d,life)
   local frame=math.min(15,math.floor(t*16))
   img.ImageRectOffset=Vector2.new(frame%4*256,frame//4*256)
   img.ImageTransparency=math.max(1-t*12,t^3)
-  if key=="smoke" then img.ImageColor3=rgb(255,123,51):Lerp(rgb(98,135,183),math.min(1,t*1.8)) end
+  if key=="smoke" then img.ImageColor3=rgb(255,106,26):Lerp(rgb(98,135,183),math.min(1,t*(1.1+i%3*.52))) end
   img.Rotation=i*37+42*t
   local size=d*(.49+.51*math.sin(t*1.6))
   gui.Size=UDim2.fromScale(size,size)
@@ -412,34 +417,34 @@ local function blast(w,o,base,spec,color,n,final,full)
  end
  if full then
   ground(w,"wave",base,if final then 104 else 26*k,if final then .61 else .32)
-  if final then ground(w,"fracture",base,24,2.5) end
+  if final then ground(w,"fracture",base,32,2.5) end
   if bright then
    for _,key in {"core","flare"} do
     local flare=key=="flare"
-    e=jet(w,key,o+V(0,1,4),if final then .43 else .21,seq(5*k,(if flare then 28 else 14)*k),range(0),colors(white,hot),1)
+    e=jet(w,key,o+V(0,1,4),if final then .48 else .21,seq(5*k,(if flare then 33 else 14)*k),range(0),colors(white,hot),1)
     e.ZOffset=3
-    e.Squash=seq(if flare then -.58 else 0)
+    e.Squash=seq(if flare then -.78 else 0)
     e.Transparency=seq(.18,1)
     e:Emit(1)
    end
   end
   e=jet(w,"sparkline",o,if final then .82 else .5,seq(7*k,1),range(48*k,98*k),colors(gold,orange),1)
-  e.Squash=seq(-.32)
+  e.Squash=seq(-.45)
   e.Drag=3.1
   e.Acceleration=-up*54
   e.SpreadAngle=Vector2.new(125,125)
-  e:Emit(if rich then (if final then 65 else 20) else 9)
+  e:Emit(if rich then (if final then 85 else 24) else 9)
   if final then
-   e=jet(w,"ember",o,2.45,seq(1.35,.52),range(10,47),colors(gold,orange),1)
+   e=jet(w,"ember",o,2.45,seq(1.85,.75),range(10,47),colors(gold,orange),1)
    e.Drag=1.3
    e.Acceleration=-up*22
-   e:Emit(if rich then 58 else 14)
+   e:Emit(if rich then 82 else 14)
   end
  end
- for i=1,if rich then (if final then 18 else 7) else 2 do
+ for i=1,if rich then (if final then 15 else 7) else 2 do
   local a=i*2.4
   local delta=V(math.cos(a),0,math.sin(a))*(8+i%5)*k
-  if final and rich and i<=4 then delta=V((i%2*2-1)*(6+i),0,44+i*3) end
+  if final and rich and i<=3 then delta=V((i%2*2-1)*(6+i),0,44+i*3) end
   arc(w,o,spec[1],color:Lerp(rgb(39,24,25),if final then .85 else .42),plastic,
    spec[2]*(1+i%3*.23),delta,(4+i%6)*k,i,if final then 1.04 else .64)
  end

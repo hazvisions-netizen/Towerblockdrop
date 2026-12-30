@@ -78,18 +78,18 @@ function Light.step(s,base,top,t,now)
  end
  L.ExposureCompensation-=dip*.84
  grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),k)
- grade.Contrast=.038*k
+ grade.Contrast=.052*k
  grade.Brightness=-.006*k-.055*dip
  bloom.Intensity=.32*k
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
- heat.FillTransparency=1-.86*burn
+ heat.FillTransparency=1-.76*burn
  heat.OutlineTransparency=1-warm*(.36+.64*burn)
  lamp(1,base+V(-9,53,-8),18,1.6*warm)
- lamp(2,base+V(0,top*.68,-8),25,1.65*warm)
+ lamp(2,base+V(0,top*.68,-8),25,2*warm)
  lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base
- lamp(4,pos+V(0,3,3),17,1.05*burn*warm)
+ lamp(4,pos+V(0,3,3),17,1.4*burn*warm)
  if Light.power>0 then
   local age=now-Light.start
   local v=Light.power*k*(math.exp(-age*11)+.22*math.exp(-age*2.4))

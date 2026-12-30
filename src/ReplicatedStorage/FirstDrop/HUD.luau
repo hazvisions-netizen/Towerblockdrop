@@ -117,8 +117,7 @@ return function(send,move)
   sub.Visible=true
   if build.Visible then
    local cash=(s.rules and s.rules.budget or M.Budget)-tower.cost(mine.stack)
-   local lv=if s.profile then "LV "..s.profile.level else "BUILD"
-   title.Text=lv.."   /   "..secs.."s     •     "..cash.." CREDITS"
+   title.Text=(if s.profile then "LV "..s.profile.level else "BUILD").."   /   "..secs.."s     •     "..cash.." CREDITS"
    local rules=s.rules
    local mode=if rules then rules.name else "STANDARD"
    local limit=if rules then rules.limit else 8
@@ -142,11 +141,16 @@ return function(send,move)
    sub.Visible=false
   elseif phase=="RESULTS" then
    title.Text,sub.Text=impact.result(s,mine,secs)
-   local profile=s.profile
-   if profile then
-    local gain=if profile.lastRound==s.round then "+"..profile.lastXP.." XP   " else ""
-    watching.Text=gain.."LV "..profile.level.."   "..profile.into.."/"..profile.needed.." XP"
-    sub.Text=sub.Text.."  •  Best "..profile.best.."  Wins "..profile.wins.."  Streak "..profile.streak
+   local p=s.profile
+   if p then
+    local reward=if p.lastRound==s.round then p.lastResult else nil
+    local status=if reward and reward.levelUp then "LEVEL UP! " else "LV "
+    watching.Text=status..p.level.." • "..p.into.."/"..p.needed.." XP  •  "..(if reward and reward.record then "NEW BEST " else "Best ")..p.best.."  Wins "..p.wins.."  Streak "..p.streak
+    if reward then
+     watching.Size=UDim2.new(1,-6,0,46)
+     watching.Position=UDim2.new(0,3,0,-50)
+     watching.Text="Played +"..reward.participation.." • Floors +"..reward.survival..(if reward.victory>0 then " • Win +"..reward.victory else "").." = "..p.lastXP.." XP\n"..watching.Text
+    end
    end
    if s.winners~="" then
     title.Text=(if s.winners:find(" + ",1,true) then "TIE" else "WIN").."  •  "..title.Text

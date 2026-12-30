@@ -20,6 +20,7 @@ function Tower.edit(stack,key,rules)
 end
 -- Restored-design check: trims floors from the top until the design fits the round. Returns floors removed.
 function Tower.fit(stack,rules)
+ rules=rules or {budget=M.Budget,limit=M.Limit}
  local cut=0
  while #stack>0 and (#stack>rules.limit or Tower.cost(stack)>rules.budget) do
   table.remove(stack)

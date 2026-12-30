@@ -76,13 +76,18 @@ return function(state,uid)
   local mine=r and r.id==uid
   local won=r and state.phase=="RESULTS" and r.rank==1 and r.hit.alive>0
   local accent=if won then gold elseif mine then "FFD455" elseif r then "2359AC" else "69798E"
-  local gear=if mine and state.profile then state.profile.equipped or {} else {}
+  local owner=r and game.Players:GetPlayerByUserId(r.id)
+  local gear=if owner then {
+   Badge=owner:GetAttribute("DropBadge")==true,
+   Trim=owner:GetAttribute("DropTrim")==true,
+   Burst=owner:GetAttribute("DropBurst")==true,
+  } else {}
   if gear.Trim and not won then accent="48E6CE" end
   b.trim.Color=Color3.fromHex(accent)
   b.tag.Enabled=r~=nil
   if not r then continue end
   b.label.Text=(if gear.Badge then "◆ " else "")..(if won then "★ " else "")..(if mine then "YOU" elseif #r.name>13 then r.name:sub(1,12).."…" else r.name)
-  b.label.TextColor3=Color3.fromHex(if won or mine then navy else white)
+  b.label.TextColor3=Color3.fromHex(if won or mine or gear.Trim then navy else white)
   b.label.BackgroundColor3=b.trim.Color
   if won and previous~="RESULTS" and not impact.reduced then
    for _,side in {-1,1} do

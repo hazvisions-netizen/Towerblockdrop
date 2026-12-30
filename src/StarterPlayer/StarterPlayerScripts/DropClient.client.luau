@@ -27,6 +27,15 @@ F:WaitForChild("Equip").OnClientEvent:Connect(function(profile)
   decorate(state,me.UserId)
  end
 end)
+local function watchGear(player)
+ for _,key in {"DropBadge","DropTrim","DropBurst"} do
+  player:GetAttributeChangedSignal(key):Connect(function()
+   if state then decorate(state,me.UserId) end
+  end)
+ end
+end
+game.Players.PlayerAdded:Connect(watchGear)
+for _,player in game.Players:GetPlayers() do watchGear(player) end
 local function restore()
  view.target=0
  if state then
@@ -38,6 +47,10 @@ me.CharacterAdded:Connect(function() task.defer(restore) end)
 game:GetService("GuiService").TouchControlsEnabled=false
 signal.OnClientEvent:Connect(function(nextState)
  local fresh=not state or state.round~=nextState.round
+ if state then
+  nextState.profile=nextState.profile or state.profile
+  nextState.challenges=nextState.challenges or state.challenges
+ end
  state=nextState
  if fresh then restore() end
  effects.update(state)

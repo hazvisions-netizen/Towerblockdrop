@@ -21,24 +21,30 @@ return function(gui,tile,style)
  end
  local title=row("MY GEAR    ×",0,function() panel.Visible=false end)
  title.BackgroundColor3=Color3.fromHex(style.signal)
- local daily,index,challenge=nil,1,nil
+ local daily,index,challenge,selected=nil,1,nil,nil
  local function refresh()
   local entry=daily and daily[index]
+  selected=entry and entry.id
   if not entry then challenge.Text="Earn gear by levelling up" return end
-  local label=if entry.claimed then "Done" elseif entry.done and script.Parent:FindFirstChild("ClaimChallenge") then "Claim +"..entry.rewardXP.." XP" else entry.progress.."/"..entry.goal
-  challenge.Text=entry.text.." • "..label.."   ›"
+  local label=if entry.claimed then "Done" elseif entry.done then "Claim +"..entry.rewardXP.." XP" else entry.progress.."/"..entry.goal
+  challenge.Text=entry.text.." • "..label
  end
  challenge=row("Earn gear by levelling up",4,function()
   local entry=daily and daily[index]
   if not entry then return end
-  local claim=script.Parent:FindFirstChild("ClaimChallenge")
-  if claim and entry.done and not entry.claimed and os.clock()>=last then
+  if entry.done and not entry.claimed and os.clock()>=last then
    last=os.clock()+1.1
-   claim:FireServer(entry.id)
+   script.Parent.Signal:FireServer("Claim:"..entry.id)
   end
+ end)
+ challenge.Size=UDim2.new(1,-64,0,44)
+ local nextButton=row("›",4,function()
+  if not daily or #daily==0 then return end
   index=index%#daily+1
   refresh()
  end)
+ nextButton.Size=UDim2.fromOffset(46,44)
+ nextButton.Position=UDim2.new(1,-52,0,201)
  local function paint()
   for key,item in buttons do
    local active=profile.equipped[key]
@@ -65,7 +71,14 @@ return function(gui,tile,style)
   if not open.Visible then panel.Visible=false return end
   open.Position=if compact then UDim2.new(1,-88,0,98) else UDim2.fromOffset(6,86)
   local list=s.challenges and s.challenges.list
-  if list~=daily then daily=list index=1 refresh() end
+  if list~=daily then
+   daily=list
+   index=1
+   for i,entry in daily or {} do
+    if entry.id==selected then index=i break end
+   end
+   refresh()
+  end
   if profile~=s.profile then
    profile=s.profile
    paint()

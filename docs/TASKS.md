@@ -195,3 +195,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · Haz released the place lock after DA-047. Changes exported to src on main.
 
 - 2026-12-30 · Concurrent workflow effective now. Ben syncs only ReplicatedStorage/FirstDrop/{HUD,Hints,Style,Collection,YardDetail}, ServerScriptService/Progression, StarterPlayer/StarterPlayerScripts/DropClient and temporary BenProbe in ServerScriptService and StarterPlayerScripts. Haz retains all payload definitions. No global lock.
+- 2026-12-30 · Haz: no Haz locks are held or will be used for routine work; ownership is by task and named paths only (the exceptional-operations lock stays reserved per AGENTS.md). Ben note 191 done: Purchases now calls Progression.grant(player, cosmetic, purchaseId) (main 3ee4759, synced to Team Create, purchases still disabled). Ben note 193 done: DA-047 integrated, no lock outstanding.

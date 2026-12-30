@@ -38,6 +38,7 @@ P.PlayerRemoving:Connect(function(p)
  design[p],last[p]=nil,nil
  sync()
 end)
+local dirty=false
 remote.OnServerEvent:Connect(function(p,key,round)
  if type(key)~="string" or #key>16 or not design[p] then return end
  local t=now()
@@ -49,7 +50,7 @@ remote.OnServerEvent:Connect(function(p,key,round)
   if row.id==p.UserId and not row.ready then
    if key=="Ready" and #row.stack>0 then row.ready=true
    elseif not Tower.edit(row.stack,key) then return end
-   sync()
+   dirty=true -- flushed by the phase loop, at most one broadcast per tick
    return
   end
  end
@@ -66,6 +67,7 @@ local function phase(name,duration)
    for _,row in rows do if not row.ready then all=false break end end
    if all then break end
   end
+  if dirty then dirty=false sync() end
   task.wait(.05)
  end
 end

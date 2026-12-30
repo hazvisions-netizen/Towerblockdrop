@@ -10,6 +10,7 @@ local state={phase="WAITING",round=0,rows=rows,deadline=0}
 local function now() return workspace:GetServerTimeNow() end
 local function sync() remote:FireAllClients(state) end
 local dev=require(script.Parent.DevMode)
+local funnel=require(script.Parent.Funnel)
 dev.init({queue=queue,design=design,state=state})
 local seats={}
 local function join(p)
@@ -48,8 +49,9 @@ remote.OnServerEvent:Connect(function(p,key,round)
  if state.phase~="BUILDING" or t>=state.deadline or round~=state.round then return end
  for _,row in rows do
   if row.id==p.UserId and not row.ready then
-   if key=="Ready" and #row.stack>0 then row.ready=true
-   elseif not Tower.edit(row.stack,key) then return end
+   if key=="Ready" and #row.stack>0 then row.ready=true funnel.step(p,3)
+   elseif not Tower.edit(row.stack,key) then return
+   else funnel.step(p,2) end
    dirty=true -- flushed by the phase loop, at most one broadcast per tick
    return
   end
@@ -79,6 +81,7 @@ while true do
   local p=queue[i]
   table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=type(p)=="table"})
  end
+ funnel.start(rows)
  phase("BUILDING",15)
  state.object=dev.object or math.random(#objects)
  phase("OBJECT_REVEAL",3)
@@ -92,6 +95,7 @@ while true do
   local p=P:GetPlayerByUserId(row.id)
   if p and row.rank==1 and row.hit.alive>0 then p:SetAttribute("DropWins",p:GetAttribute("DropWins")+1) end
  end
+ for _,row in rows do funnel.step(P:GetPlayerByUserId(row.id),4) end
  phase("RESULTS",4)
  if #queue>6 then for i=1,6 do table.insert(queue,table.remove(queue,1)) end end
  table.clear(rows)

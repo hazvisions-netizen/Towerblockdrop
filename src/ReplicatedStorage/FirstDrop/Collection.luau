@@ -34,7 +34,7 @@ return function(gui,tile,style)
   if not entry then return end
   if entry.done and not entry.claimed and os.clock()>=last then
    last=os.clock()+1.1
-   script.Parent.Signal:FireServer("Claim:"..entry.id)
+   script.Parent.Signal:FireServer("Claim:"..entry.id,0)
   end
  end)
  challenge.Size=UDim2.new(1,-64,0,44)
@@ -60,7 +60,10 @@ return function(gui,tile,style)
   end)
   buttons[key]={button=b,level=i+1,label=({"◆ Nameplate","▰ Mint bay","✦ Candy burst"})[i]}
  end
- local open=tile(gui,"GEAR",style.signal,style.ink,17,function() panel.Visible=not panel.Visible end)
+ local open=tile(gui,"GEAR",style.signal,style.ink,17,function()
+  panel.Visible=not panel.Visible
+  if panel.Visible then require(script.Parent.Hints).dismiss() end
+ end)
  open.Size=UDim2.fromOffset(82,44)
  open.Visible=false
  remote.OnClientEvent:Connect(function(p)

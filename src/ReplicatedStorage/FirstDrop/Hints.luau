@@ -73,4 +73,5 @@ function Hints.show(state,gui)
   showAt(1)
  end
 end
+Hints.dismiss=finish
 return Hints

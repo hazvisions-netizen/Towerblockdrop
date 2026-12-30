@@ -9,6 +9,7 @@ Original Roblox multiplayer game. Current milestone is V0.1.
 3. Follow docs/DEVELOPMENT.md for every claim. Push a register-only CLAIMED commit to main and verify it on GitHub before any task work. Stop for coordination if blocked. No local-only claims, force pushes, work for the other owner or editing locked places.
 4. Work on the named task branch. Keep approved decisions and shared interfaces intact. Get both developers' agreement before Rojo or an architecture migration. Specialists inherit the parent developer and verified task, read their .agents role and never claim, transfer or integrate work independently.
 5. Save source and Studio exports locally, run targeted checks, record actual results, limitations and next steps, update the register safely and push the task branch. Use reviewed integration. Only mark COMPLETE on main after acceptance, testing and integration. Leave enough evidence for a fresh session.
+6. Record every task event in docs/TASKS.md on main as it happens: claiming, starting, creating a new task, needing testing, testing, needing fixes and completing. Update owner, status, branch, evidence and date, and add a dated coordination note for handovers, blockers and locks. Push and verify each update on GitHub. Never leave task state only in a branch, local file or chat.
 
 ## Milestone reviews
 

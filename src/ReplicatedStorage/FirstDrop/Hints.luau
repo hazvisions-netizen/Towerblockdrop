@@ -8,7 +8,8 @@ local TEXT={
  "READY locks your tower • Survive for extra XP",
 }
 local DELAY=4
-local navy,gold,cream=Color3.fromHex("20344B"),Color3.fromHex("FFC83D"),Color3.fromHex("F5F0E6")
+local style=require(script.Parent.Style)
+local navy,gold,cream=Color3.fromHex(style.ink),Color3.fromHex(style.signal),Color3.fromHex(style.paper)
 local seen,started=false,false
 local screen,card,index,token
 local advance
@@ -43,7 +44,7 @@ local function ensure(gui)
  card.BackgroundColor3=navy
  card.BorderSizePixel=0
  card.AutoButtonColor=false
- card.Font=Enum.Font.FredokaOne
+ card.Font=style.font
  card.TextScaled=true
  card.TextWrapped=true
  card.TextColor3=cream

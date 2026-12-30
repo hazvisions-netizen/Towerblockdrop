@@ -9,20 +9,21 @@ gui.Name="FirstDrop"
 gui.ResetOnSpawn=false
 gui.DisplayOrder=5
 gui.Parent=user:WaitForChild("PlayerGui")
-local navy,gold,cream,blue,red="20344B","FFC83D","F5F0E6","3867B5","E45C42"
+local style=require(F.Style)
+local navy,gold,cream,blue,red=style.ink,style.signal,style.paper,style.action,style.danger
 local color=Color3.fromHex
 local function tile(parent,name,bg,fg,cap,action)
  local p=Instance.new(if action then "TextButton" else "TextLabel")
  p.Name=name
  p.Text=name
- p.Font=Enum.Font.FredokaOne
+ p.Font=style.font
  p.TextScaled=true
  p.TextWrapped=true
  p.BorderSizePixel=0
  p.BackgroundColor3=color(bg)
  p.TextColor3=color(fg)
  p.Parent=parent
- Instance.new("UICorner",p).CornerRadius=UDim.new(0,10)
+ Instance.new("UICorner",p).CornerRadius=UDim.new(0,style.radius)
  Instance.new("UITextSizeConstraint",p).MaxTextSize=cap
  local pad=Instance.new("UIPadding",p)
  pad.PaddingLeft=UDim.new(0,4)
@@ -70,6 +71,10 @@ return function(send,move)
   local m=M[key]
   local b=place(tile(build,key,m.color,navy,20,function() send(key) end),(i-1)/#M.Order,0,1/#M.Order,56)
   b.Text=key.."\n"..m.icon.."  "..m.cost
+  local edge=Instance.new("UIStroke",b)
+  edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
+  edge.Color=color(navy)
+  edge.Thickness=2
   buttons[key]=b
  end
  for i,key in {"Undo","Reset","Ready"} do

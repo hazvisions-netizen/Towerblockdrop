@@ -31,6 +31,8 @@ Six pads, cranes, tower heights, damage, crowd platform (x -38 to 38, z 23 to 35
 - Always: helicopter circling behind the towers, car lights along the streets, spinning fans, blinking red lights, flickering neon.
 - Now and then: a blimp showing a DROP ANYTHING! banner, birds taking off.
 - **Signature moment:** at the reveal the helicopter swings round and its spotlight sweeps over the towers. It must never cross in front of a tower during the drop, and never hint at who wins.
+- **Feel the height** (ChatGPT's advice): the roof edge must be clearly visible behind the towers, with the streets and tiny moving cars far below it. It must not look like the old yard with buildings behind it.
+- Idea to try: a very short camera pull-back over the edge when this map first appears. Not at the reveal, because the crowd view (DA-117) is used there. It must not take time from building, and is off with reduced motion.
 - Movement runs on each player's device, is only for looks, and slows or stops with reduced motion.
 
 ## Light and colour (with DA-119)
@@ -46,7 +48,7 @@ Low orange sun from one side, pink to purple sky, warm haze, cool blue shadows, 
 ## Phone limits (start)
 
 - At most 900 parts, with most of the detail near the camera. Windows, streets and far buildings use textures or repeated meshes, not one part per window.
-- No shadows on anything outside the roof. At most four real lights. Glow comes from Neon material.
+- No shadows on anything outside the roof. The helicopter spotlight is a cheap light beam effect without real shadows. At most four real lights. Glow comes from Neon material.
 - Compare frame time and memory with the harbour on Ben's phone. If it is clearly slower, remove far detail first, never roof detail.
 
 ## Build order

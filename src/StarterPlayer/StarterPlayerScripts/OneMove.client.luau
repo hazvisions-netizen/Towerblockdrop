@@ -33,11 +33,12 @@ gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 task.defer(fit)
 
 local tip,rounds,dismissed=nil,0,nil
+local function fl(n) return n..(if n==1 then " floor" else " floors") end
 local function words(t)
  if t.add then
-  return ("Adding a %s floor on top would have kept %d floors instead of %d against the %s."):format(t.to,t.alive,t.was,t.object)
+  return ("Adding a %s floor on top would have kept %s instead of %d against the %s."):format(t.to,fl(t.alive),t.was,t.object)
  end
- return ("Floor %d as %s instead of %s would have kept %d floors instead of %d against the %s."):format(t.floor,t.to,t.from,t.alive,t.was,t.object)
+ return ("Floor %d as %s instead of %s would have kept %s instead of %d against the %s."):format(t.floor,t.to,t.from,fl(t.alive),t.was,t.object)
 end
 local function reduced() return player:GetAttribute("ReducedMotion")==true end
 local function show(open)

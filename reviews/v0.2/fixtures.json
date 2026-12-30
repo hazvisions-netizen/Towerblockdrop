@@ -1,0 +1,113 @@
+[
+  {
+    "stack": [
+      "Steel",
+      "Rubber",
+      "Wood",
+      "Brick",
+      "Wood",
+      "Wood"
+    ],
+    "object": 1,
+    "hit": {
+      "hp": 201,
+      "alive": 3,
+      "states": [
+        99,
+        72,
+        30,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "stack": [
+      "Concrete",
+      "Wood",
+      "Brick",
+      "Rubber",
+      "Concrete",
+      "Wood",
+      "Wood"
+    ],
+    "object": 2,
+    "hit": {
+      "hp": 357,
+      "alive": 5,
+      "states": [
+        93,
+        81,
+        93,
+        32,
+        58,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "stack": [
+      "Steel",
+      "Steel",
+      "Steel"
+    ],
+    "object": 3,
+    "hit": {
+      "hp": 98,
+      "alive": 2,
+      "states": [
+        62,
+        36,
+        0
+      ]
+    }
+  },
+  {
+    "stack": [
+      "Wood",
+      "Wood",
+      "Wood",
+      "Wood",
+      "Wood",
+      "Wood",
+      "Wood",
+      "Wood"
+    ],
+    "object": 3,
+    "hit": {
+      "hp": 0,
+      "alive": 0,
+      "states": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  {
+    "object": 2,
+    "stack": [
+      "Wood",
+      "Brick",
+      "Wood",
+      "Rubber"
+    ],
+    "hit": {
+      "hp": 169,
+      "alive": 2,
+      "states": [
+        88,
+        81,
+        0,
+        0
+      ]
+    }
+  }
+]

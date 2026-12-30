@@ -1,0 +1,7 @@
+# DA-038
+
+DA-038 contract for Haz DA-041. require ServerScriptService.Progression. Dot calls load(player) on join and award(player, round, surviving, won) yield, return snapshot or nil,error. Spawn off round clock. round is positive increasing server round number. Eligible real participants only, surviving integer 0..32, won true for tied positive winners only. XP 10 + 2 per surviving floor + 10 win. snapshot(player) synchronous returns nil until ready. Send private state.profile = snapshot with xp, level, into, needed, wins, rounds, best, streak, bestStreak, lastRound, lastXP. Refresh private Sync after award. Service handles leave. Studio memory only. No client award inputs.
+
+Level starts at one with 100 XP per level. Streak counts consecutive wins. lastRound and lastXP apply to this server only. Keep calls ordered. Atomic write-through retries three times. Retry the same round on uncertain results. The last 32 server job watermarks suppress stale or duplicate awards. Failed loads return nil. Never substitute a blank profile. Run tests/Progression.luau in Studio only.
+
+DA-052 adds owned and equipped boolean maps for Badge, Trim and Burst (levels 2/3/4). Progression.grant(player,key) is server-only and idempotent for permanent earned items. equip(player,key,on) rejects locked items. Both return snapshot or nil,error. FirstDrop.Equip accepts key and boolean only and replies privately. Paid catalogue and purchase receipt ledger are separate, pending DA-056.

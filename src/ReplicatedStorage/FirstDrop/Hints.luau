@@ -1,0 +1,74 @@
+-- DA-026 prototype: three first-round hint cards, once per session (module locals, never persisted).
+local Hints={}
+local user=game.Players.LocalPlayer
+local Budget=require(script.Parent.Materials).Budget
+local TEXT={
+ "Tap a material to add a floor",
+ "Stronger floors cost more. You have "..Budget.." credits",
+ "Press READY when done",
+}
+local DELAY=4
+local navy,gold,cream=Color3.fromHex("20344B"),Color3.fromHex("FFC83D"),Color3.fromHex("F5F0E6")
+local seen,started=false,false
+local screen,card,index,token
+local advance
+local function finish()
+ seen,started,index=true,true,nil
+ token=(token or 0)+1
+ if screen then screen:Destroy() screen=nil end
+end
+local function showAt(i)
+ index=i
+ card.Text=TEXT[i]
+ token=(token or 0)+1
+ local mine=token
+ task.delay(DELAY,function() if token==mine then advance() end end)
+end
+function advance()
+ if not index then return end
+ if index<#TEXT then showAt(index+1) else finish() end
+end
+local function ensure(gui)
+ if screen then return end
+ screen=Instance.new("ScreenGui")
+ screen.Name="FirstDropHints"
+ screen.ResetOnSpawn=false
+ screen.DisplayOrder=6
+ screen.Parent=gui
+ card=Instance.new("TextButton")
+ card.Name="Hint"
+ card.AnchorPoint=Vector2.new(.5,1)
+ card.Position=UDim2.new(.5,0,1,-124)
+ card.Size=UDim2.new(.9,0,0,56)
+ card.BackgroundColor3=navy
+ card.BorderSizePixel=0
+ card.AutoButtonColor=false
+ card.Font=Enum.Font.FredokaOne
+ card.TextScaled=true
+ card.TextWrapped=true
+ card.TextColor3=cream
+ card.Parent=screen
+ Instance.new("UICorner",card).CornerRadius=UDim.new(0,10)
+ Instance.new("UITextSizeConstraint",card).MaxTextSize=21
+ Instance.new("UISizeConstraint",card).MaxSize=Vector2.new(480,56)
+ local stroke=Instance.new("UIStroke",card)
+ stroke.Color=gold
+ stroke.Thickness=2
+ card.Activated:Connect(advance)
+end
+function Hints.show(state,gui)
+ if seen then return end
+ local active=false
+ for _,r in state.rows or {} do
+  if r.id==user.UserId and not r.ready then active=true end
+ end
+ local building=state.phase=="BUILDING" and active
+ if started and not building then return finish() end
+ if building and not started then
+  started=true
+  TEXT[2]="Stronger floors cost more. You have "..(state.rules and state.rules.budget or Budget).." credits" -- DA-039 round budget
+  ensure(gui)
+  showAt(1)
+ end
+end
+return Hints

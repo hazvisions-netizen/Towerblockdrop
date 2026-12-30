@@ -3,10 +3,18 @@ local signal=F:WaitForChild("Signal")
 local me=game.Players.LocalPlayer
 local view=require(F:WaitForChild("View"))
 local effects=require(F:WaitForChild("Effects"))
+local hints=require(F:WaitForChild("Hints"))
+local impact=require(F:WaitForChild("Impact"))
+local plots=require(F.Plots)
 local lighting=game:GetService("Lighting")
 lighting.ClockTime=14
 lighting.Brightness=2.7
-lighting.Ambient=Color3.fromRGB(108,110,133)
+lighting.Ambient=Color3.fromRGB(102,107,133)
+lighting.OutdoorAmbient=Color3.fromRGB(143,148,167)
+lighting.GlobalShadows=true
+lighting.ShadowSoftness=.48
+lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
+local decorate=require(F:WaitForChild("YardDetail"))
 local state
 local draw=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
@@ -25,9 +33,11 @@ game:GetService("GuiService").TouchControlsEnabled=false
 signal.OnClientEvent:Connect(function(nextState)
  local fresh=not state or state.round~=nextState.round
  state=nextState
- if fresh or state.phase=="RESULTS" then restore() end
+ if fresh then restore() end
  effects.update(state)
+ decorate(state,me.UserId)
  draw(state,view.target)
+ hints.show(state,game.Players.LocalPlayer:WaitForChild("PlayerGui"))
 end)
 signal:FireServer("Sync")
 local elapsed=0
@@ -35,6 +45,7 @@ game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Ca
  if not state then return end
  view.apply(state,false)
  effects.step(state)
+ impact.step(state,view.target,plots,me.UserId)
  elapsed+=dt
  if elapsed>.1 then elapsed=0 draw(state,view.target) end
 end)

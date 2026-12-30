@@ -1,8 +1,9 @@
 local F=script.Parent
 local part=require(F.Parts)
-local M=require(F.Materials)
+local models=require(F.Models)
 local objects=require(F.Objects)
 local plots=require(F.Plots)
+local Impact=require(F.Impact)
 local V=Vector3.new
 local folder=Instance.new("Folder",workspace)
 folder.Name="DropShow"
@@ -11,72 +12,6 @@ local function model(name)
  local m=Instance.new("Model",folder)
  m.Name=name
  return m
-end
-local function floor(o,i,key)
- local m=model(key)
- local t=M[key]
- local function b(x,y,z,w,h,d,color)
-  return part(m,o+V(x,y,z),V(w,h,d),color or t.color,t.surface)
- end
- for _,x in {-5.5,5.5} do for _,z in {-5.5,5.5} do
-  b(x,1.5,z,1.3,3,1.3)
-  b(x,.25,z,1.55,.5,1.55,"35475F")
- end end
- local count=if key=="Wood" then 6 elseif key=="Brick" then 4 else 2
- for k=1,count do b(-6.5+(k-.5)*13/count,3.48,0,13/count-.07,1,13) end
- b(0,3.44,6.54,2.2,1.06,.12,"20344B")
- local gui=Instance.new("SurfaceGui",m:GetChildren()[#m:GetChildren()])
- gui.Face=Enum.NormalId.Back
- gui.CanvasSize=Vector2.new(180,90)
- local l=Instance.new("TextLabel",gui)
- l.Size=UDim2.fromScale(1,1)
- l.BackgroundTransparency=1
- l.Text=tostring(i)
- l.TextScaled=true
- l.Font=Enum.Font.FredokaOne
- l.TextColor3=Color3.new(1,1,1)
- m.WorldPivot=CFrame.new(o)
- return m
-end
-local function payload(id)
- local m=model("Payload")
- local function b(x,y,z,w,h,d,c)
-  return part(m,V(x,y,z),V(w,h,d),c)
- end
- if id==1 then
-  b(0,2,0,4,4,4,"38344B").Shape=Enum.PartType.Ball
-  for _,v in {V(-.42,2.7,1.76),V(.42,2.7,1.76),V(0,1.88,1.94)} do
-   part(m,v,V(.43,.43,.43),"100E1E").Shape=Enum.PartType.Ball
-  end
- elseif id==2 then
-  b(0,.78,0,10,1.2,5,"AF282C")
-  for _,s in {-1,1} do
-   b(4.5*s,1.55,0,1.3,2.55,5,"FC5946")
-   b(1.92*s,1.56,.55,3.76,.95,3.85,"FF7860")
-   b(1.92*s,2.64,-1.81,3.76,2.72,1.45,"F44538")
-   for _,z in {-2,2} do b(s*4,.27,z,.7,.54,.7,"452F27") end
-  end
- else
-  b(0,.45,0,5,.9,3.6,"344156")
-  b(0,2,0,2.7,2.5,2.65,"506178")
-  b(0,3.22,0,6,1.56,3.5,"344156")
-  b(0,3.8,0,6.16,.4,3.6,"98AABC")
-  for i=1,5 do b(-3-i*.45,3.55,0,.5,1.1-i*.14,3-i*.48,"52617A") end
- end
- m.WorldPivot=CFrame.identity
- return m
-end
-local function burst(o,key,i)
- local color=M[key].color
- for k=1,4 do
-  local a=k*math.pi/2+i*.81
-  local v=V(math.cos(a),0,math.sin(a))
-  local p=part(folder,o+v*3,V(2.5,.9,1.65),color,M[key].surface,"Chip")
-  p.Anchored=false
-  p.AssemblyLinearVelocity=v*22+V(0,24+k*3,0)
-  p.AssemblyAngularVelocity=v*11
-  game.Debris:AddItem(p,.72)
- end
 end
 local function update(state)
  local seen={}
@@ -88,15 +23,15 @@ local function update(state)
   local a=active[id]
   if not a or a.key~=key then
    if a then a.root:Destroy() end
-   a={key=key,root=model("Stack"),layers={},done={},o=o}
+   a={key=key,root=model("Stack"),layers={},done={},home={},o=o}
    active[id]=a
    for i,kind in row.stack do
-    local m=floor(o+V(0,(i-1)*4,0),i,kind)
+    local m=models.floor(o+V(0,(i-1)*4,0),i,kind)
     m.Parent=a.root
     a.layers[i]=m
    end
    if state.object then
-    a.ball=payload(state.object)
+    a.ball=models.payload(state.object)
     a.ball.Parent=a.root
    end
   end
@@ -105,6 +40,7 @@ local function update(state)
  for id,a in active do if not seen[id] then a.root:Destroy() active[id]=nil end end
 end
 local function step(state)
+ local reduced=Impact.reduced
  local obj=objects[state.object]
  if not obj then return end
  local t=if state.drop then workspace:GetServerTimeNow()-state.drop else 0
@@ -116,34 +52,95 @@ local function step(state)
   if row.hit and t>=1.17 then
    local dt=t-1.17
    local broken=n-row.hit.alive
-   local travel=math.min(broken,dt/.34)
+   local step=dt/.34
+   local u=step%1
+   local travel=math.min(broken,math.floor(step)+u^(if state.object==3 then 1.45 elseif state.object==2 then 1.1 else 1.28))
    height=4*(n-travel)
    local settle=dt-broken*.34
    if settle>0 then
     height+=math.abs(math.sin(settle*7))*math.exp(-settle*3)*obj.bounce*14
    end
-   tilt=math.sin(dt*8)*.19*math.exp(-math.max(settle,0)*3)
+   tilt=math.sin(dt*8)*(if reduced then .035 else (({.22,.13,.26,.16,.2,.18})[state.object] or .2))*math.exp(-math.max(settle,0)*3)
    for i,m in a.layers do
     local age=dt-(n-i)*.34
-    if age<0 then continue end
+    if age<0 or a.done[i]=="rest" then continue end
     local hp=row.hit.states[i]
     local base=a.o+V(0,4*(i-1),0)
     if not a.done[i] then
      a.done[i]=true
-     if hp==0 and age<.45 then burst(base+V(0,3,0),row.stack[i],i) end
-     if hp<95 then
+     if hp==0 then
+      local number=m:FindFirstChildWhichIsA("SurfaceGui",true)
+      if number then number.Enabled=false end
+     elseif hp<95 then
       for _,p in m:GetChildren() do p.Color=p.Color:Lerp(Color3.fromHex("512F2A"),(100-hp)*.004) end
       for k=-1,1 do
        part(m,CFrame.new(base+V(k*.34+3,3.5,6.53))*CFrame.Angles(0,0,if k==0 then -.52 else .5),V(.15,1,.1),"342B31")
       end
      end
     end
-    if hp==0 and age>.24 then m:Destroy() a.layers[i]=nil
-    elseif hp==0 then
-     m:PivotTo(CFrame.new(base-V(0,age*11,0))*CFrame.Angles(0,0,age*1.24*(-1)^i))
-    elseif age<.5 then
-     m:PivotTo(CFrame.new(base)*CFrame.Angles(0,0,.045*math.sin(12.566*age)*(1-age*2)))
-    elseif not a["rest"..i] then m:PivotTo(CFrame.new(base)) a["rest"..i]=true end
+    local progress=math.clamp(age/.34,0,1)
+    local pulse=math.sin(math.pi*progress)*(if reduced then .35 else 1)
+    local objectId=state.object or 1
+    local direction=(if i%2==0 then 1 else -1)*(if objectId==3 then 1.35 elseif objectId==4 then .8 else 1)
+    if hp==0 then
+     -- Contact compresses the joint before the uprights kick out.
+     -- Independent deck sections are still falling when the next floor fails.
+     local life=if reduced then .38 else .79
+     if age>=life then
+      m:Destroy() a.layers[i]=nil a.home[i]=nil
+      continue
+     end
+     local crush=math.min(1,age/.105)
+     local fall=math.max(0,age-.075)
+     local force=(({.76,1.08,1.38,1.04,.9,1.2})[objectId] or 1)*(if reduced then .25 else 1)
+     local spread=if objectId==2 then 1.55 else 1
+     a.home[i]=a.home[i] or {}
+     for k,p in m:GetChildren() do
+      local home=a.home[i][p] or CFrame.new(base):ToObjectSpace(p.CFrame)
+      a.home[i][p]=home
+      local side=if home.X>0 then 1 elseif home.X<0 then -1 else direction
+      local front=if home.Z>=0 then 1 else -1
+      local deck=p.Name=="Deck"
+      local speed=force*(if deck then 4+k%4 else 7+k%5)
+      local shift=fall*speed
+      local y=home.Y*(1-crush*.19*force)+fall*(if deck then 2 else 5)-34*fall*fall
+      local pos=V(home.X+side*shift*spread,math.max(.12-base.Y+a.o.Y,y),home.Z+front*shift*.55)
+      local roll=side*(if deck then -.29*crush*force+fall*(k%3-1)*2 else -.44*crush*force-shift*.32)
+      p.CFrame=CFrame.new(base+pos)*CFrame.Angles(shift*.17*front,fall*direction*.7,roll)*home.Rotation
+      p.Transparency=math.clamp((age/life-.53)/.47,0,1)
+     end
+    else
+     for _,p in m:GetChildren() do
+      if not p:IsA("BasePart") then continue end
+      local name=p.Name
+      if name~="Support" and name~="Deck" and name~="Trim" then continue end
+      local home=a.home[i] and a.home[i][p]
+      if not home then a.home[i]=a.home[i] or {} home=CFrame.new(base):ToObjectSpace(p.CFrame) a.home[i][p]=home end
+      local side=if home.X>=0 then 1 else -1
+      local dx,dy,dz,rx,ry,rz=0,0,0,0,0,0
+      if name=="Support" then
+       local heavy=if objectId==3 then 1.35 elseif objectId==4 then 1.1 else .72
+       dx=side*pulse*heavy*.32
+       dz=math.sin(i*11+side)*pulse*.12
+       rx=pulse*.16*side
+       rz=pulse*.22*direction*side
+      elseif name=="Deck" then
+       local broad=if objectId==2 then 1.25 elseif objectId==3 then .7 else .9
+       dx=pulse*broad*.25*direction
+       dz=pulse*.12*(-1)^i
+       dy=-pulse*(if objectId==3 then .23 elseif objectId==4 then .18 else .12)
+       rx=pulse*.06*(-1)^i
+       rz=pulse*.09*direction
+      else
+       dy=-pulse*.04
+       rz=pulse*.12*direction
+      end
+      p.CFrame=CFrame.new(base+V(dx,dy,dz))*CFrame.Angles(rx,ry,rz)*home
+     end
+     if age>=.34 then
+      a.home[i]=nil a.done[i]="rest"
+     end
+    end
    end
   end
   if not a.rest then

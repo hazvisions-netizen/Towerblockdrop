@@ -1,28 +1,31 @@
 # Roadmap
 
-See [the register](TASKS.md) for ownership and dependencies.
+See [the shared register](TASKS.md) for actual ownership, status, dependencies and acceptance. V0.4 is integrated in shared Team Create v11. Physical hardware and other historical gaps remain separately tracked.
 
-## V0.1 The First Drop (current)
+## Development approach
 
-Implemented in Studio and awaiting acceptance.
+Ben requested the full backlog through V1.0 to be visible now, with independent implementation in parallel and one consolidated final refinement pass. All new tasks start unclaimed; each developer verifies their own claim on main before work. Suggested allocation is recorded in the register, not a grant of ownership. Start independent work across milestones when safe; dependencies govern reviewed integration, not blanket waiting. Keep existing shared-place/file locks, source parity, and compact milestone evidence. Test functional, fairness and data/security requirements as work lands; defer aesthetic and nonessential tuning to final refinement. No public publish, real purchase or access change without explicit authorization.
 
-1. Validate building, synchronized drops, damage, scoring and plot isolation.
-2. Confirm reset cleanup, camera recovery, mobile layout, results and arena restoration.
-3. Resolve reproduced defects through scoped claims, then close with the review pack (DA-019) and drift check (DA-024).
+## V0.1–V0.4 — Foundation and spectacle
+DA-001–DA-037. Existing core: tap construction, six plots, fair synchronized drops, deterministic damage, scoring, spectator, mobile layout, onboarding, four payloads, six materials, audio/impact presentation, analytics baseline. V0.4 integrated; see [review](../reviews/v0.4/) and task evidence for gaps.
 
-## V0.1.1 Follow-up checks
+## V0.5 — Progression and replayability
+DA-038–DA-045. Persistent XP, levels, wins and records; server-wide round modifiers; material trade-offs; results and onboarding; earned cosmetic prototypes and cross-client acceptance.
 
-Gap checks raised during V0.1 acceptance, DA-016 to DA-018.
+## V0.6 — World and presentation
+DA-046–DA-051. Construction playground dressing without altering bay safety or sightlines; two distinct additional original payloads; bounded impact/lighting; sound; consistent interface identity; visual integration evidence.
 
-## V0.2 Feel and first-time play (planned)
+## V0.7 — Cosmetics, challenges and monetisation
+DA-052–DA-057. Persistent cosmetic ownership and equip; daily challenges; collection/shop presentation; small cosmetic-only catalogue; safe, disabled-by-default purchase fulfillment and mock acceptance. No paid power, paid random rewards or unauthorized product setup.
 
-Starts when V0.1 closes. Tasks DA-025 to DA-031.
+## V0.8 — Reliability, mobile and performance
+DA-058–DA-064. Six-client/network testing, abuse and lifecycle hardening, actual phone tests, accessibility, data resilience, analytics and integrated readiness. Start baselines early; repeat targeted checks on relevant integrated changes. Simulators do not substitute for actual hardware at release.
 
-1. Audio for impacts, countdown, results and music.
-2. Onboarding hints for first-time players.
-3. One new payload and one new material within the deterministic damage model.
-4. Lighting, VFX and Blender arena props. The dormant specialists become eligible here.
-5. Analytics funnel.
-6. Decide whether wins persist (DA-031).
+## V0.9 — Closed player testing and launch assets
+DA-065–DA-068. Invited human playtest after approved private access, bounded balance and UX fixes, original icon and four accurate thumbnails. Creative work may start earlier; verify against final gameplay. No guaranteed CTR.
 
-Still out of scope: purchases, extra worlds and freeform building.
+## V1.0 — Final refinement and launch readiness
+DA-069–DA-071. Consolidate evidence-driven polish, rehearse release and rollback, verify data and performance, prepare acceptance and monitoring handoff. Public launch requires explicit human authorization and genuinely verified release-critical gates.
+
+## Scope guardrails
+Keep one-tap building, short rounds, shared random objects, deterministic server scoring, multiplayer spectacle and mobile accessibility. No freeform construction, competitive paid advantages, extra worlds, rebirths or speculative feature expansion for V1.0.

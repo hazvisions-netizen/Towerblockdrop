@@ -47,6 +47,7 @@ html[data-theme=dark]{--bg:#0f1824;--surface:#18263a;--track:#2a3b52;--line:#253
 html[data-theme=dark] header{background:#0b131d}
 html[data-theme=dark] .own.Ben{color:#8fb0f0}html[data-theme=dark] .own.Haz{color:#ff9a5c}
 .hbtns{display:flex;gap:8px}button.ghost{background:transparent;color:var(--cream);border:2px solid var(--y)}
+.wait{display:inline-block;margin-top:4px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:600;background:var(--y);color:#20344B;white-space:nowrap}
 .why{margin-top:6px;font-size:12px;color:var(--red);max-width:260px;line-height:1.35}
 .blocked{border-left:6px solid var(--red)}.blocked .item{padding:8px 0;border-bottom:1px solid var(--line)}.blocked .item:last-child{border:0}.blocked .item p{margin:4px 0 0;color:var(--muted);font-size:14px}
 .err{background:var(--red);color:#fff;padding:12px;border-radius:10px}
@@ -95,9 +96,11 @@ function parse(md){
  // Blocked reason: "Blocked: ..." prefix in Evidence, else latest coordination note naming the task, else Evidence.
  const notes=md.split(/\r?\n/).filter(l=>/^-\s/.test(l)&&/block|fix/i.test(l));
  for(const t of rows) if(BAD.includes(t.status)){
-  const m=t.evidence.match(/^Blocked:\s*(.*)/i), n=notes.filter(l=>l.includes(t.id)).pop();
+  const m=t.evidence.match(/^Blocked(?: waiting on [^:]+)?:\s*(.*)/i), n=notes.filter(l=>l.includes(t.id)).pop();
   t.reason=m?m[1]:n?n.replace(/^-\s*/,""):t.evidence||"No reason recorded";
  }
+ // Who a task is waiting on: "Blocked waiting on Ben: ..." or "Waiting on Ben: ..." in Evidence (AGENTS rule 9)
+ for(const t of rows){ const w=t.evidence.match(/^(?:Blocked )?waiting on (Ben|Haz|developers)/i); if(w && !DONE.includes(t.status)) t.waiting=w[1][0].toUpperCase()+w[1].slice(1).toLowerCase(); }
  return rows;
 }
 function weights(list){
@@ -117,12 +120,13 @@ function render(){
  $("cards").innerHTML=[
   [pct(w)+"%","Done (incl. untested)"],[tasks.length,"Total tasks"],[cnt(FLIGHT),"In flight"],
   [tasks.filter(t=>ready(t,by)).length,"Ready to claim"],[cnt(BAD),"Needs fixes / blocked"],
-  [tasks.filter(t=>t.owner==="Ben"&&!DONE.includes(t.status)).length+" / "+tasks.filter(t=>t.owner==="Haz"&&!DONE.includes(t.status)).length,"Open: Ben / Haz"]
+  [tasks.filter(t=>t.owner==="Ben"&&!DONE.includes(t.status)).length+" / "+tasks.filter(t=>t.owner==="Haz"&&!DONE.includes(t.status)).length,"Open: Ben / Haz"],
+  [tasks.filter(t=>t.waiting==="Ben").length+" / "+tasks.filter(t=>t.waiting==="Haz").length+" / "+tasks.filter(t=>t.waiting==="Developers").length,"Waiting on Ben / Haz / developers"]
  ].map(([b,s])=>`<div class="card"><b>${b}</b><small>${s}</small></div>`).join("");
  $("overall").innerHTML=`<div class="row"><b>All tasks</b>${bar(w)}<span class="pct">${pct(w)}%</span></div>`;
  const bl=tasks.filter(t=>t.reason);
  $("blockedPanel").hidden=!bl.length;
- $("blocked").innerHTML=bl.map(t=>`<div class="item"><b>${t.id} · ${esc(t.title)}</b> <span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span> <span class="own ${esc(t.owner)}">${esc(t.owner)}</span><p>${esc(t.reason)}</p></div>`).join("");
+ $("blocked").innerHTML=bl.map(t=>`<div class="item"><b>${t.id} · ${esc(t.title)}</b> <span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span> <span class="own ${esc(t.owner)}">${esc(t.owner)}</span>${t.waiting?` <span class="wait">⏳ waiting on ${esc(t.waiting)}</span>`:""}<p>${esc(t.reason)}</p></div>`).join("");
  const ms=[...new Set(tasks.map(t=>t.milestone))];
  $("milestones").innerHTML=ms.map(m=>{const x=weights(tasks.filter(t=>t.milestone===m));return `<div class="row"><span>${esc(m)} <small>(${x.n})</small></span>${bar(x)}<span class="pct">${pct(x)}%</span></div>`}).join("");
  for(const [id,key] of [["fo","owner"],["fs","status"],["fm","milestone"]]){
@@ -137,7 +141,7 @@ function render(){
    <details><summary>${esc(t.desc)}</summary><p><b>Acceptance:</b> ${esc(t.accept)}</p><p><b>Systems:</b> ${esc(t.systems)}</p><p><b>Branch:</b> ${esc(t.branch)}</p><p><b>Evidence:</b> ${esc(t.evidence)}</p></details></td>
   <td class="hide-sm">${esc(t.milestone)}</td>
   <td><span class="own ${esc(t.owner)}">${esc(t.owner)}</span></td>
-  <td><span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span>${t.reason?`<div class="why">⚠ ${esc(t.reason)}</div>`:""}</td>
+  <td><span class="chip s-${esc(t.status)}">${esc(t.status.replace(/_/g," "))}</span>${t.waiting?`<div><span class="wait">⏳ waiting on ${esc(t.waiting)}</span></div>`:""}${t.reason?`<div class="why">⚠ ${esc(t.reason)}</div>`:""}</td>
   <td class="hide-sm">${t.depList.map(d=>`<span title="${by[d]?esc(by[d].status):"?"}" style="color:${by[d]&&DONE.includes(by[d].status)?"var(--green)":"var(--red)"}">${d}</span>`).join(", ")||"None"}</td>
   <td class="hide-sm">${esc(t.updated)}</td></tr>`}).join("");
 }
@@ -145,13 +149,15 @@ function render(){
 async function load(){
  $("err").innerHTML="";
  try{
-  const r=await fetch(RAW+"?t="+Date.now(),{cache:"no-store"});
+  // raw.githubusercontent.com/.../main is CDN-cached for minutes, so read the register at the latest commit that changed it.
+  let c=null; try{ const a=await fetch(`https://api.github.com/repos/${REPO}/commits?path=docs/TASKS.md&per_page=1`,{cache:"no-store"}); if(a.ok) c=(await a.json())[0]; }catch(_){}
+  const url=c?`https://raw.githubusercontent.com/${REPO}/${c.sha}/docs/TASKS.md`:RAW+"?t="+Date.now();
+  const r=await fetch(url,{cache:"no-store"});
   if(!r.ok) throw new Error("HTTP "+r.status);
   tasks=parse(await r.text()); render();
   $("meta").textContent=`${tasks.length} tasks · read live from main/docs/TASKS.md · ${new Date().toLocaleTimeString()}`;
-  fetch(`https://api.github.com/repos/${REPO}/commits?path=docs/TASKS.md&per_page=1`).then(r=>r.json()).then(c=>{
-   if(c[0]) $("meta").textContent+=` · last register commit: "${c[0].commit.message.split("\n")[0]}" by ${c[0].commit.author.name}, ${new Date(c[0].commit.author.date).toLocaleString()}`;
-  }).catch(()=>{});
+  if(c) $("meta").textContent+=` · last register commit: "${c.commit.message.split("\n")[0]}" by ${c.commit.author.name}, ${new Date(c.commit.author.date).toLocaleString()}`;
+  else $("meta").textContent+=" · GitHub API limit reached, showing cached copy";
  }catch(e){$("err").innerHTML=`<p class="err">Could not load the register: ${esc(e.message)}</p>`}
 }
 ["q","fo","fs","fm","fr"].forEach(id=>$(id).addEventListener("input",render));

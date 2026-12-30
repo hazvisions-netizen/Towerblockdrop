@@ -13,4 +13,12 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | Single-developer approval, V0.2 planned (audio, onboarding, one payload and material, VFX, props, analytics) | Faster progress for a two-person team | Both developers approve every change | All | Haz |
 | 2026-12-30 | DA-031: keep temporary session wins through V0.2, no DataStore or leaderboard yet | Keeps the no-paid-advantage V0.1 decision, avoids persistence risk, and waits for DA-030 retention data | Persistent wins or a global leaderboard now | Rounds | Haz |
 
+| 2026-12-30 | Full V0.5–V1.0 backlog visible now; parallel implementation by claimed paths with one consolidated final refinement pass | Reduce idle time and repeated polish loops; retain targeted acceptance and integration gates | Sequential milestone-only development | TASKS, ROADMAP, all systems | Ben (roadmap request) |
+| 2026-12-30 | Plan persistent, non-competitive progression and earned cosmetics from V0.5; revisit the temporary-session-only DA-031 decision prospectively | Replayability without paid power | Session wins only | Progression, Rounds, Scoring, cosmetics | Ben (V1.0 scope; subject to implementation and acceptance) |
+| 2026-12-30 | V0.7 planned cosmetic-only monetisation; V1.0 public launch requires separate human authorization | Preserve fair competition and safe release | Paid competitive advantage or automatic publication | Entitlements, store, release | Ben (roadmap scope, not authorization to transact or publish) |
+| 2026-12-30 | DA-039 round modes: Standard 150/8 odd rounds, Tight Budget 100/8 and High Rise 200/12 alternating on even rounds, reused designs trimmed from the top | Replayability without new controls | Random modes or player votes | Rounds, Tower, RoundRules | Haz |
+| 2026-12-30 | DA-040 balance: Bamboo 20 cr strength 24, Steel 44 cr | Removes Bamboo dominance and makes Steel usable in Tight Budget (docs/BALANCE.md) | Damage formula changes | Materials | Haz |
+
+| 2026-12-30 | Concurrent Team Create by verified path ownership, superseding routine place locks | Independent edits can proceed together | Global lock for every edit | DEVELOPMENT.md exceptional operations only | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -40,3 +40,7 @@ The solo zero-survivor screen still displays #1. Results wrap on the simulated p
 - [Rounds](../../src/ServerScriptService/Rounds.server.luau), [Damage](../../src/ServerScriptService/Damage.luau) and [Scoring](../../src/ServerScriptService/Scoring.luau) govern the round and outcome.
 - [FirstDrop modules](../../src/ReplicatedStorage/FirstDrop/) contain Materials, Objects, Tower, Plots, Parts, Effects, HUD and View.
 - [DropClient](../../src/StarterPlayer/StarterPlayerScripts/DropClient.client.luau) connects the interface. [BuildYard](../../studio/BuildYard.luau) recreates the arena.
+
+## Haz acceptance supplement (30 December 2026)
+
+Appended by Haz for DA-019: [per-task acceptance verdicts, coverage and captures](haz-acceptance.md), tested on 58aa833. Ben's retrospective above is unchanged.

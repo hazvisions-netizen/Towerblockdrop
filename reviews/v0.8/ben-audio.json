@@ -1,0 +1,18 @@
+{
+  "Rubber": "thud@132,spring@125",
+  "Bamboo": "thud@132,snap@148",
+  "wipe": "thud@63",
+  "Steel": "thud@132,tick@59",
+  "pitch": 1.8799999952316284,
+  "win": "spring@102,tick@134",
+  "Brick": "thud@132,snap@165",
+  "count": "tick@99,tick@121,tick@143",
+  "Concrete": "thud@132,boom@135",
+  "release": "snap@145,air@155",
+  "Wood": "thud@132,snap@80",
+  "snap": [
+    0.41600000858306885,
+    0.6399999856948853
+  ],
+  "overlap": false
+}

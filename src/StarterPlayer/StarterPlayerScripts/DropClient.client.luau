@@ -68,6 +68,14 @@ local elapsed=0
 game:GetService("RunService"):BindToRenderStep("DropView",Enum.RenderPriority.Camera.Value+1,function(dt)
  if not state then return end
  view.apply(state,false)
+ -- Leave room for the deck and expanded scores without changing the drop camera.
+ if state.phase=="BUILDING" then
+  local camera=workspace.CurrentCamera
+  local size=camera.ViewportSize
+  local hud=me.PlayerGui:FindFirstChild("FirstDrop")
+  if hud and hud.Build.Visible and size.Y<510 then camera.FieldOfView=74
+  elseif size.X<640 and hud and hud.Standings.Visible then camera.FieldOfView=if size.Y<710 then 79 else 62 end
+ end
  effects.step(state)
  impact.step(state,view.target,plots,me.UserId)
  elapsed+=dt

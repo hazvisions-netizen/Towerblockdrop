@@ -21,14 +21,17 @@ return function(gui,tile,style)
    label:FindFirstChildOfClass("UIPadding"):Destroy()
    label.Position=UDim2.fromScale(x,0)
    label.Size=UDim2.fromScale(w,1)
-   label.TextWrapped=false
    label.TextScaled=true
-   label.TextSize=15
-   label.TextTruncate=Enum.TextTruncate.AtEnd
+   label.TextWrapped=false
+   label.TextSize=13
+   if j==2 and i>0 then label.TextScaled=false label.TextTruncate=Enum.TextTruncate.AtEnd end
    if j==2 then label.TextXAlignment=Enum.TextXAlignment.Left end
    x+=w
   end
  end
+ local header=lines[0]:Clone()
+ header.Name="RightHeader"
+ header.Parent=board
  local previous,small,lastHeight,previousBeat
  local old={}
  local tween=game:GetService("TweenService")
@@ -41,17 +44,18 @@ return function(gui,tile,style)
   if phone~=small then open=not phone small=phone end
   toggle.Visible=#s.rows>0 and not gui.Collection.Visible and not reveal
   toggle.Text=(if final then "Final" elseif falling then "Live*" else "Scores")..(if open then "  −" else "  +")
-  local build=s.phase=="BUILDING"
-  local y=if build then 78 else 12
-  toggle.Position=if portrait then (if build then UDim2.fromOffset(12,y) else UDim2.new(1,-110,0,y)) else UDim2.new(1,-112,0,y)
+  local build=s.phase=="BUILDING" and gui.Build.Visible
+  local y=if build then 76 else 12
+  toggle.Position=if portrait then (if build then UDim2.fromOffset(10,y) else UDim2.new(1,-110,0,y)) else UDim2.new(1,-112,0,y)
   toggle.Size=UDim2.fromOffset(98,44)
   board.Visible=toggle.Visible and open
   if not board.Visible then previous=nil return end
-  local h=if compact then 16 elseif portrait then 19 elseif phone then 21 else 27
+  local h=if compact then 16 elseif portrait then 16 elseif phone then 21 else 27
   local across=portrait
   local columns=if across then 2 else 1
+  header.Visible=across
   local rowsHigh=math.ceil(#s.rows/columns)+1
-  local bw=if across then width-16 elseif compact then 145 elseif phone then 186 else 260
+  local bw=if across then width-16 elseif compact then 144 elseif phone then 186 else 260
   board.Size=UDim2.fromOffset(bw,rowsHigh*h)
   board.Position=if across then (if build then UDim2.fromOffset(8,129) elseif falling then UDim2.new(0,8,1,-58-rowsHigh*h) else UDim2.fromOffset(8,158)) else UDim2.new(1,-bw-6,0,y+50)
   local beat=if falling and s.drop then math.max(0,math.floor((workspace:GetServerTimeNow()-s.drop-1.17)/.34)+1) else 0
@@ -71,10 +75,14 @@ return function(gui,tile,style)
    line.Visible=i==0 or r~=nil
    if not line.Visible then continue end
    local pos=if i==0 then UDim2.new() else UDim2.new(((i-1)%columns)/columns,1,0,math.ceil(i/columns)*h)
-   line.Size=UDim2.new(if i==0 then 1 else 1/columns,-2,0,h-1)
+   line.Size=UDim2.new(1/columns,-2,0,h-1)
+   if i==0 and across then
+    header.Size=line.Size
+    header.Position=UDim2.fromScale(.5,0)
+   end
    local mine=r and r.id==players.LocalPlayer.UserId
    line.BackgroundColor3=color(if mine then style.signal else style.ink)
-   local fields={"#",if falling then "* Estimate" else "Player","Built","Left","Wins"}
+   local fields={"#",if falling then "* Est." else "Player","Built","Left","Wins"}
    if r then
     local n=#r.stack
     local alive=n
@@ -90,7 +98,9 @@ return function(gui,tile,style)
    else line.Position=pos end
    for j,value in fields do
     local label=line["Col"..j]
+    if i==0 then label.UITextSizeConstraint.MaxTextSize=if compact or portrait then 11 else 15 end
     label.Text=value
+    if i==0 and across then header[label.Name].UITextSizeConstraint.MaxTextSize=11 header[label.Name].Text=value header[label.Name].TextColor3=color(style.signal) end
     label.TextColor3=color(if mine then style.ink elseif i==0 or (final and r.rank<=3 and r.hit.alive>0 and j==1) then style.signal else style.paper)
    end
   end

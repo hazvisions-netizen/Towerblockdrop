@@ -40,7 +40,8 @@ function Words.show(hit,reduced)
  count.Visible=false
  slam.Visible=false
  if not hit then return end
- count.Position=if hit.anvil then UDim2.fromScale(.5,.132) else UDim2.fromScale(.5,.205)
+ local portrait=gui.AbsoluteSize.X<640
+ count.Position=UDim2.fromScale(.5,if portrait then .213 elseif hit.anvil then .132 else .205)
  count.Text=hit.n.." SMASHED"
  count.TextColor3=Color3.fromHSV(math.max(.025,.15-.015*hit.n),.87,1)
  count.Visible=hit.n>0
@@ -51,7 +52,7 @@ function Words.show(hit,reduced)
  end
  local function pose(scale,tilt)
   local size=math.min(if hit.anvil then .085 else .115,.064+.007*hit.n)
-  count.Size=UDim2.fromScale(.58*scale,size*scale)
+  count.Size=UDim2.fromScale(.58*scale,(if portrait then math.min(size,.085) else size)*scale)
   local screen=gui.AbsoluteSize
   slam.Size=UDim2.fromOffset(math.min(screen.X*.72,screen.Y*.57,470)*scale,screen.Y*.12*scale)
   slam.Rotation=tilt-3

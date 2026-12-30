@@ -11,7 +11,7 @@ gui.ResetOnSpawn=false
 gui.DisplayOrder=5
 gui.Parent=user:WaitForChild("PlayerGui")
 local style=require(F.Style)
-local navy,gold,cream,blue,red=style.ink,style.signal,style.paper,style.action,style.danger
+local navy,gold,cream=style.ink,style.signal,style.paper
 local color=Color3.fromHex
 local Tween=game:GetService("TweenService")
 local function pop(b,scale)
@@ -67,6 +67,20 @@ end
 local head=bar("Header",680,110,true)
 local title=tile(head,"Timer",navy,cream,52)
 edge(title,cream)
+local clock=Instance.new("Frame",title)
+clock.Name="Clock"
+clock.BackgroundColor3=color(gold)
+clock.BorderSizePixel=0
+clock.AnchorPoint=Vector2.new(1,.5)
+clock.Position=UDim2.new(0,-3,.5,0)
+Instance.new("UICorner",clock).CornerRadius=UDim.new(.5,0)
+for _,hand in {UDim2.fromScale(.12,.36),UDim2.fromScale(.29,.12)} do
+ local bar=Instance.new("Frame",clock)
+ bar.BorderSizePixel=0
+ bar.BackgroundColor3=color(navy)
+ bar.Size=hand
+ bar.Position=UDim2.fromScale(.44,.56-hand.Y.Scale)
+end
 local sub=tile(head,"Info",gold,navy,19)
 local cash=tile(head,"Credits",gold,navy,32)
 edge(cash,navy)
@@ -79,7 +93,7 @@ local scores=require(F.Standings)(gui,tile,style)
 local icons={117974697444581,118037544353299,94257214044435,99050481353721,132085198838334,95847248369246}
 local money=Instance.new("NumberValue")
 local function price()
- cash.Text="● "..math.round(money.Value)
+ cash.Text="¢ "..math.round(money.Value)
 end
 money.Changed:Connect(price)
 local amount,animation,second,round
@@ -89,6 +103,7 @@ return function(send,move)
   local m=M[key]
   local b=tile(build,key,m.color,navy,18,function() send(key) end)
   b.Text=""
+  b.UIPadding:Destroy()
   local icon=Instance.new("ImageLabel",b)
   icon.BackgroundTransparency=1
   icon.Image="rbxassetid://"..icons[i]
@@ -98,10 +113,20 @@ return function(send,move)
   caption.Position=UDim2.fromScale(0,.55)
   caption.Size=UDim2.fromScale(1,.45)
   caption.UIPadding:Destroy()
-  buttons[i]={b=b,pic=icon,text=caption,line=edge(b,navy)}
+  caption.Text=""
+  local name=tile(caption,key,navy,cream,16)
+  local cost=tile(caption,"Price",navy,cream,17)
+  for j,label in {name,cost} do
+   label.BackgroundTransparency=1
+   label.UIPadding:Destroy()
+   label.Position=UDim2.fromScale(.025,(j-1)*.5)
+   label.Size=UDim2.fromScale(.95,.5)
+  end
+  buttons[i]={b=b,pic=icon,text=caption,name=name,cost=cost,line=edge(b,navy)}
  end
  for i,key in {"Undo","Reset","Ready"} do
   local b=tile(build,key,if i==3 then gold else navy,if i==3 then navy else cream,if i==3 then 34 else 19,function() send(key) end)
+  b.UICorner.CornerRadius=UDim.new(0,16)
   b.Text=if i==3 then "READY!" else string.upper(key)
   edge(b,if i==3 then navy else cream)
  end
@@ -115,7 +140,7 @@ return function(send,move)
   local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
   if w<1 or h<1 then return end
   local narrow,short=w<640,h<510
-  collection(s,short)
+
   local phase=s.phase
   local fall=phase=="DROP" or phase=="RESOLUTION"
   local reveal=phase=="OBJECT_REVEAL" or phase=="COUNTDOWN"
@@ -124,13 +149,14 @@ return function(send,move)
    if r.id==user.UserId then mine=r end
    if r.id==target then watch=r end
   end
-  local building=phase=="BUILDING" and mine~=nil and not mine.ready
+  local building=phase=="BUILDING" and mine~=nil and not mine.ready and not gui.Collection.Visible
   local entering=building and not build.Visible
   build.Visible=building
+  collection(s,short)
   head.Visible=not fall and not gui.Collection.Visible
   nav.Visible=not building and #s.rows>0 and not gui.Collection.Visible
   nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,44)
-  nav.Position=UDim2.new(if short then .24 else .5,0,1,-8)
+  nav.Position=UDim2.new(if short then .26 else .5,0,1,-8)
   nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
   watching.Visible=not fall and not reveal
   watching.Size=UDim2.new(1,-5,0,24)
@@ -145,19 +171,23 @@ return function(send,move)
   cash.Visible=building
   info.Visible=building
   sub.Visible=not building
-  local tw=if narrow then math.min(w-284,112) elseif short then 116 else 152
+  local tw=if narrow then math.clamp(w-284,74,112) elseif short then 116 else 152
   local th=if short then 48 else 58
+  clock.Visible=building
+  local dial=math.floor(tw*.24)
+  clock.Size=UDim2.fromOffset(dial,dial)
+  title.UIPadding.PaddingLeft=UDim.new(0,if building then dial+9 else 4)
   at(title,cx-tw/2,6,tw,th)
   if building then
    local stack,rules=mine.stack,s.rules
    local left=rules.budget-tower.cost(stack)
-   title.Text="◷ "..secs
+   title.Text=tostring(secs)
    title.TextColor3=color(if secs<=3 then gold else cream)
    if secs<=3 and second~=secs then pop(title,1.09) end
    second=secs
    if narrow then
-    at(cash,cx-52,71,104,42)
-    at(info,cx+w/2-116,71,104,42)
+    at(cash,cx-48,73,96,42)
+    at(info,cx+w/2-109,72,99,42)
    else
     at(cash,cx+tw/2+10,10,if short then 101 else 132,th-8)
     at(info,cx-tw/2-116,10,106,th-8)
@@ -173,9 +203,9 @@ return function(send,move)
     amount,round=left,s.round
    end
    local bh=if short then 68 elseif narrow then 88 else 110
-   local bw=math.min(w-12,if short then w-300 else 740)
+   local bw=math.min(w-12,if short then math.max(318,w-318) else 740)
    build.Size=UDim2.fromOffset(bw,bh+60)
-   build.Visible=not gui.Collection.Visible
+
    for i,item in buttons do
     local key=M.Order[i]
     local m=M[key]
@@ -187,22 +217,25 @@ return function(send,move)
     b.Interactable=not locked
     b.BackgroundColor3=color(if locked then cream else m.color)
     item.pic.ImageTransparency=if locked then .65 else 0
-    item.text.Text=key.."\n"..(if full then "– " elseif locked then "× " else "● ")..m.cost
+    item.cost.Text=(if locked then "× " else "¢ ")..m.cost
     item.text.BackgroundColor3=color(if selected then gold else navy)
-    item.text.TextColor3=color(if selected then navy else cream)
+    item.name.TextColor3=color(if selected then navy else cream)
+    item.cost.TextColor3=color(if selected or locked then navy else gold)
+    if locked then item.text.BackgroundColor3=color(cream) item.name.TextColor3=color(navy) end
     item.line.Color=color(if selected then gold else navy)
     item.line.Thickness=if selected then 4 else 2
    end
    at(build.Undo,5,bh+12,bw*.23-10,44)
    at(build.Reset,bw*.23+5,bh+12,bw*.23-10,44)
    at(build.Ready,bw*.46+5,bh+9,bw*.54-10,49)
-   if entering then pop(build.Ready,.7) end
+   if entering then pop(build.Ready,.76) end
    return
   end
   sub.BackgroundColor3=color(gold)
   sub.TextColor3=color(navy)
-  local wide=math.min(w-296,if short then 288 else 420)
+  local wide=math.min(w-318,if short then 254 else 420)
   if narrow then wide=w-26 end
+  if reveal and short then wide=math.min(wide,w-2*math.clamp(w*.36+18,173,270)) end
   at(title,cx-wide/2,if narrow then 74 else 4,wide,if short then 38 else 46)
   at(sub,cx-wide/2,if narrow then 124 elseif short then 46 else 54,wide,28)
   if phase=="BUILDING" then

@@ -3,9 +3,9 @@ local Hints={}
 local user=game.Players.LocalPlayer
 local Budget=require(script.Parent.Materials).Budget
 local TEXT={
- "Tap a material to add a floor",
+ "Tap a material to stack floors • Tap here to skip",
  "Stronger floors cost more. You have "..Budget.." credits",
- "Press READY when done",
+ "READY locks your tower • Survive for extra XP",
 }
 local DELAY=4
 local navy,gold,cream=Color3.fromHex("20344B"),Color3.fromHex("FFC83D"),Color3.fromHex("F5F0E6")
@@ -54,10 +54,11 @@ local function ensure(gui)
  local stroke=Instance.new("UIStroke",card)
  stroke.Color=gold
  stroke.Thickness=2
- card.Activated:Connect(advance)
+ card.Activated:Connect(finish)
 end
 function Hints.show(state,gui)
  if seen then return end
+ if state.profile and state.profile.rounds>0 then return finish() end
  local active=false
  for _,r in state.rows or {} do
   if r.id==user.UserId and not r.ready then active=true end
@@ -66,7 +67,7 @@ function Hints.show(state,gui)
  if started and not building then return finish() end
  if building and not started then
   started=true
-  TEXT[2]="Stronger floors cost more. You have "..(state.rules and state.rules.budget or Budget).." credits" -- DA-039 round budget
+  TEXT[2]=(state.rules and state.rules.name or "STANDARD").." • "..(state.rules and state.rules.budget or Budget).." credits • "..(state.rules and state.rules.limit or 8).." floors" -- DA-039 round budget
   ensure(gui)
   showAt(1)
  end

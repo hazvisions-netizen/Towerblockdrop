@@ -154,12 +154,24 @@ end
 player:GetAttributeChangedSignal("ReducedMotion"):Connect(applyMotion)
 
 -- DA-089 animated toy-block logo (MenuLogo) with a gentle bob
-local logoBox=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.16),Size=UDim2.new(.92,0,.24,0),BackgroundTransparency=1},hub)
-new("UISizeConstraint",{MaxSize=Vector2.new(620,180)},logoBox)
+-- Logo and buttons form one centred stack (fixed gap on any screen); it scales down if the screen is too short
+local stack=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.new(.92,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1},hub)
+new("UISizeConstraint",{MaxSize=Vector2.new(620,math.huge)},stack)
+new("UIListLayout",{Padding=UDim.new(0,24),HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},stack)
+local fit=new("UIScale",{},stack)
+local function fitStack()
+ local h=stack.AbsoluteSize.Y/fit.Scale
+ if h>0 then fit.Scale=math.clamp((gui.AbsoluteSize.Y-24)/h,.5,1) end
+end
+stack:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitStack)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitStack)
+local logoSlot=new("Frame",{Size=UDim2.new(1,0,0,170),BackgroundTransparency=1,LayoutOrder=1},stack)
+new("UIAspectRatioConstraint",{AspectRatio=3.4,DominantAxis=Enum.DominantAxis.Width},logoSlot)
+local logoBox=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},logoSlot)
 require(F:WaitForChild("MenuLogo"))(logoBox,S.font)
-loop(logoBox,1.8,{Position=UDim2.new(.5,0,.16,-8)})
+loop(logoBox,1.8,{Position=UDim2.fromOffset(0,-8)})
 
-local column=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.62),Size=UDim2.new(.92,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1},hub)
+local column=new("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=2},stack)
 new("UISizeConstraint",{MaxSize=Vector2.new(560,math.huge)},column)
 new("UIListLayout",{Padding=UDim.new(0,16),HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},column)
 
@@ -193,7 +205,10 @@ radius(menuBtn,UDim.new(0,28))
 local fade
 local function fadeHub(show,t)
  if fade then fade:Cancel() end
+ -- DA-099: the veil gui is switched off entirely once faded out, so nothing can dim gameplay after PLAY
+ if show then veilGui.Enabled=true end
  fade=tween(backdrop,t,{BackgroundTransparency=if show then 0 else 1})
+ if not show then fade.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed then veilGui.Enabled=false end end) end
  if show and not reduced() then
   hubScale.Scale=.96
   tween(hubScale,t,{Scale=1})

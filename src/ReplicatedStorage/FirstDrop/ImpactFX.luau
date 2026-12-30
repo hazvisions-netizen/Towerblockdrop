@@ -15,12 +15,13 @@ local FX={}
 local lastRing={}
 local materials={
  Wood={Color3.fromRGB(239,161,83),Enum.Material.Wood},
+ Bamboo={Color3.fromRGB(143,209,107),Enum.Material.Wood},
  Brick={Color3.fromRGB(228,92,66),Enum.Material.Brick},
  Rubber={Color3.fromRGB(56,214,179),Enum.Material.SmoothPlastic},
  Concrete={Color3.fromRGB(218,212,198),Enum.Material.Concrete},
  Steel={Color3.fromRGB(231,174,65),Enum.Material.Metal},
 }
-local spreads={3.4,7.8,5.2}
+local spreads={3.4,7.8,5.2,4.1}
 
 local function randomFor(origin,material,objectId,broken)
  local key=0
@@ -93,7 +94,7 @@ function FX.burst(origin,material,objectId,broken,reduced)
  if typeof(origin)~="Vector3" then return end
  local spec=materials[material]
  if not spec then return end
- objectId=math.clamp(tonumber(objectId) or 1,1,3)
+ objectId=math.clamp(tonumber(objectId) or 1,1,4)
  local random=randomFor(origin,material,objectId,broken)
  local spread=spreads[objectId]
  local accent=spec[1]
@@ -105,7 +106,7 @@ function FX.burst(origin,material,objectId,broken,reduced)
   ring(origin,accent,spread*(if objectId==2 then 1.45 else 1.05),reduced)
  end
 
- local amount=if reduced then 1 elseif broken then 6 else 3
+ local amount=if reduced then 1 elseif broken then (if objectId==2 then 8 elseif objectId==3 or objectId==4 then 4 else 6) else (if objectId==2 then 4 else 3)
  if material=="Rubber" then
   local squash=piece(origin+Vector3.new(0,.11,0),Vector3.new(5,.4,5),accent,Enum.Material.SmoothPlastic,Enum.PartType.Ball)
   if squash then
@@ -133,23 +134,23 @@ function FX.burst(origin,material,objectId,broken,reduced)
   local size,color,kind
   local duration=.28+random()*.1
 
-  if material=="Wood" then
+ if material=="Wood" or material=="Bamboo" then
    size=Vector3.new(.075,.52+random()*.3,.075)
    color=spec[1]
    kind=spec[2]
-   if objectId==3 then duration=.21 end
+  if objectId==3 or objectId==4 then duration=.21 end
   elseif material=="Brick" then
    size=Vector3.new(.18+random()*.1,.14+random()*.08,.16+random()*.1)
    color=spec[1]
    kind=spec[2]
-   if objectId==3 then destination=origin+dir*(radius*.55)+Vector3.new(0,.1,0) end
+  if objectId==3 or objectId==4 then destination=origin+dir*(radius*.55)+Vector3.new(0,.1,0) end
   elseif material=="Concrete" then
    size=Vector3.new(.23+random()*.13,.18+random()*.1,.2+random()*.12)
    color=spec[1]
    kind=spec[2]
    destination=origin+dir*radius+Vector3.new(0,.1+random()*.17,0)
    duration=.34+random()*.1
-  elseif material=="Steel" then
+ elseif material=="Steel" then
    size=Vector3.new(.045,.27+random()*.14,.045)
    color=Color3.fromRGB(255,204,102)
    kind=Enum.Material.Neon
@@ -162,20 +163,38 @@ function FX.burst(origin,material,objectId,broken,reduced)
    destination=origin+dir*(radius*.7)+Vector3.new(0,.18,0)
   end
 
-  size*=({1.1,1.55,2.4})[objectId]
-  if objectId==2 then destination+=Vector3.new(dir.X*2,0,0) end
+  size*=({1.1,1.55,2.4,1.85})[objectId]
+  if objectId==2 then
+   destination+=Vector3.new(dir.X*2,0,0)
+   start+=Vector3.new(dir.X*1.4,0,0)
+  elseif objectId==3 then
+   start+=Vector3.new(0,.28,0)
+  elseif objectId==4 then
+   start+=Vector3.new(0,.12,0)
+  end
   local rot=CFrame.Angles(random()*.25,angle,random()*.35)
-  local p=piece(start,size,color,kind,Enum.PartType.Block,rot)
+  local shape=if material=="Bamboo" then Enum.PartType.Cylinder elseif i%2==0 then Enum.PartType.Wedge else Enum.PartType.Block
+  local p=piece(start,size,color,kind,shape,rot)
   local targetRotation=if material=="Wood" or material=="Steel" then rot*CFrame.Angles(.3,0,.24) else rot
-  fade(p,CFrame.new(destination)*targetRotation,size*.2,duration)
+  if p and broken and not reduced then
+   local arc=TweenService:Create(p,TweenInfo.new(duration*.55,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+    CFrame=CFrame.new(start:Lerp(destination,.65)+Vector3.new(0,1.2+random()*1.5,0))*targetRotation
+   })
+   arc.Completed:Once(function()
+    if p.Parent then fade(p,CFrame.new(destination-Vector3.new(0,3,0))*targetRotation,size*.5,duration,Enum.EasingStyle.Linear) end
+   end)
+   arc:Play()
+  else
+   fade(p,CFrame.new(destination)*targetRotation,size*.2,duration)
+  end
  end
 
- if material=="Brick" or material=="Concrete" then
+ if material=="Brick" or material=="Concrete" or material=="Bamboo" then
   local tint=if material=="Brick" then Color3.fromRGB(220,151,123) else Color3.fromRGB(196,191,181)
   dust(origin,tint,random,reduced)
  end
 
- if broken and material=="Steel" and not reduced then
+ if broken and (material=="Steel" or material=="Concrete") and not reduced then
   for i=1,2 do
    local angle=random()*math.pi*2
    local dir=direction(angle)

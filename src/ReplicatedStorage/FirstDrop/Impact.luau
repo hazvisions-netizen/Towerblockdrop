@@ -24,7 +24,7 @@ function I.volumeStep()
  I.volume=if I.volume==0 then .35 elseif I.volume==.35 then .65 elseif I.volume==.65 then 1 else 0
  for _,s in sounds do s.Volume=(s:GetAttribute("Gain") or 0)*I.volume end
 end
-local tones={Wood={"snap",.8},Brick={"snap",1.65},Rubber={"spring",1.25},Concrete={"boom",1.35},Steel={"tick",.59}}
+local tones={Bamboo={"snap",1.48},Wood={"snap",.8},Brick={"snap",1.65},Rubber={"spring",1.25},Concrete={"boom",1.35},Steel={"tick",.59}}
 local phase,tickNumber,round
 local emitted,settled={},{}
 local function reset()
@@ -49,8 +49,8 @@ function I.step(s,target,plots,uid)
    for _,r in s.rows do
     if r.id~=uid then continue end
     if r.hit.alive==0 then play("thud",.63,.52)
-    elseif r.rank==1 then play("spring",1.35,.45)
-     task.delay(.19,function() if phase=="RESULTS" and round==s.round then play("tick",1.8,.58) end end)
+    elseif r.rank==1 then play("spring",1.16,.58)
+     task.delay(.19,function() if phase=="RESULTS" and round==s.round then play("tick",1.88,.74) end end)
     else play("tick",1.22,.48) end
    end
   end
@@ -78,14 +78,14 @@ function I.step(s,target,plots,uid)
   local h=n-layer
   local material=r.stack[h]
   local broken=h>r.hit.alive
-  if material and (target==0 or target==r.id) then
+  if material and (target==0 or target==r.id or (not I.reduced and layer==0)) then
    FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced)
   end
   if r.id~=audible then continue end
   if layer==0 then
-   play("thud",({1.22,.91,.62})[s.object],.85)
+   play("thud",({1.32,.86,.56,.72})[s.object],.85)
    if s.object==2 then play("spring",.66,.4) end
-   if s.object==3 then play("boom",.79,.43) end
+   if s.object==3 then play("boom",.68,.55) elseif s.object==4 then play("tick",.48,.56) end
   end
   if material then
    local tone=tones[material]
@@ -107,9 +107,9 @@ function I.frame(s,r,origin,screen)
  local y=roof+15*(1-math.clamp(t/1.17,0,1)^2)
  local zoom=math.clamp((t+.06)/1.23,0,1)
  local objectView=s.phase=="OBJECT_REVEAL"
- local framing=if objectView then .83 else .62
+ local framing=if objectView then .83 elseif s.phase=="RESULTS" then .54 else .62
  local pad=if short then 1.54 else 1.76
- local d=math.max(24,23/aspect,(y+8)*pad)
+ local d=math.max(29,25/aspect,(y+10)*pad)
  if objectView then
   local progress=math.clamp((workspace:GetServerTimeNow()-s.start)/3,0,1)
   d=math.max(32,23/aspect,(top+21)*1.15)*(1-.08*progress)
@@ -118,10 +118,14 @@ function I.frame(s,r,origin,screen)
   d=math.max(27,23/aspect,(top+24)*pad)
   y=top+15 framing=.59
  end
+ if aspect<.85 and not I.reduced then
+  d=math.max(d,(y+10)*2.15)
+  framing=if objectView then .83 else .66
+ end
  local focus=origin+V(0,y*framing+1.5+(if short then .5 else 0),0)
  local delta=V(.18,.23+(if I.reduced then 0 else .09*zoom),1)*d
  if not I.reduced and age>=0 and age<.34 then
-  local k=({.27,.17,.45})[s.object]*(1-age/.34)^2
+  local k=({.3,.15,.62,.42})[s.object]*(1-age/.34)^2
   delta+=V(math.sin(age*89),math.cos(age*69),0)*k
  end
  return focus,delta
@@ -131,7 +135,9 @@ function I.result(s,r,secs)
  for _,row in s.rows do
   if row.rank==1 and row.hit.alive>0 then
    local n=row.hit.alive
-   lead=s.winners.."  •  "..n..(if n==1 then " FLOOR" else " FLOORS")
+   local names=s.winners
+   if #names>27 then names=#string.split(names," + ").." winners" end
+   lead=names.."  •  "..n..(if n==1 then " FLOOR" else " FLOORS")
    break
   end
  end
@@ -139,9 +145,9 @@ function I.result(s,r,secs)
  if r then
   local n=r.hit.alive
   local count=n..(if n==1 then " floor" else " floors")
-  if n==0 then status="WIPED OUT!  •  0 floors"
-  elseif r.rank==1 then status="YOU WON!  +1 ★"
-  elseif n*2<=#r.stack then status="Still standing!  •  "..count.."  #"..r.rank
+  if n==0 then status="Pancaked!  0 floors"
+  elseif r.rank==1 then status="VICTORY!  +1 ★"
+  elseif n*2<=#r.stack then status="Held on!  •  "..count.."  #"..r.rank
   else status="#"..r.rank.."  •  "..count.."  •  "..r.hit.hp.." HP" end
  end
  return lead,status.."   /   Next "..secs.."s"

@@ -82,7 +82,7 @@ return function(send,move)
   local compact=gui.AbsoluteSize.Y<510
   head.AnchorPoint=Vector2.new(if compact then 0 else .5,0)
   head.Position=UDim2.new(if compact then 0 else .5,if compact then 6 else 0,4/1000,3)
-  head.Size=UDim2.new(if compact then .39 else 1,-10,0,88)
+  head.Size=UDim2.new(if compact then (if s.phase=="RESULTS" then .69 else .39) else 1,-10,0,88)
   for i,b in {volume,motion} do
    b.Position=if compact then UDim2.new(1,-6,0,4+(i-1)*47) else UDim2.new(1,-6-(i-1)*102,0,86)
   end
@@ -96,6 +96,8 @@ return function(send,move)
   local viewing=if watch then watch.name else "All bays"
   build.Visible=phase=="BUILDING" and mine~=nil and not mine.ready
   nav.Visible=not build.Visible and #s.rows>0
+  watching.Size=UDim2.new(.88,-6,0,25)
+  watching.Position=UDim2.new(.06,3,0,-29)
   watching.Visible=phase~="DROP" and phase~="RESOLUTION"
   watching.Text=if watch==nil then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..watch.name
   nav.ARENA.Text=if not watch and mine then "MY TOWER" else "ARENA"
@@ -125,11 +127,12 @@ return function(send,move)
   elseif phase=="RESULTS" then
    title.Text,sub.Text=impact.result(s,mine,secs)
    if s.winners~="" then
-    title.Text="WIN  •  "..title.Text
+    title.Text=(if s.winners:find(" + ",1,true) then "TIE" else "WIN").."  •  "..title.Text
     title.BackgroundColor3=color(gold)
     title.TextColor3=color(navy)
     sub.BackgroundColor3=color(navy)
     sub.TextColor3=color(cream)
+    if mine and mine.rank==1 and mine.hit.alive>0 then sub.TextColor3=color(gold) end
    end
   else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
   if compact then

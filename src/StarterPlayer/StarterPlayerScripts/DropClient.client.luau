@@ -9,7 +9,12 @@ local plots=require(F.Plots)
 local lighting=game:GetService("Lighting")
 lighting.ClockTime=14
 lighting.Brightness=2.7
-lighting.Ambient=Color3.fromRGB(108,110,133)
+lighting.Ambient=Color3.fromRGB(102,107,133)
+lighting.OutdoorAmbient=Color3.fromRGB(143,148,167)
+lighting.GlobalShadows=true
+lighting.ShadowSoftness=.48
+lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
+local decorate=require(F:WaitForChild("YardDetail"))
 local state
 local draw=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
@@ -30,6 +35,7 @@ signal.OnClientEvent:Connect(function(nextState)
  state=nextState
  if fresh then restore() end
  effects.update(state)
+ decorate(state,me.UserId)
  draw(state,view.target)
  hints.show(state,game.Players.LocalPlayer:WaitForChild("PlayerGui"))
 end)

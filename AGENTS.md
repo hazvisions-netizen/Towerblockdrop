@@ -23,4 +23,12 @@ During V0.1 only physics_gameplay is eligible. Keep the other three dormant unti
 
 Give each specialist one narrow deliverable, exclusive edit boundaries and a clear acceptance check. Keep shared interfaces with the lead. Avoid duplicate implementation and repeated independent audits. Use the lowest suitable available model and reasoning effort. Reassess the configured defaults only when availability or task complexity warrants it.
 
+## Token efficiency
+
+- Prefer cheap subagents. Hand narrow, well-defined work such as searches, file lookups, boilerplate, register checks and log reading to the lightest capable model, for example Claude Haiku or an equivalent small or mini Codex model, at low reasoning effort. Reserve larger models for architecture, integration and hard debugging.
+- Brief each subagent fully so it does not need to explore. Ask for short, structured results, not narration.
+- Use the ponytail skill at ultra level at all times: make the smallest change that fully solves the task and keep code and replies minimal.
+- Use the ADHD skill to keep responses short and sweet: lead with the outcome, use bullets, skip filler. Where a tool has no such skill, follow this rule anyway.
+- Do not re-read unchanged files, repeat searches or rerun checks without a relevant change.
+
 Preserve approved systems unless explicitly instructed otherwise. Avoid speculative redesign and open-ended refinement. Run targeted tests against the changed behaviour and stop when acceptance criteria are met. Report completed work, blockers and known limitations concisely.

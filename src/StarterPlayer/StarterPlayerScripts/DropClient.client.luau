@@ -21,6 +21,15 @@ local draw=require(F:WaitForChild("HUD"))(function(key)
 end,function(delta)
  if state then view.move(state,delta) view.apply(state,true) end
 end)
+local function watchGear(player)
+ for _,key in {"DropBadge","DropTrim","DropBurst"} do
+  player:GetAttributeChangedSignal(key):Connect(function()
+   if state then decorate(state,me.UserId) end
+  end)
+ end
+end
+game.Players.PlayerAdded:Connect(watchGear)
+for _,player in game.Players:GetPlayers() do watchGear(player) end
 local function restore()
  view.target=0
  if state then

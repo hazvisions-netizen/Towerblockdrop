@@ -53,7 +53,7 @@ local buttons={}
 return function(send,move)
  for i,key in M.Order do
   local m=M[key]
-  local b=place(tile(build,key,m.color,navy,20,function() send(key) end),(i-1)/5,0,.2,56)
+  local b=place(tile(build,key,m.color,navy,20,function() send(key) end),(i-1)/#M.Order,0,1/#M.Order,56)
   b.Text=key.."\n"..m.icon.."  "..m.cost
   buttons[key]=b
  end

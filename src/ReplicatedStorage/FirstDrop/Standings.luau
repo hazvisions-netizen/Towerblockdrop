@@ -21,12 +21,14 @@ return function(gui,tile,style)
    label:FindFirstChildOfClass("UIPadding"):Destroy()
    label.Position=UDim2.fromScale(x,0)
    label.Size=UDim2.fromScale(w,1)
-   label.TextWrapped=false
+   label.TextScaled=false
+   label.TextSize=15
+   label.TextTruncate=Enum.TextTruncate.AtEnd
    if j==2 then label.TextXAlignment=Enum.TextXAlignment.Left end
    x+=w
   end
  end
- local previous,small,lastHeight
+ local previous,small,lastHeight,previousBeat
  return function(s,compact)
   local width=gui.AbsoluteSize.X
   local phone=compact or width<940
@@ -40,11 +42,13 @@ return function(gui,tile,style)
   toggle.Size=UDim2.fromOffset(if phone then 100 else 108,44)
   board.Visible=toggle.Visible and open
   if not board.Visible then previous=nil return end
-  local h=if compact then math.clamp(math.floor((gui.AbsoluteSize.Y-80)/7),16,26) else 28
-  board.Size=UDim2.fromOffset(if compact then 210 else math.min(280,width-12),h*(#s.rows+1))
+  local h=if compact then math.clamp(math.floor((gui.AbsoluteSize.Y-194)/7),16,24) else 28
+  board.Size=UDim2.fromOffset(if compact then 226 else math.min(280,width-12),h*(#s.rows+1))
   board.AnchorPoint=Vector2.new(if phone then 0 else 1,0)
-  board.Position=if compact then UDim2.fromOffset(110,y) else UDim2.new(if phone then 0 else 1,if phone then 6 else -6,0,y+46)
-  if previous==s and lastHeight==h and not final and not falling then return end
+  board.Position=if compact then UDim2.fromOffset(110,y+6) else UDim2.new(if phone then 0 else 1,if phone then 6 else -6,0,y+46)
+  local beat=if falling and s.drop then math.max(0,math.floor((workspace:GetServerTimeNow()-s.drop-1.17)/.34)+1) else 0
+  if previous==s and lastHeight==h and previousBeat==beat and not final then return end
+  previousBeat=beat
   lastHeight=h
   previous=s
   local rows=table.clone(s.rows)
@@ -66,17 +70,16 @@ return function(gui,tile,style)
     local alive=n
     if final then alive=r.hit.alive
     elseif falling and s.drop and r.hit then
-     local age=workspace:GetServerTimeNow()-s.drop-1.17
-     alive=math.max(r.hit.alive,n-math.max(0,math.floor(age/.34)+1))
+     alive=math.max(r.hit.alive,n-beat)
     end
     local player=players:GetPlayerByUserId(r.id)
     local wins=r.sessionWins or (player and player:GetAttribute("DropWins"))
     local name=r.name
-    if utf8.len(name)>10 then name=name:sub(1,utf8.offset(name,10)-1).."…" end
     fields={if final and alive>0 then tostring(r.rank) else "–",if mine then "YOU" else name,tostring(n),tostring(alive),tostring(wins or "–")}
    end
    for j,value in fields do
     local label=line["Col"..j]
+    label.TextSize=if compact then 13 else 16
     label.Text=value
     label.TextColor3=color(if mine then style.ink elseif i==0 or (final and r.rank<=3 and r.hit.alive>0 and j==1) then style.signal else style.paper)
    end

@@ -98,7 +98,7 @@ return function(send,move)
   collection(s,compact)
   standings(s,compact)
   settings()
-  local narrow=gui.AbsoluteSize.X<820
+  local narrow=gui.AbsoluteSize.X<820 or compact
   head.AnchorPoint=Vector2.new(if narrow then 0 else .5,0)
   head.Position=if narrow then UDim2.fromOffset(134,4) else UDim2.new(.5,0,0,4)
   head.Size=UDim2.new(1,if narrow then (if compact then -242 else -140) else -10,0,88)
@@ -157,7 +157,7 @@ return function(send,move)
     lastResult=s.round
     if not impact.reduced then
      resultScale.Scale=.87
-     game.TweenService:Create(resultScale,TweenInfo.new(.32,Enum.EasingStyle.Back),{Scale=1}):Play()
+     game.TweenService:Create(resultScale,TweenInfo.new(.32,Enum.EasingStyle.Quad),{Scale=1}):Play()
     end
    end
    local p=s.profile

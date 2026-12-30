@@ -63,6 +63,7 @@ function I.step(s,target,plots,uid)
   local count=math.ceil(s.deadline-now)
   if count>0 and count~=tickNumber then tickNumber=count play("tick",1.65-.22*count,.58) end
  end
+ FX.watch(if phase=="DROP" then target else nil)
  if phase~="DROP" or dt<1.17 then return end
  if sounds.air.IsPlaying then sounds.air:Stop() end
  local layer=math.floor((dt-1.17)/.34)
@@ -82,8 +83,9 @@ function I.step(s,target,plots,uid)
   local h=n-layer
   local material=r.stack[h]
   local broken=h>r.hit.alive
-  if material and (target==0 or target==r.id or (not I.reduced and layer==0)) then
-   FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced)
+  if material then
+   FX.burst(plots[r.plot]+V(0,h*4,0),material,s.object,broken,I.reduced,
+    layer+1,r.hit.alive,r.id,math.max(0,h-r.hit.alive-1))
   end
   if r.id~=audible then continue end
   if layer==0 then

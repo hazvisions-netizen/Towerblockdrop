@@ -8,7 +8,7 @@ local F=script.Parent
 local models=require(F:WaitForChild("Models"))
 local V=Vector3.new
 local KEYS={"Brick","Wood","Steel","Bamboo"}
-local SPOT=V(0,6,20) -- clear yard floor in front of the six bays (pad top height, like the bays)
+local SPOT=V(0,6,12.6) -- open floor between the bays and the crowd platform (DA-127), pad top height like the bays
 local B={}
 local running,gen,folder,blur,angle=false,0,nil,nil,0
 local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion")==true end

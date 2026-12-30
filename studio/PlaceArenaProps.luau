@@ -8,7 +8,7 @@ props.Name="Props"
 local MESH={
  traffic_cone={id="rbxassetid://100791112643131",size=Vector3.new(2,2.38,2),color="E45C42",at={{-76,14},{-76,-12},{76,14},{76,-12}}},
  crate_stack={id="rbxassetid://104189960418284",size=Vector3.new(7.5,6.5,6),color="EFA153",at={{-62,28},{62,-28}}},
- jersey_barrier={id="rbxassetid://130538382880094",size=Vector3.new(10,2.5,2.25),color="FFC83D",at={{-24,30},{24,30}}},
+ jersey_barrier={id="rbxassetid://130538382880094",size=Vector3.new(10,2.5,2.25),color="FFC83D",at={{-24,38.6},{24,38.6}}},
 }
 local DECK_TOP=4
 local AssetService=game:GetService("AssetService")

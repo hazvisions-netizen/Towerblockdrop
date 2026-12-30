@@ -63,31 +63,41 @@ end
 local function wrap(b) return b.Parent end
 local function radius(b,u)
  b:FindFirstChildOfClass("UICorner").CornerRadius=u
- b.Parent:FindFirstChild("Shadow"):FindFirstChildOfClass("UICorner").CornerRadius=u
+ for _,n in {"Shadow","Base"} do b.Parent:FindFirstChild(n):FindFirstChildOfClass("UICorner").CornerRadius=u end
  local s=b:FindFirstChild("Sheen")
  if s then s:FindFirstChildOfClass("UICorner").CornerRadius=u end
 end
+-- Raised 3D key: soft shadow, a darker same-colour base (the lip) and the face on top.
+-- Hover lifts the face, press pushes it down onto the base.
+local LIP=6
 local function button(parent,text,bg,fg,max)
  local w=new("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,0,52)},parent)
  local sh=shadowOf(w,16)
- local b=new("TextButton",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.fromScale(1,1),BackgroundColor3=bg,TextColor3=fg,Font=S.font,Text=text,TextScaled=true,AutoButtonColor=false,Selectable=true,ZIndex=2},w)
+ sh.AnchorPoint=Vector2.new(.5,0)
+ sh.Size=UDim2.new(1,2,1,-LIP)
+ sh.Position=UDim2.new(.5,0,0,LIP+5)
+ sh.BackgroundTransparency=.65
+ local base=new("Frame",{Name="Base",AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,LIP),Size=UDim2.new(1,0,1,-LIP),BackgroundColor3=bg:Lerp(Color3.new(0,0,0),.38),BorderSizePixel=0,ZIndex=1},w)
+ corner(base,16) stroke(base)
+ local b=new("TextButton",{AnchorPoint=Vector2.new(.5,0),Position=UDim2.new(.5,0,0,0),Size=UDim2.new(1,0,1,-LIP),BackgroundColor3=bg,TextColor3=fg,Font=S.font,Text=text,TextScaled=true,AutoButtonColor=false,Selectable=true,ZIndex=2},w)
  corner(b,16) stroke(b) cap(b,max or 28) sheen(b)
+ new("UIPadding",{PaddingTop=UDim.new(0,4),PaddingBottom=UDim.new(0,4),PaddingLeft=UDim.new(0,8),PaddingRight=UDim.new(0,8)},b)
  local sc=new("UIScale",{},b)
  local hovered,pressed=false,false
  local running={}
- local function anim(key,obj,goal)
+ local function anim(key,obj,goal,t)
   if running[key] then running[key]:Cancel() end
-  local tw=TweenService:Create(obj,TweenInfo.new(.16,Enum.EasingStyle.Back,Enum.EasingDirection.Out),goal)
+  local tw=TweenService:Create(obj,TweenInfo.new(t or .14,Enum.EasingStyle.Quint,Enum.EasingDirection.Out),goal)
   running[key]=tw
   tw:Play()
  end
  local function render()
-  if running.color then running.color:Cancel() end
-  running.color=tween(b,.15,{BackgroundColor3=if hovered then bg:Lerp(Color3.new(1,1,1),.14) else bg})
+  anim("color",b,{BackgroundColor3=if hovered then bg:Lerp(Color3.new(1,1,1),.12) else bg},.12)
   if reduced() then return end
-  anim("scale",sc,{Scale=if pressed then .93 elseif hovered then 1.06 else 1})
-  anim("lift",b,{Position=UDim2.new(.5,0,.5,if hovered and not pressed then -3 else 0)})
-  anim("shadow",sh,{Position=UDim2.new(.5,0,.5,if pressed then 3 elseif hovered then 10 else 6),BackgroundTransparency=if pressed then .7 elseif hovered then .42 else .55})
+  local t=if pressed then .07 else .16
+  anim("scale",sc,{Scale=if pressed then .98 elseif hovered then 1.03 else 1},t)
+  anim("lift",b,{Position=UDim2.new(.5,0,0,if pressed then LIP-1 elseif hovered then -2 else 0)},t)
+  anim("shadow",sh,{BackgroundTransparency=if pressed then .8 elseif hovered then .55 else .65},t)
  end
  b.MouseEnter:Connect(function() if b.Active then hovered=true UISounds.hover() render() end end)
  b.SelectionGained:Connect(function() hovered=true UISounds.hover() render() end)
@@ -121,12 +131,13 @@ end)
 local function getState() return latest end
 
 local gui=new("ScreenGui",{Name="MainMenu",ResetOnSpawn=false,IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,DisplayOrder=20,ZIndexBehavior=Enum.ZIndexBehavior.Sibling},player:WaitForChild("PlayerGui"))
-local hub=new("CanvasGroup",{Name="Hub",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
+-- Plain Frames, not CanvasGroups: CanvasGroups render to a texture, which blurs text and re-renders every animated frame
+local hub=new("Frame",{Name="Hub",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
+local hubScale=new("UIScale",{},hub)
 -- DA-089: the live blurred arena (MenuBackdrop) shows through; a soft navy veil, darker at top and bottom, keeps text readable
 -- The veil gets its own full-screen gui (no safe insets) so it also covers the top bar strip.
 local veilGui=new("ScreenGui",{Name="MenuVeil",ResetOnSpawn=false,IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.None,DisplayOrder=19},player.PlayerGui)
-local veil=new("CanvasGroup",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},veilGui)
-local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=S.ink,BackgroundTransparency=0,BorderSizePixel=0},veil)
+local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=S.ink,BackgroundTransparency=0,BorderSizePixel=0},veilGui)
 new("UIGradient",{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.35),NumberSequenceKeypoint.new(.45,.82),NumberSequenceKeypoint.new(1,.45)})},backdrop)
 
 -- Looping tweens pause while ReducedMotion is on
@@ -143,12 +154,24 @@ end
 player:GetAttributeChangedSignal("ReducedMotion"):Connect(applyMotion)
 
 -- DA-089 animated toy-block logo (MenuLogo) with a gentle bob
-local logoBox=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.16),Size=UDim2.new(.92,0,.24,0),BackgroundTransparency=1},hub)
-new("UISizeConstraint",{MaxSize=Vector2.new(620,180)},logoBox)
+-- Logo and buttons form one centred stack (fixed gap on any screen); it scales down if the screen is too short
+local stack=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.5),Size=UDim2.new(.92,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1},hub)
+new("UISizeConstraint",{MaxSize=Vector2.new(620,math.huge)},stack)
+new("UIListLayout",{Padding=UDim.new(0,24),HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},stack)
+local fit=new("UIScale",{},stack)
+local function fitStack()
+ local h=stack.AbsoluteSize.Y/fit.Scale
+ if h>0 then fit.Scale=math.clamp((gui.AbsoluteSize.Y-24)/h,.5,1) end
+end
+stack:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitStack)
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitStack)
+local logoSlot=new("Frame",{Size=UDim2.new(1,0,0,170),BackgroundTransparency=1,LayoutOrder=1},stack)
+new("UIAspectRatioConstraint",{AspectRatio=3.4,DominantAxis=Enum.DominantAxis.Width},logoSlot)
+local logoBox=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundTransparency=1},logoSlot)
 require(F:WaitForChild("MenuLogo"))(logoBox,S.font)
-loop(logoBox,1.8,{Position=UDim2.new(.5,0,.16,-8)})
+loop(logoBox,1.8,{Position=UDim2.fromOffset(0,-8)})
 
-local column=new("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.62),Size=UDim2.new(.92,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1},hub)
+local column=new("Frame",{Size=UDim2.new(1,0,0,0),AutomaticSize=Enum.AutomaticSize.Y,BackgroundTransparency=1,LayoutOrder=2},stack)
 new("UISizeConstraint",{MaxSize=Vector2.new(560,math.huge)},column)
 new("UIListLayout",{Padding=UDim.new(0,16),HorizontalAlignment=Enum.HorizontalAlignment.Center,SortOrder=Enum.SortOrder.LayoutOrder},column)
 
@@ -179,13 +202,17 @@ wrap(menuBtn).Position=UDim2.fromOffset(12,12)
 wrap(menuBtn).Visible=false
 radius(menuBtn,UDim.new(0,28))
 
-local fade,veilFade
-local function fadeHub(goal,t)
+local fade
+local function fadeHub(show,t)
  if fade then fade:Cancel() end
- if veilFade then veilFade:Cancel() end
- veilFade=tween(veil,t,{GroupTransparency=goal})
- fade=tween(hub,t,{GroupTransparency=goal})
- return fade
+ -- DA-099: the veil gui is switched off entirely once faded out, so nothing can dim gameplay after PLAY
+ if show then veilGui.Enabled=true end
+ fade=tween(backdrop,t,{BackgroundTransparency=if show then 0 else 1})
+ if not show then fade.Completed:Connect(function(st) if st==Enum.PlaybackState.Completed then veilGui.Enabled=false end end) end
+ if show and not reduced() then
+  hubScale.Scale=.96
+  tween(hubScale,t,{Scale=1})
+ end
 end
 -- DA-089: Ben's HUD (PlayerGui.FirstDrop, which HUD never toggles itself) is hidden while the menu is open.
 -- MenuOpen is a read-only player attribute other UI can use.
@@ -201,8 +228,7 @@ local function showMenu()
  wrap(menuBtn).Visible=false
  hub.Visible=true
  hub.Interactable=true
- hub.GroupTransparency=1
- fadeHub(0,.25)
+ fadeHub(true,.28)
  UISounds.music(true)
  backdropLive.start()
  hud(false)
@@ -214,7 +240,8 @@ local function hideMenu()
  UISounds.music(false)
  backdropLive.stop()
  hud(true)
- fadeHub(1,.2).Completed:Connect(function() if not hub.Interactable then hub.Visible=false end end)
+ hub.Visible=false
+ fadeHub(false,.25)
 end
 
 -- Modal panel: card pops in with Back easing while the overlay fades; round close button

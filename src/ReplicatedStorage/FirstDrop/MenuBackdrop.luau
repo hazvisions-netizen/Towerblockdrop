@@ -8,15 +8,40 @@ local F=script.Parent
 local models=require(F:WaitForChild("Models"))
 local V=Vector3.new
 local KEYS={"Brick","Wood","Steel","Bamboo"}
-local SPOT=V(0,6,-38) -- open ground in front of the six plots
+local SPOT=V(0,6,20) -- clear yard floor in front of the six bays (pad top height, like the bays)
 local B={}
 local running,gen,folder,blur,angle=false,0,nil,nil,0
 local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion")==true end
 local function parts(m) local o={} for _,d in m:GetDescendants() do if d:IsA("BasePart") then o[#o+1]=d end end return o end
 
+-- Copy bay 1's pad (DropYard parts within the 21-stud pad) under the demo tower, without its bay label
+-- With streaming on, the yard may arrive after the menu starts, so this waits and is retried every cycle until it works
+local function pad()
+ if folder:FindFirstChild("DemoPad") then return end
+ local yard=workspace:WaitForChild("DropYard",8)
+ local home=require(F:WaitForChild("Plots"))[1]
+ if not yard or not folder then return end
+ local m=Instance.new("Model")
+ m.Name="DemoPad"
+ for _,d in yard:GetDescendants() do
+  if d:IsA("BasePart") and math.abs(d.Position.X-home.X)<11 and math.abs(d.Position.Z-home.Z)<11 and d.Position.Y<7 then
+   local c=d:Clone()
+   for _,g in c:GetDescendants() do if g:IsA("SurfaceGui") or g:IsA("BillboardGui") or g:IsA("Decal") then g:Destroy() end end
+   c.Anchored=true
+   c.Position=d.Position-home+SPOT
+   c.Parent=m
+  end
+ end
+ if #m:GetChildren()>0 then m.Parent=folder else m:Destroy() end
+end
+
 local function cycle(my)
+ local stuff={}
  while running and gen==my do
-  folder:ClearAllChildren()
+  for _,o in stuff do o:Destroy() end
+  table.clear(stuff)
+  pad()
+  if not running or gen~=my then break end
   local n=math.random(5,8)
   local floors={}
   for i=1,n do
@@ -24,10 +49,12 @@ local function cycle(my)
    for _,p in parts(m) do p.Anchored=true p.CanCollide=true end
    m.Parent=folder
    floors[i]=m
+   stuff[#stuff+1]=m
   end
   local pay=models.payload(math.random(1,4))
   for _,p in parts(pay) do p.Anchored=true p.CanCollide=false end
   pay.Parent=folder
+  stuff[#stuff+1]=pay
   local top=SPOT+V(0,n*4+1,0)
   pay:PivotTo(CFrame.new(top+V(0,34,0)))
   task.wait(1.6)
@@ -57,10 +84,12 @@ local function step(dt)
  local cam=workspace.CurrentCamera
  if not cam then return end
  cam.CameraType=Enum.CameraType.Scriptable
- cam.FieldOfView=50
- if not reduced() then angle+=dt*.09 end
- local look=SPOT+V(0,14,0)
- cam.CFrame=CFrame.lookAt(look+V(math.sin(angle)*62,22,math.cos(angle)*62),look)
+ cam.FieldOfView=40
+ if not reduced() then angle+=dt*.12 end
+ -- sway on the front side only, so the bays and cranes form the background and never block the view
+ local a=math.sin(angle)*.85
+ local look=SPOT+V(0,12,0)
+ cam.CFrame=CFrame.lookAt(look+V(math.sin(a)*46,14,math.cos(a)*46),look)
 end
 
 function B.start()
@@ -72,7 +101,7 @@ function B.start()
  folder.Parent=workspace
  blur=Instance.new("BlurEffect")
  blur.Name="MenuBlur"
- blur.Size=10
+ blur.Size=16
  blur.Parent=workspace.CurrentCamera
  RunService:BindToRenderStep("MenuBackdrop",Enum.RenderPriority.Camera.Value+2,step)
  task.spawn(cycle,gen)

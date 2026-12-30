@@ -14,9 +14,30 @@ local running,gen,folder,blur,angle=false,0,nil,nil,0
 local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion")==true end
 local function parts(m) local o={} for _,d in m:GetDescendants() do if d:IsA("BasePart") then o[#o+1]=d end end return o end
 
+-- Copy bay 1's pad (DropYard parts within the 21-stud pad) under the demo tower, without its bay label
+local function pad()
+ local yard=workspace:FindFirstChild("DropYard")
+ local home=require(F:WaitForChild("Plots"))[1]
+ if not yard then return end
+ local m=Instance.new("Model")
+ m.Name="DemoPad"
+ for _,d in yard:GetDescendants() do
+  if d:IsA("BasePart") and math.abs(d.Position.X-home.X)<11 and math.abs(d.Position.Z-home.Z)<11 and d.Position.Y<7 then
+   local c=d:Clone()
+   for _,g in c:GetDescendants() do if g:IsA("SurfaceGui") or g:IsA("BillboardGui") or g:IsA("Decal") then g:Destroy() end end
+   c.Anchored=true
+   c.Position=d.Position-home+SPOT
+   c.Parent=m
+  end
+ end
+ m.Parent=folder
+end
+
 local function cycle(my)
+ local stuff={}
  while running and gen==my do
-  folder:ClearAllChildren()
+  for _,o in stuff do o:Destroy() end
+  table.clear(stuff)
   local n=math.random(5,8)
   local floors={}
   for i=1,n do
@@ -24,10 +45,12 @@ local function cycle(my)
    for _,p in parts(m) do p.Anchored=true p.CanCollide=true end
    m.Parent=folder
    floors[i]=m
+   stuff[#stuff+1]=m
   end
   local pay=models.payload(math.random(1,4))
   for _,p in parts(pay) do p.Anchored=true p.CanCollide=false end
   pay.Parent=folder
+  stuff[#stuff+1]=pay
   local top=SPOT+V(0,n*4+1,0)
   pay:PivotTo(CFrame.new(top+V(0,34,0)))
   task.wait(1.6)
@@ -70,6 +93,7 @@ function B.start()
  folder=Instance.new("Folder")
  folder.Name="MenuDemo"
  folder.Parent=workspace
+ pad()
  blur=Instance.new("BlurEffect")
  blur.Name="MenuBlur"
  blur.Size=16

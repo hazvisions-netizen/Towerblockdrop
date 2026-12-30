@@ -45,3 +45,9 @@ Solo Play in place 133893526452208 via MCP. Haiku subagents wrote the review and
 ## 2026-12-30 - DA-033 developer testing mode (Haz)
 
 Solo Play, place 133893526452208, via MCP Server context. Added 5 bots (Steel,Steel,Wood / Brick x4 / Rubber,Concrete,Wood / Wood x9 / Steel x3). Tower rules trimmed Wood x9 to 8 and Steel to 3 under the 150 budget. With speed 5 and object 3, one round took 6.7 s through all eight phases. Six rows got plots 3,4,2,5,1,6, the anvil was used, and Bot5 (Steel x3, 2 floors alive) won with rank 1. Bots never award DropWins, and the real player's count stayed 0. skip moved BUILDING to OBJECT_REVEAL within 0.3 s, an unknown command returned the help text, and the console had no errors. Studio and src bytes match (trailing newline aside). The live-server guard is RunService:IsStudio(), checked by code review only.
+## 2026-12-30 - Haz batch: DA-015, DA-023, DA-032 (DevMode bots)
+
+Solo Play via MCP with DevMode bots; bots replace extra clients for queue and plot logic only.
+- DA-032: after the seat fix, the real player spawned at X -20 (seat 1) and again after LoadCharacter.
+- DA-015: speed 6, 7 bots plus 1 player. Round A had 6 rows with plots 3,4,2,5,1,6. A late bot added during A's BUILDING was not in A. Round B held all 2 excluded entries plus the late bot, with distinct plots. After clearbots, round C had only the player. 7 of 7 checks passed.
+- DA-023: 5 bots with 5-8 floor towers plus the player, speed 3. Server state JSON max 1167 B, avg 841 B, 6 rows. Client got 21 events in 32 s, totalling 16.2 KB, max 1191 B. 6 taps gave 6 broadcasts. Client frame avg 16.7 ms, max 28 ms. No console errors. Studio memory (about 2.1 GB) is the whole Studio process and is not a server baseline. Heartbeat stat read 0 in Studio. Worst-case bandwidth estimate raised as DA-034.

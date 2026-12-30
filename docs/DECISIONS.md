@@ -11,5 +11,6 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2026-12-30 | Temporary wins only | No paid advantage | Persistent economy | Rounds | V0.1 brief |
 | 2026-12-30 | GitHub main, explicit place lock and manual source sync | Avoid conflicting place edits | Automatic Rojo migration | All | Setup brief |
 | 2026-12-30 | Single-developer approval, V0.2 planned (audio, onboarding, one payload and material, VFX, props, analytics) | Faster progress for a two-person team | Both developers approve every change | All | Haz |
+| 2026-12-30 | DA-031: keep temporary session wins through V0.2, no DataStore or leaderboard yet | Keeps the no-paid-advantage V0.1 decision, avoids persistence risk, and waits for DA-030 retention data | Persistent wins or a global leaderboard now | Rounds | Haz |
 
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

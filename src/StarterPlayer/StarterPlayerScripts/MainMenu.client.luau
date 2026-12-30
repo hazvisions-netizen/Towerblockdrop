@@ -75,7 +75,7 @@ local function getState() return latest end
 
 local gui=new("ScreenGui",{Name="MainMenu",ResetOnSpawn=false,IgnoreGuiInset=true,ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,DisplayOrder=20,ZIndexBehavior=Enum.ZIndexBehavior.Sibling},player:WaitForChild("PlayerGui"))
 local hub=new("CanvasGroup",{Name="Hub",Size=UDim2.fromScale(1,1),BackgroundTransparency=1},gui)
-local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.15,BorderSizePixel=0},hub)
+local backdrop=new("Frame",{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.new(1,1,1),BackgroundTransparency=.04,BorderSizePixel=0},hub)
 new("UIGradient",{Rotation=90,Color=ColorSequence.new(S.sky,S.mint)},backdrop)
 
 -- Looping tweens pause while ReducedMotion is on
@@ -163,7 +163,7 @@ corner(header,18)
 local ptitle=label(header,"",S.ink,28,UDim2.new(1,-84,1,-12))
 ptitle.Position=UDim2.fromOffset(16,6)
 ptitle.TextXAlignment=Enum.TextXAlignment.Left
-local closeBtn=button(header,"✕",S.danger,S.paper)
+local closeBtn=button(header,"X",S.danger,S.paper)
 closeBtn.Size=UDim2.fromOffset(48,48)
 closeBtn.AnchorPoint=Vector2.new(1,.5)
 closeBtn.Position=UDim2.new(1,-4,.5,0)
@@ -247,7 +247,7 @@ end
 -- Tiles {title, glyph, background, text colour, action}
 local tiles={
  {"PARTY","★",S.pink,S.ink,function() openPanel("PARTY",function(b) hook("PartyPanel",b) end) end},
- {"DAILY SPIN","⟳",S.mint,S.ink,function() openPanel("DAILY SPIN",function(b) hook("SpinPanel",b) end) end},
+ {"DAILY SPIN","●",S.mint,S.ink,function() openPanel("DAILY SPIN",function(b) hook("SpinPanel",b) end) end},
  {"SHOP","◆",S.danger,S.paper,function() openPanel("SHOP",buildShop) end},
  {"PROFILE","♥",S.action,S.paper,function() openPanel("PROFILE",buildProfile) end},
  {"SETTINGS","⚙",S.ink,S.paper,function() openPanel("SETTINGS",buildSettings) end},

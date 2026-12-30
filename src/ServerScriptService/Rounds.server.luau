@@ -13,6 +13,12 @@ local function sync() remote:FireAllClients(state) end
 -- DA-041: a player's own progression snapshot travels only in private copies of state, as state.profile.
 local prog=require(script.Parent.Progression)
 local challenges=require(script.Parent.Challenges)
+local spin=require(script.Parent.Spin)
+local party=require(script.Parent.Party)
+-- DA-073: replies to menu requests use their own remote so Signal only ever carries round state
+local menuReply=F:FindFirstChild("MenuReply") or Instance.new("RemoteEvent")
+menuReply.Name="MenuReply"
+menuReply.Parent=F
 -- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
 local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
@@ -37,6 +43,10 @@ local function join(p)
  p.CharacterAdded:Connect(seat)
  if p.Character then task.spawn(seat,p.Character) end
  -- DA-073: players join the queue from the main menu's PLAY button (Signal key "Play"), not on connect
+ task.spawn(function() -- DA-075: invited players follow their party; party servers expose their code
+  party.fromLaunchData(p)
+  if party.code() then state.party={code=party.code()} sync() end
+ end)
  p:SetAttribute("DropWins",0)
  task.spawn(function()
   task.spawn(challenges.load,p)
@@ -65,6 +75,22 @@ remote.OnServerEvent:Connect(function(p,key,round)
   if t-(syncAt[p] or 0)<.5 then return end
   syncAt[p]=t
   private(p)
+  return
+ end
+ if key=="Spin" then -- DA-074: free daily spin, XP only, server decides, one claim per UTC day
+  task.spawn(function()
+   local r=spin.spin(prog,p)
+   menuReply:FireClient(p,{spin=r or false})
+   if p.Parent==P then private(p) end
+  end)
+  return
+ end
+ if key=="Party:create" then -- DA-075: reserve a party server and reply with its code
+  task.spawn(function() local ok,msg,code=party.create(p) menuReply:FireClient(p,{party={ok=ok,msg=msg,code=code}}) end)
+  return
+ end
+ if key:sub(1,3)=="PJ:" then -- DA-075: join a party by 6-character code
+  task.spawn(function() local ok,msg=party.join(p,key:sub(4)) menuReply:FireClient(p,{party={ok=ok,msg=msg}}) end)
   return
  end
  if key=="Play" then -- DA-073: main menu PLAY; idempotent, joins the next round

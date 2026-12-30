@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **free**.
+GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) and its shared exports is **Ben DA-037 2026-12-30** for ReplicatedStorage/FirstDrop/{Effects,HUD,Impact,ImpactFX,Models,View,YardDetail} and StarterPlayer/StarterPlayerScripts/DropClient.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -40,7 +40,7 @@ GitHub main is authoritative. Place lock for Drop Anything! (133893526452208) an
 | DA-034 | V0.1.1 | Sync bandwidth | Throttle or batch Signal broadcasts during BUILDING (from DA-023) | P2 | Haz | COMPLETE_UNTESTED | DA-023 | Six clients tapping at the throttle stay under 50 KB/s per client, state stays correct on every client | Rounds, Signal | haz/DA-034-sync-bandwidth | Fixed (Haz): accepted edits set a dirty flag and the phase loop sends at most one broadcast per 0.05 s tick for all players (cap about 20/s, about 24 KB/s per client with six rows). Solo test: 12 taps in 1.23 s gave 8 broadcasts and an 8-floor stack (4 rejected at the limit), no errors. Unverified: six real clients tapping together. Integrated on main | 2026-12-30 |
 | DA-035 | V0.3 | Multiplayer spectacle | Client presentation in actual arena | P1 | Ben | TESTED | DA-024, DA-025, DA-028 | Distinct payloads, shared reveal, watch after collapse, correct results, mobile and audio evidence | Impact, ImpactFX, View, DropClient, HUD presentation only | ben/DA-035-spectacle | d2e6d8a reviewed, reconciled in 7896612. Two clients and four payloads verified in DA-037 315e45c. Integrate through DA-037. | 2026-12-30 |
 | DA-036 | V0.3 | Phone acceptance | From DA-035, test settings, long names and impact performance on hardware | P2 | Haz | BLOCKED | DA-035 prototype | Touch toggles work, long ties readable, contact clear and frame times recorded in both orientations | HUD, Impact | haz/DA-036-phone-acceptance | Blocked: needs a physical phone and Ben's DA-035 presentation integrated. Next: after DA-035 lands, Haz plays a published or private-server build on a phone in both orientations and records toggles, long-name ties, contact and frame times. Ben: Studio phone simulation only, settings click inconclusive | 2026-12-30 |
-| DA-037 | V0.4 | Build Break Repeat | Consolidate DA-025/028/035 with Haz main, improve destruction and identity | P1 | Ben | TESTED | DA-024 | Full game, readable impacts and results, reset, audio, phones and two clients | Client presentation only | ben/DA-037-combined | 315e45c combined with Haz main b172d46 and DA-035. reviews/v0.4 includes two-client trace, four payloads, reset and phone simulation. Reviewed integration pending. Hardware DA-036. | 2026-12-30 |
+| DA-037 | V0.4 | Build Break Repeat | Consolidate DA-025/028/035 with Haz main, improve destruction and identity | P1 | Ben | IN_PROGRESS | DA-024 | Full game, readable impacts and results, reset, audio, phones and two clients | Client presentation only | ben/DA-037-combined | 315e45c combined with Haz main b172d46 and DA-035. reviews/v0.4 includes two-client trace, four payloads, reset and phone simulation. Reviewed integration pending. Hardware DA-036. | 2026-12-30 |
 
 V0.1 already exists in Studio. These are acceptance and gap checks, not instructions to rebuild it. Prior observations are developer evidence only. See [test log](TESTING.md). P0 is core play, P1 is supporting acceptance. Dependencies must be satisfied for integration. Claim isolated work autonomously per AGENTS.md. Record scope and open gates here, respect file ownership and locks, and move on after recording conflicts.
 
@@ -111,3 +111,5 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-30 · DA-037 315e45c incorporates DA-025/028/035 on top of Haz's current code. Hints, six tiles, SAFE index 4, Bamboo and Funnel retained. Do not merge older client branches separately. Client decorations use DA-029 crate and barrier dimensions, no FBX import or shared lock taken.
 
 - 2026-12-30 · Ben verified DA-037 and DA-035 together. DA-025 mix and DA-028 effects exercised in reviews/v0.4. DA-036 remains with Haz. Shared Studio unchanged.
+
+- 2026-12-30 · Ben takes the exclusive shared place lock for reviewed DA-037 integration and Team Create workflow. All 15 existing scripts match GitHub.

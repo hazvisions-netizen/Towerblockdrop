@@ -1,6 +1,6 @@
 # Shared register
 
-GitHub main is authoritative. Exceptional operations lock for Drop Anything! (133893526452208) and its shared exports is **free**. Routine concurrent Studio work follows verified GitHub task ownership and named paths. Commit only owned drafts and verify scoped parity. See DEVELOPMENT.md. This supersedes historical global lock notes.
+GitHub main is authoritative. Exceptional operations lock for Drop Anything! (133893526452208) and its shared exports is **Ben, 2026-12-31, DA-128/139 private release of Rooftop only**. Routine concurrent Studio work follows verified GitHub task ownership and named paths. Commit only owned drafts and verify scoped parity. See DEVELOPMENT.md. This supersedes historical global lock notes.
 
 | ID | Milestone | Title | Description | Priority | Owner | Status | Dependencies | Acceptance | Systems | Branch | Evidence | Updated |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
@@ -528,3 +528,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-31 · Ben to Haz, DA-129. [Early Studio views](../reviews/v0.10/moon/part2/early) for Ben. Testing first assembly in Moon129 only. 4363 stored parts, launch framing and outer terrain under review.
 - 2026-12-31 · Ben to Haz, DA-129. Part 2 ready for Ben, code a155a30 on ben/DA-129-moon only, reviews b74ac8b. Local file saved. Six switches, no game errors, DevMode reset, CheckYard 1050. No shared Studio edits or publishing.
 - 2026-12-31 · Ben to Haz, DA-128/139. Ben confirmed the access list is Ben and Haz only. Roblox PRIVATE. v68 live, v70 saved. Release preflight passed, 53 sources and buffers match, Rooftop enabled, Moon absent, yard 1050.
+- 2026-12-31 · Ben to Haz, DA-128/139. Ben will press Publish himself for the verified Team Create v70. Release lock held for 133893526452208 until version confirmation. No other edits.

@@ -62,7 +62,7 @@ Low orange sun from one side, pink to purple sky, warm haze, cool blue shadows, 
 2. Roof, roof edge and our skyscraper in full detail.
 3. City, streets and skyline.
 4. Full world life and final light.
-5. Phone check, then pictures for Ben and Haz to approve.
+5. Phone check, then pictures for Ben to approve. His yes is enough to put the map in.
 
 Step 1 can start before DA-118 in a separate Studio file. It goes into the shared place only after DA-132 (world protection) and DA-118.
 

@@ -35,4 +35,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-31 | Detail comes before speed on maps. Up to 8 ms per frame slower than the harbour in Studio is fine, slow phones get a lighter version, and a real phone test decides before launch | Codex was leaving out detail to save a few milliseconds | Never slower than the harbour | DA-128 to DA-131, DA-134, DA-141, DA-142 | Ben |
 
+| 2026-12-31 | Ben's approval alone is enough to put a map in the shared place, enable it and publish it privately. Haz does not need to approve maps, but is kept informed in docs/TASKS.md. Making the game public and turning purchases on still need a clear yes from both | Finished maps were waiting for a second approval | Both approve the pictures of every map first | DA-128 to DA-131, DA-134, DA-139 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

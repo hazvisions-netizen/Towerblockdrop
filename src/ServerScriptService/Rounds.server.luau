@@ -26,6 +26,8 @@ menuReply.Parent=F
 -- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
 local boosts=require(script.Parent.Boosts) -- DA-122
 local chaos=require(script.Parent.Chaos) -- DA-125
+local maps=require(script.Parent.MapSwitcher) -- DA-118
+maps.init()
 local current -- DA-125: this round's chaos entry, given back if the round fails
 local spent={} -- DA-122: boosts spent this round, refunded if the round fails
 local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) t.oneMove=tips[p] t.tutorialDone=onboard.done(p) t.boosts=boosts.snapshot(p) remote:FireClient(p,t) end
@@ -267,6 +269,8 @@ local function round()
  state.chaos,current=nil,nil
  phase("RESET",0)
  task.wait(.4)
+ -- DA-118: every fourth finished round the map changes here, between rounds; the next BUILDING waits for the cover
+ if maps.roundDone() then task.wait(1.2) end
 end
 -- DA-059: one failing round must not stop the server's round loop.
 while true do

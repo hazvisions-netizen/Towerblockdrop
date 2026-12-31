@@ -80,3 +80,14 @@ Build a tiny throwaway set in a **separate local Studio file**: a few big colour
 ## Not in this task
 
 The vote (DA-120), Robux map choice, weather, new scenery, moving the rooftop into the shared place, and publishing.
+
+## Final names (DA-118, Haz, 2026-12-31)
+
+- **Map list:** `ReplicatedStorage.FirstDrop.Maps`. Entry: `{id, name, set, sea, enabled, client}`. Harbour enabled; Rooftop listed, `enabled=false`, `set="Rooftop"`, no `client` yet.
+- **Switcher:** `ServerScriptService.MapSwitcher`. `init()`, `show(id)`, `pick()` (forced or voted id first, else random enabled, never the current), `force(id)` (the hook for the DA-120 vote), `roundDone()` (called by Rounds after every finished round; changes every `every=4`), `register(def)` (DevMode test maps).
+- **Published map (late joiners):** attributes on `ReplicatedStorage.FirstDrop`: `Map`, `MapName`, `MapSet`, `MapClient` (module name or empty), `MapSeq` (goes up on every change).
+- **Client:** `StarterPlayerScripts.MapClient`. Cover `PlayerGui.MapCover` only on a real change, at least 1 s, at most about 3 s. Saves one base light on first use and returns to it before each map. Calls `DropLight.setDusk(def.dusk or nil)` only if `DropLight` has `setDusk`.
+- **Rounds:** waits 1.2 s after a change before the next BUILDING. Failed rounds do not count.
+- **DevMode:** `map(id)` forces the next change (also disabled maps), `mapnow(id)` swaps at once (testing), `testmap()` adds a throwaway `TestBlocks` set and `TestMapClient` for this Play session only.
+
+**What each new map must bring:** a Model named as its `set` (built by a studio script, parts Locked), stored in `ServerStorage.SceneryStore` when the place is saved, plus an entry in `Maps`. Optionally a client ModuleScript in `FirstDrop` named in `client` with `day`, `dusk` and `start(root)` returning `{update(state), stop()}`. Never read `Harbor`, `Baseplate` or another map's set. Keep the Harbour in `DropYard.Scenery` in Edit mode.

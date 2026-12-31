@@ -9,7 +9,19 @@ if not y then
 end
 local function count(m) local n=0 for _,d in m:GetDescendants() do if d:IsA("BasePart") then n+=1 end end return n end
 local function need(name,got,min) info[#info+1]=name.." "..got if got<min then bad[#bad+1]=("%s %d (need %d)"):format(name,got,min) end end
-need("yard parts",count(y),1000)
+-- DA-118: only the permanent yard counts here (other maps' sets come and go); a stored harbour still counts
+local function permanent()
+ local n=count(y)
+ local sc=y:FindFirstChild("Scenery")
+ if sc then for _,set in sc:GetChildren() do if set.Name~="Harbour" then n-=count(set) end end end
+ if not (sc and sc:FindFirstChild("Harbour")) then
+  local st=game.ServerStorage:FindFirstChild("SceneryStore")
+  local h=st and st:FindFirstChild("Harbour")
+  if h then n+=count(h) end
+ end
+ return n
+end
+need("yard parts",permanent(),1000)
 local slab,pads,hooks,masts=0,0,0,0
 for _,c in y:GetChildren() do
  if c:IsA("BasePart") then
@@ -34,10 +46,19 @@ end
 set("Playground",70)
 set("Playground.Props",8)
 set("Refine",150)
-set("Scenery.Harbour",240)
+-- DA-118: during Play the map switcher may have moved the harbour set to the store; it counts in either place
+do
+ local h=y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild("Harbour")
+ local st=game.ServerStorage:FindFirstChild("SceneryStore")
+ h=h or (st and st:FindFirstChild("Harbour"))
+ need("Harbour set",h and count(h) or 0,240)
+end
 set("Crowd",40)
 local unlocked=0
-for _,d in y:GetDescendants() do if d:IsA("BasePart") and not d.Locked then unlocked+=1 end end
+for _,d in y:GetDescendants() do
+ local inOther=d:FindFirstAncestor("Scenery") and not d:FindFirstAncestor("Harbour")
+ if d:IsA("BasePart") and not d.Locked and not inOther then unlocked+=1 end
+end
 if unlocked>0 then bad[#bad+1]=unlocked.." unlocked parts" end
 local backup=game.ServerStorage:FindFirstChild("YardBackup")
 info[#info+1]="backup "..(if backup then count(backup) else "none")

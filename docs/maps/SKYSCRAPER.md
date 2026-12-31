@@ -8,9 +8,12 @@ Must also pass the [living worlds standard](LIVING_WORLDS.md).
 
 ## What the camera really sees
 
-- The arena camera looks down about 20 degrees. The horizon sits close to the top edge, so there is little sky. **The city below is the backdrop**: roofs, glowing streets and traffic matter more than a fancy sky.
-- On a wide screen the camera is near z 102, y 60. On an upright phone it is much further back (about z 396, y 168 at 390x844), so it also sees the front wall of our skyscraper and the streets in front of it. Both must be finished, not left empty.
-- Nothing in front of the yard (z above 38) may rise above y 4, or it can block the upright phone view.
+Updated 2026-12-31 for the new crowd camera (DA-117). There are now two very different views, and the map must look great in both.
+
+- **Crowd view** (arena, reveal, countdown, results): almost at eye level, about y 19 and z 59 on a landscape phone, very wide. The horizon is near the middle, so **sky, clouds, sunset and skyline fill the top half**. The streets are hidden behind the roof edge here. Height comes from neighbouring roofs just below us, thin clouds between them, and towers fading into haze.
+- **Close view** (building and drop): looks down about 20 degrees. Here **the drop below, glowing streets and traffic** fill the space behind the tower.
+- Phones will be landscape only, so design for 844x390 first. Until that is switched on, an upright phone must not show anything broken: its camera is much further back and also sees the front wall of our skyscraper.
+- Nothing in front of the yard (z above 38) may rise above y 4, or it can block the crowd view.
 
 ## Stays exactly the same
 

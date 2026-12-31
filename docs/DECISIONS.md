@@ -29,4 +29,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-30 | Four more maps come before launch, right after the crowd platform: Skyscraper rooftop, Moon base, Everest summit, Underwater ruins. Replaces the earlier line that extra locations come after launch | Ben wants rich, varied worlds like the best Roblox games | Extra locations only after launch | DA-118, DA-119, DA-128 to DA-131 | Ben |
 
+| 2026-12-31 | Phones will be landscape only. New screens and maps are designed for landscape first | More room for towers, crowd and buttons | Supporting both ways round | DA-137 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -85,7 +85,7 @@ There is no air on the Moon, so no haze, clouds, wind or waving flags. Distance 
 
 1. **Look and stars:** sky, Earth, sun, rough shapes of every layer, plus a finished rocket, rover and astronaut, and one finished corner of the platform. Pictures from the crowd, building and drop views. **Stop for Ben's OK.**
 2. **Full detail:** platform and edge, base and crater, life and light, by up to three helpers at the same time.
-3. Phone check, then pictures for Ben to approve. His yes is enough to put the map in.
+3. Phone check, then pictures for Ben to approve. Ben's yes is enough to put the map in.
 
 Part 1 can start in a separate Studio file once Skyscraper part 2 is approved, so its lessons can be used. The map goes into the shared place only after the map switcher (DA-118).
 

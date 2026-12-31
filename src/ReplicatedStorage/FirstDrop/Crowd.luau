@@ -32,9 +32,13 @@ local function react(j,s,row,t,calm,yaw)
  elseif s.phase=="DROP" and t>1.17 then
   lean=if calm then 0 else .22*math.sin(t*7)+.045*math.sin(t*29)
   left,right,spread=.76,.76,.72
- elseif s.confirmed and s.phase=="RESULTS" and row and row.hit then
-  if row.hit.alive>0 then
-   local won=row.rank==1
+ elseif s.confirmed and s.phase=="RESULTS" then
+  local won=row and row.rank==1 and row.hit and row.hit.alive>0
+  local held=row and row.hit and row.hit.alive>0
+  if not row then
+   for _,other in s.rows do if other.hit and other.hit.alive>0 then held=true break end end
+  end
+  if held then
    local wave=if calm then 0 else math.sin(t*10)
    lift=if calm then 0 else (if won then 2.5 else 1.2)*math.max(0,wave)
    lean=if won then wave*.32 else 0
@@ -107,7 +111,9 @@ return function(hud)
    local raised=portrait and hud.Standings.Visible and (state.phase=="DROP" or state.phase=="RESOLUTION")
    local y=if raised then -240 elseif portrait then -175 else -118
    stick.Position=UDim2.new(0,56,1,y)
-   jump.Position=UDim2.new(1,-50,1,if portrait then y else -48)
+   local card=state.phase=="OBJECT_REVEAL" or state.phase=="COUNTDOWN"
+   local inset=if card and not portrait then math.min(250,hud.AbsoluteSize.Y*.46)+64 else 50
+   jump.Position=UDim2.new(1,-inset,1,if portrait then y else -48)
   end
   if finger and (not show or finger.UserInputState==Enum.UserInputState.End or finger.UserInputState==Enum.UserInputState.Cancel) then finger=nil end
   if finger then

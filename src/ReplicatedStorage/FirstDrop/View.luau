@@ -50,7 +50,8 @@ function view.apply(state,instant)
   local z=math.max(55,35+42/(ratio*.80),if target then 0 else 3+72/(ratio*.80))
   local y=10+(z-27)*.29
   local eye=V(0,y,z)
-  local aim=V(0,if phase=="RESULTS" then 14 else 25,0)
+  -- Put the rail just below the stat card in portrait.
+  local aim=V(0,if ratio<.85 then y+1 elseif phase=="RESULTS" then 17 else 25,0)
   local u=if crowd then 0 else math.clamp(t,0,1)
   u=u*u*(3-2*u)
   camera.FieldOfView=77-31*u

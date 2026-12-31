@@ -50,3 +50,13 @@ Today: the sea is one flat plastic part, the clouds are 12 white blocks, there i
 ## Phone rules
 
 Reuse effects instead of making new ones, move far things less often, use one simple animation for a group instead of one per item, and reduce life on slow phones before reducing the look of the roof or ground. Reduced motion keeps gentle movement only. Test all of it on Ben's phone.
+
+## Speed rule: detail first
+
+Decided by Ben on 2026-12-31. It replaces every older line that says a map may never be slower than the harbour.
+
+- Rich detail is the goal. Small differences in milliseconds are not a reason to remove or skip anything.
+- Measure once at the end of a part, with six full towers. Up to 8 ms per frame slower than the harbour in Studio is fine. Only look for savings beyond that, or when it visibly stutters.
+- Save in ways nobody sees first: merge far shapes, fewer shadows on small far things, slower updates far away. Near detail goes last.
+- Slow phones get a lighter version of the same map, with fewer far and tiny things. Good phones and computers get everything.
+- A real phone test decides before launch. If it stutters there, we tune then.

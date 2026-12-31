@@ -25,7 +25,7 @@ This page is the whole assignment. No separate prompt is needed.
 
 ## What to build
 
-1. **Map list**, `FirstDrop/Maps` (suggested): one entry per map with id, display name, set name, sea yes or no, and enabled yes or no. Harbour is enabled. Rooftop is listed but **not enabled** until Ben and Haz approve it. With one enabled map the game behaves exactly as it does now.
+1. **Map list**, `FirstDrop/Maps` (suggested): one entry per map with id, display name, set name, sea yes or no, and enabled yes or no. Harbour is enabled. Rooftop is listed but **not enabled** until Ben approves it (Rooftop was approved on 2026-12-31). Ben's yes is enough for every map, see docs/DECISIONS.md. With one enabled map the game behaves exactly as it does now.
 2. **Server switcher**, new module `MapSwitcher` (suggested):
    - Swap by **moving** whole sets between `DropYard.Scenery` and `ServerStorage.SceneryStore`. Nothing is copied or destroyed, so an original can never be lost.
    - On maps without sea, move `Harbor` and `Baseplate` to the store too, and bring them back for the harbour.

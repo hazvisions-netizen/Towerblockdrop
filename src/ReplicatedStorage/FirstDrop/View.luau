@@ -42,7 +42,24 @@ function view.apply(state,instant)
   offset=V(0,.37,1)*math.max(102,183/ratio)
  end
  local cf=CFrame.lookAt(focus+offset,focus)
- camera.CFrame=if instant then cf else camera.CFrame:Lerp(cf,.17)
+ local phase=state.phase
+ local crowd=not target or phase=="OBJECT_REVEAL" or phase=="COUNTDOWN" or phase=="RESULTS"
+ local t=if phase=="DROP" and state.drop then (workspace:GetServerTimeNow()-state.drop)/.94 else 1
+ if crowd or (t<1 and not impact.reduced) then
+  -- Fit the rail and the back row even when everyone runs to the ends.
+  local z=math.max(55,35+42/(ratio*.80),if target then 0 else 3+72/(ratio*.80))
+  local y=10+(z-27)*.29
+  local eye=V(0,y,z)
+  -- Put the rail just below the stat card in portrait.
+  local aim=V(0,if ratio<.85 then y+1 elseif phase=="RESULTS" then 17 else 25,0)
+  local u=if crowd then 0 else math.clamp(t,0,1)
+  u=u*u*(3-2*u)
+  camera.FieldOfView=77-31*u
+  focus=aim:Lerp(focus,u)
+  cf=CFrame.lookAt(eye:Lerp(cf.Position,u)+V(0,10*4*u*(1-u),0),focus)
+  instant=true
+ end
+ camera.CFrame=if instant or impact.reduced then cf else camera.CFrame:Lerp(cf,.17)
  camera.Focus=CFrame.new(focus)
 end
 return view

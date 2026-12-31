@@ -49,7 +49,7 @@ local function restore()
  end
 end
 me.CharacterAdded:Connect(function() task.defer(restore) end)
-game:GetService("GuiService").TouchControlsEnabled=false
+local crowd=require(F:WaitForChild("Crowd"))(hud)
 signal.OnClientEvent:Connect(function(nextState)
  local fresh=not state or state.round~=nextState.round
  if state then
@@ -57,6 +57,7 @@ signal.OnClientEvent:Connect(function(nextState)
   nextState.challenges=nextState.challenges or state.challenges
  end
  state=nextState
+ crowd(state)
  if fresh then restore() end
  effects.update(state)
  decorate(state,me.UserId)

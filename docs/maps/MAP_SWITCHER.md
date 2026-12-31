@@ -25,7 +25,7 @@ Written 2026-12-31 by Claude for whoever claims DA-118 (suggested: Haz), from th
 3. **Rounds**, as small a change as possible: count finished rounds. After the fourth, change the map between RESET and the next BUILDING, never while a tower or drop is on screen. Failed rounds do not count. A failed swap must never fail a round.
 4. **One place that chooses the next map**: random, never the map just played. The vote (DA-120) will later hand its winner to this same place.
 5. **Client side**, a new script `MapClient` (suggested): when the map id changes, stop the old map's light and movement, wait until the new set has arrived, then start the new one. It must also work for a player who joins in the middle.
-6. **A short cover** so nobody sees the world being rebuilt: a quick fade with NEXT MAP and the map name, about one second, only on a real map change. Simple is fine, Ben can make it pretty later.
+6. **A short cover** so nobody sees the world being rebuilt: a quick fade with NEXT MAP and the map name, only on a real map change. On each device it stays until the main parts of the new set have arrived: about one second normally, three seconds at most, so a slow phone never blocks the round or hides the build buttons for long. Building time does not start until the normal cover time is over. Simple is fine, Ben can make it pretty later.
 7. **DevMode**: `map("Rooftop")` to force the next map in Studio, also for maps that are not enabled.
 
 ## The agreement between a map and the switcher

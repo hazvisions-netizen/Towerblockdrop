@@ -22,7 +22,7 @@ return function(stack,obj,shield)
    saved=true
    if alive>=i then alive=i end
    states[i]=SHIELD_HP
-   health+=SHIELD_HP
+   health=SHIELD_HP -- floors above the held floor still fall, as if it had cracked
    energy=math.max(0,energy-(m.strength*.48+soak*.75)/math.sqrt(obj.mass)+load*.08)
    load=0
   elseif stress>=1 then

@@ -2,6 +2,8 @@
 
 Mood approved by Ben on 2026-12-30 from [the mockup](../../art/reference/map-mockups.jpg), top left picture. Written by Claude from the measurements in `studio/` and `View.luau` on main. Numbers marked "start" are starting points to adjust in Studio.
 
+Must also pass the [living worlds standard](LIVING_WORLDS.md).
+
 **The idea:** you are building towers on top of the tallest building in a huge toy city at sunset. Every view should make you feel how high up you are.
 
 ## What the camera really sees
@@ -28,7 +30,7 @@ Six pads, cranes, tower heights, damage, crowd platform (x -38 to 38, z 23 to 35
 
 ## Movement
 
-- Always: helicopter circling behind the towers, car lights along the streets, spinning fans, blinking red lights, flickering neon.
+- Always: wind in flags, cables and signs, steam from vents, thin clouds drifting below the roof, helicopter circling behind the towers, car lights along the streets, spinning fans, blinking red lights, flickering neon.
 - Now and then: a blimp showing a DROP ANYTHING! banner, birds taking off.
 - **Signature moment:** at the reveal the helicopter swings round and its spotlight sweeps over the towers. It must never cross in front of a tower during the drop, and never hint at who wins.
 - **Feel the height** (ChatGPT's advice): the roof edge must be clearly visible behind the towers, with the streets and tiny moving cars far below it. It must not look like the old yard with buildings behind it.
@@ -53,10 +55,10 @@ Low orange sun from one side, pink to purple sky, warm haze, cool blue shadows, 
 
 ## Build order
 
-1. Rough blocks of every layer. Pictures from the arena, building and upright phone views. **Stop for Ben's OK.**
+1. Light, sky and rough blocks of every layer, with simple traffic and helicopter movement. Pictures from the arena, building and upright phone views. **Stop for Ben's OK.**
 2. Roof, roof edge and our skyscraper in full detail.
 3. City, streets and skyline.
-4. Movement and light.
+4. Full world life and final light.
 5. Phone check, then pictures for Ben and Haz to approve.
 
 Step 1 can start before DA-118 in a separate Studio file. It goes into the shared place only after DA-132 (world protection) and DA-118.

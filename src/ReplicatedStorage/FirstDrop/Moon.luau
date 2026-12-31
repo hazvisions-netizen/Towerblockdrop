@@ -2,10 +2,10 @@ local L=game.Lighting
 local rgb=Color3.fromRGB
 local moon={
  day={ClockTime=16.42,GeographicLatitude=-9,Brightness=2.62,ShadowSoftness=.04,
-  Ambient=rgb(113,127,166),OutdoorAmbient=rgb(150,151,173),ColorShift_Top=rgb(14,7,1),
-  FogStart=3000,FogEnd=5000,ExposureCompensation=-.14,EnvironmentDiffuseScale=.25},
+  Ambient=rgb(113,127,166),OutdoorAmbient=rgb(150,151,173),ColorShift_Top=rgb(21,9,2),
+  FogStart=3000,FogEnd=5000,ExposureCompensation=-.14,EnvironmentDiffuseScale=.25,EnvironmentSpecularScale=.08},
  dusk={ClockTime=16.7,Brightness=2.13,ExposureCompensation=-.09,Ambient=rgb(88,107,158),
-  OutdoorAmbient=rgb(111,129,187),effects={bloom=.1,lunar=true,tint=.34,contrast=.02}},
+  OutdoorAmbient=rgb(111,129,187),effects={bloom=.048,lunar=true,tint=.34,contrast=.02}},
 }
 local function stars(parent,index)
  local gui=Instance.new("SurfaceGui")
@@ -14,20 +14,21 @@ local function stars(parent,index)
  gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize
  gui.CanvasSize=Vector2.new(2048,2048)
  local rng=Random.new(index*129)
+ local side=math.abs(parent.Position.X)>500
  for i=1,3 do
   local veil=Instance.new("Frame",gui)
   veil.Size=UDim2.fromScale(1,1)
-  veil.BackgroundColor3=rgb(59,63,145)
+  veil.BackgroundColor3=rgb(67,74,161)
   local ramp=Instance.new("UIGradient",veil)
-  ramp.Rotation=if index%2==0 then 66 else 114
-  local j=.33+i*.018
-  ramp.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(j-.17/i,1),NumberSequenceKeypoint.new(j,.78),NumberSequenceKeypoint.new(j+.2/i,1),NumberSequenceKeypoint.new(1,1)})
+  ramp.Rotation=if side then 66 else 114
+  local j=.31+i*.018
+  ramp.Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(j-.17/i,1),NumberSequenceKeypoint.new(j,.67),NumberSequenceKeypoint.new(j+.2/i,1),NumberSequenceKeypoint.new(1,1)})
  end
  -- Batch stars into sparse, static rows. Never update them on the render step.
  for i=1,32 do
   local row=Instance.new("TextLabel")
   row.Font=Enum.Font.Code
-  row.TextSize=if i%3==0 then 34 else 21
+  row.TextSize=if i%3==0 then 32 else 24
   row.TextColor3=if i%3==0 then rgb(223,241,255) else rgb(142,178,255)
   row.TextTransparency=if i%3==0 then .06 else .21
   row.BackgroundTransparency=1
@@ -36,7 +37,7 @@ local function stars(parent,index)
   local cells={}
   local n=math.floor(3090/row.TextSize)
   for j=1,n do
-   local band=math.abs(i/32- .54-(if index%2==0 then -.86 else .86)*(j/n-.5))<.071
+   local band=math.abs(i/32- .54-(if side then -.86 else .86)*(j/n-.5))<.071
    cells[j]=if rng:NextNumber()<(if band then .37 else .076) then (if rng:NextNumber()<.23 then "✦" else "•") else " "
   end
   row.Text=table.concat(cells)
@@ -185,7 +186,7 @@ function moon.start(root)
   p.Name="Dust" p.Shape=Enum.PartType.Ball
   p.Size=V(1,1,1)*(if i<=16 then 2+i%3 else .6)
   p.Anchored=true p.Locked=true p.CanCollide=false p.CanQuery=false p.CanTouch=false
-  p.CastShadow=false p.Transparency=1 p.Color=rgb(227,219,255)
+  p.CastShadow=false p.Transparency=1 p.Color=rgb(249,211,175)
   p.Parent=root
   dust[i]=p
  end
@@ -205,7 +206,19 @@ function moon.start(root)
   if m.Name=="LaunchArm" then arms[m]=m:GetPivot() saved[m]=m:GetPivot() end
   if m.Name=="Meteor" then table.insert(meteors,m) saved[m]=m:GetPivot() end
  end
+ -- Latch the dust budget per flight. Keep the engine and the pad light independent of frame time.
  local lowDust,burning=false,false
+ local pad=root.LandingWash
+ local culled={}
+ local lite=game:GetService("UserInputService").TouchEnabled and workspace.CurrentCamera.ViewportSize.Y<500
+ if lite then
+  for _,p in root:GetDescendants() do
+   if p.Name=="Shard" and p.Position.Magnitude>310 and p.Size.Magnitude<15 then
+    culled[p]=p.LocalTransparencyModifier
+    p.LocalTransparencyModifier=1
+   end
+  end
+ end
  local function step(dt)
   avg+=(dt-avg)*.04
   local reduced=player:GetAttribute("ReducedMotion")
@@ -220,33 +233,31 @@ function moon.start(root)
   local flight=launch or landing
   if flight and not burning then lowDust=avg>.036 end
   burning=flight
-  local h=if launch then 87*(1-(1-math.min(1,u*4.5))^2)+43*u+231*u^11 elseif landing then 350*(1-math.min(1,u/.78))^2 else 0
+  local h=if launch then 91*(1-(1-math.min(1,u*5))^2)+42*u+228*u^12 elseif landing then 350*(1-math.min(1,u/.78))^2 else 0
   local height=if frozen then 361 else h
   if height~=parked then
    local bank=math.clamp((height-15)/83,0,1)
-   ship:PivotTo((saved[ship]+V(52*bank*bank*(3-2*bank),height,0))*A(0,0,-.57*bank*(1-bank)))
+   ship:PivotTo((saved[ship]+V(54*bank*bank*(3-2*bank),height,0))*A(0,0,-.57*bank*(1-bank)))
    for arm,cf in arms do arm:PivotTo(cf*A(0,0,-1.27*math.min(1,height/16))) end
    parked=height
   end
   local burn=flight and height<309 and (launch or u<.79)
   local level=if burn then (if landing then .42 else .04) else 1
   if lastBurn~=level then
-   flame.Enabled=burn and not reduced and not launch -- leave the four impact lamps free on reveal
    for _,p in fire do p.Transparency=level end
    lastBurn=level
   end
-  if launch and not reduced then
-   flame.Enabled=height<68
-   flame.Brightness=5*(1-math.min(1,height/68))
-  elseif landing then flame.Brightness=3 end
+  flame.Enabled=burn and not reduced and height<92
+  flame.Brightness=if landing then 3 else 6
+  pad.Transparency=if reduced or not burn then 1 else .36+.64*math.min(1,height/146)
   local age=if launch then u*1.68 elseif landing then (u-.68)*3.2 else -1
   for i=1,16 do
    local p=dust[i]
    if not reduced and age>=0 and age<1 and (not lowDust or i%2==0) then
     local a=i*pi/8
     p.Transparency=.12+.88*age^3
-    p.Size=V(9,6,8)*(1+age)
-    p.Position=saved[ship]*V(cos(a)*(8+age*54),2+(if launch then 264 else 53)*age*(1-age),sin(a)*(8+age*54))
+    p.Size=V(14,10,13)*(1+age)
+    p.Position=saved[ship]*V(cos(a)*(8+age*62),2+(if launch then 318 else 78)*age*(1-age),sin(a)*(8+age*54))
    elseif phase=="BUILDING" and i<=5 and not quiet then
     local f=(clock*.44+i*.2)%1
     p.Size=V(3,3,3)*(1+f)
@@ -278,6 +289,8 @@ function moon.start(root)
   for _,p in dust do p:Destroy() end
   if ship.Parent then
    for m,cf in saved do m:PivotTo(cf) end
+   for p,v in culled do p.LocalTransparencyModifier=v end
+   pad.Transparency=1
    life.stop()
    for p,color in lamps do p.Color=color end
    for _,p in fire do p.Transparency=1 end

@@ -24,9 +24,9 @@ function Light.remember(s)
 end
 local function lamp(i,pos,range,brightness,color)
  if effects.lunar then
-  if i==3 or i==6 then return end
+  if i==3 or i==6 or i==4 then return end
   if i==5 then
-   if player:GetAttribute("ReducedMotion") then return end
+   if player:GetAttribute("ReducedMotion") then brightness=0 end
    color=rgb(255,211,129)
    range=29 brightness=math.min(6,brightness*1.5)
   elseif i==2 then color=rgb(59,206,255) end

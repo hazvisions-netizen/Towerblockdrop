@@ -103,6 +103,42 @@ return function(root,kit)
  crew(-210,.36,-22,"97EE5B")
  line(V(-207,1,-22),V(-209,5,-21),.45,ink)
  box(-207,.84,-22,2,.6,1.6,hot)
+ -- Water recovery tanks feed a packing bench and an outbound row of fruit bins.
+ for i=1,3 do
+  local x=-292+i*11
+  disc(x,6,-37,9,12,pale)
+  oval(x,12,-37,9,7,9,ice)
+  disc(x,9,-37,9.4,3,"EE5897")
+  disc(x,2,-37,9.6,2,ink)
+  box(x,7,-32.4,2.6,6,.6,ink)
+  glow(x,5+i*.5,-32,1.4,2+i,.4,aqua)
+  line(V(x,14,-37),V(x,14,-43),1.2,hot)
+ end
+ line(V(-281,14,-43),V(-250,14,-43),1.4,hot)
+ line(V(-250,14,-43),V(-250,1,-31),1.4,hot)
+ line(V(-250,1,-31),V(-250,1,-17),1.4,hot)
+ for j=1,3 do line(V(-250,1,-38+j*7),V(-246,1,-38+j*7),1.2,aqua) end
+ box(-260,3,-7,36,2,9,ink)
+ for i=1,3 do
+  local x=-282+11*i
+  box(x,1.4,-7,5,2.6,7,ice)
+  box(x,5.5,-7,9,3,8,hot)
+  box(x,7,-7,9.4,.75,8.4,pale)
+  box(x,7.4,-7,8,.25,7,ink)
+  for m=1,6 do
+   oval(x+(m%3-1)*2.55,8,-8.5+math.floor((m-1)/3)*3,2.7,2.8,2.7,({"FFA838","AEF955","FF485E"})[i])
+  end
+ end
+ for i=0,8 do
+  local x=-296+i*14
+  box(x,.21,7,11,.12,1.1,gold)
+  box(x,.24,26,11,.12,1.1,ink)
+  if i%2==0 then
+   box(x,2.2,32,3,4,3,ink)
+   glow(x,4.7,32,3,1.4,3,aqua)
+  end
+ end
+ for _,z in {13,20} do box(-239,.19,z,128,.1,1.8,"766E80") end
  -- Solar sails on paired A-frames, with a collecting bus along the lower edge.
  for _,x in {95,116,137,158,214,235,256,277} do
   local z=if x<190 then -69 else -51

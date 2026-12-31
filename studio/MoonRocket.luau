@@ -54,6 +54,8 @@ return function(root,kit)
  ship.WorldPivot=C(-173,-28,-101)
  ship:ScaleTo(1.18)
  local g=kit(root)
+ local wash=g.disc(-173,-27.45,-101,46,.25,"FF9827")
+ wash.Name="LandingWash" wash.Material=Enum.Material.Neon wash.Transparency=1
  for _,x in {-196,-190} do g.box(x,-6,-101,2,48,3,red) end
  for i=0,5 do
   local y=-27+i*7

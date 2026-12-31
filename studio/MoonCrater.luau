@@ -20,9 +20,43 @@ return function(root,kit)
    chip(x+w*.467*math.sin(a),y+1,z+w*.467*math.cos(a),w*rand(.06,.16),math.min(1.8,w*.08))
   end
  end
- box(0,-162,0,2020,24,2020,"756A80","Mare")
- box(0,-93,343,1140,144,610,"898397","Lowlands")
+ disc(0,-162,0,1930,24,"645D79")
+ box(0,-93,241,906,144,406,"898397","Lowlands")
+ -- Interlocking lava lobes break up the plateau outline in the high launch shot.
+ for j=-6,6 do
+  local x,z=j*86,445+math.cos(j*1.6)*44
+  disc(x,-97,z+48,296+(j%3)*31,124-j%3*5,"6B6481")
+  disc(x,-87,z,239+(j%4)*19,129-j%3*.6,"847E94")
+  for m=1,3 do
+   local p=box(x+30*m-60,-33,z+70+24*math.sin(m+j),95,22,74,stone[(m+j)%6+1],"Scarp",Enum.PartType.Wedge)
+   p.CFrame*=A(0,j*.37+m,0)
+  end
+ end
+ for _,s in {-1,1} do
+  for j=0,4 do
+   local x,z=s*(460+math.sin(j*2)*27),125+j*80
+   disc(x+62*s,-95,z,289,126,"756F89")
+   disc(x,-87,z,216+j%2*22,130,"8B8499")
+   for m=1,3 do chip(x+s*65,-26,z+m*16-30,rand(19,32),rand(10,18)) end
+  end
+ end
+ -- A pair of tyre grooves and low sodium marker posts lead to the wreck.
+ local trail={{-336,46},{-294,69},{-269,104},{-273,168},{-243,201},{-183,207},
+  {-159,248},{-167,305},{-144,346},{-84,360},{-66,418},{-12,438},{58,427},
+  {134,441},{181,419},{189,366},{216,332},{265,324},{301,286},{311,268}}
+ for i=2,#trail do
+  local a,b=trail[i-1],trail[i]
+  local p=line(V(a[1],-20.58,a[2]),V(b[1],-20.58,b[2]),16,"655970")
+  p.Size=V(16,.46,p.Size.Z+5)
+  for _,s in {-1,1} do
+   box(0,0,0,2,.24,p.Size.Z,"958593").CFrame=p.CFrame*C(s*4,.31,0)
+  end
+  local q=p.CFrame*V(11,0,0)
+  box(q.X,-17,q.Z,2,8,2,ink)
+  glow(q.X,-12,q.Z,3.4,3,3.4,gold)
+ end
  -- Eroded foreground and horizon. Wide low facets stay under the crowd.
+ rng=Random.new(129) -- Keep the established crater layout independent of the new lowlands.
  for i=1,26 do
   local a=i*.24166
   local x,z=math.sin(a)*742,math.cos(a)*742
@@ -67,6 +101,12 @@ return function(root,kit)
  for _,x in {208,255,302} do
   local z=-432+(x-208)*.74
   disc(x,-66,z,71,168,"71637C")
+  for j=1,10 do
+   local cf=C(x,-17,z)*A(0,j*.628,0)*C(0,0,35)
+   box(0,0,0,4,69,4,ice).CFrame=cf
+   glow(0,0,0,2,7,5,gold).CFrame=cf*C(0,22,0)
+  end
+  for _,y in {-29,0,13} do disc(x,y,z,74,3,ink) end
   disc(x,19,z,60,5,ink)
   disc(x,24,z,44,9,pale)
   box(x,28,z,44,32,44,pale,"Outpost",Enum.PartType.Ball)
@@ -116,6 +156,16 @@ return function(root,kit)
     end
    end
   end
+ end
+ -- Equipment bays visible looking along the rear of the slab.
+ for x=-66,66,22 do
+  box(x,-.25,-54,20,.4,23,"5A5973")
+  for _,s in {-1,1} do
+   box(x+s*8,.04,-54,1,.3,17,gold)
+   box(x+s*6,1,-61,1.6,2,3,ice)
+  end
+  for n=0,4 do box(x,1,-57+n*2,9,2,1.2,ink) end
+  glow(x,1.2,-64,7,1,1,aqua)
  end
  -- Pitted mare and ejecta. Kept off the vehicle lanes.
  for _,v in {{-67,-197,52},{-50,-258,38},{82,-229,43},{0,-349,59},{-100,-331,51},{52,-329,22},{140,-109,35},{-121,-117,28},{-8,-177,33},{-170,-232,33}} do
@@ -211,6 +261,17 @@ return function(root,kit)
    cart.box(45+s*4,-144,z,11,4,4,ink,"Roller",Enum.PartType.Cylinder).CFrame*=A(0,math.pi/2,0)
   end
  end
+ -- Return line from the crystal sorter to the processing hut.
+ box(-24,-145,-153,19,10,21,ice)
+ box(-24,-139,-153,21,3,23,hot)
+ for j=-1,1 do
+  glow(-24+j*5,-143,-142,4,4,1,gold)
+  box(-24+j*6,-135,-153,4,6,13,ink)
+ end
+ for j=1,11 do
+  box(-20+3*j,-148,-149,2,4,6,"A48379")
+  if j%2==0 then glow(-20+3*j,-145,-149,1,2,4,gold) end
+ end
  -- Suspended cross-crater train. Rail above cabin, pylons behind its path.
  box(0,-63,-244,338,5,6,ink)
  box(0,-61,-241,337,1.3,1,gold)
@@ -231,7 +292,7 @@ return function(root,kit)
  disc(-244,-82,-253,82,152,"736A84")
  for i,c in {ink,hot,ice,ink} do disc(-244,i-6,-253,88-i*8,1,c) end
  for j=1,10 do glow(0,0,0,6,1,2,gold).CFrame=C(-244,-1,-253)*A(0,j*.628,0)*C(0,0,32) end
- local x,z=-465,-342
+ local x,z=-620,-318
  disc(x,-69,z,115,162,"726B87")
  disc(x,12,z,94,8,ink)
  disc(x,19,z,78,9,pale)

@@ -16,6 +16,7 @@ A new player should be playing within seconds. Today they land on the main menu,
 - Shows at once, from ReplicatedFirst, and replaces the Roblox default screen. Our logo, a crane with a swinging object and a short tip. Big, bright and dramatic, in the style of the menu.
 - Leaves as soon as the needed things are ready: menu, HUD, one tower's materials, the practice object and its sounds. No forced wait on a fast phone. Always gone after 5 seconds.
 - Whatever is missing keeps loading behind. If the saved tutorial answer has not arrived after 5 seconds, open the menu, and do not guess that somebody is new.
+- The loading picture ends after 5 seconds, but the tutorial's buttons only work once the things they need are ready. Until then, show the yard with a friendly "Getting your tower ready" line, never a dead button.
 - Must not clash with the NEXT MAP cover.
 
 ## Solo tutorial, 20 to 25 seconds

@@ -12,7 +12,7 @@ The cameras only show the world. They never hint at the winner.
 
 ## How often
 
-**The first and third round on every map.** The first one shows off the new map, the second one keeps it a surprise. In every round it would soon get annoying and add 2 seconds each time. ChatGPT suggested once per map. Try twice, and go down to once if it starts to feel slow.
+**The first and third round on every map.** The first one shows off the new map, the second one keeps it a surprise. In every round it would soon get annoying and add 2 seconds each time. Decided by Ben on 2026-12-31.
 
 ## Cameras
 

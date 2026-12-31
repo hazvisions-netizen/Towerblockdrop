@@ -14,18 +14,18 @@ local function stars(parent,index)
  gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize
  gui.CanvasSize=Vector2.new(2048,2048)
  local rng=Random.new(index*129)
- for i=1,174 do
+ for i=1,166 do
   local x=rng:NextNumber()
-  local band=i>105
+  local band=i>91
   local y=if band then .14+.32*x+rng:NextNumber(-.05,.05) else rng:NextNumber(0,.55)
-  local size=if band then 3 else rng:NextInteger(3,7)
+  local size=if band then 4 else rng:NextInteger(3,7)
   local dot=Instance.new("Frame")
   dot.BorderSizePixel=0
   dot.BackgroundColor3=if i%3==0 then rgb(143,181,255) else rgb(243,246,255)
-  dot.BackgroundTransparency=if band then .42 else rng:NextNumber(.05,.55)
+  dot.BackgroundTransparency=if band then .33 else rng:NextNumber(.05,.55)
   dot.Position=UDim2.fromScale(x,y)
   dot.Size=UDim2.fromOffset(size,size)
-  if i%19==0 then
+  if i%12==0 then
    dot.Rotation=45
    dot.Size=UDim2.fromOffset(7,7)
   end
@@ -175,7 +175,7 @@ function moon.start(root)
   local u=math.clamp((workspace:GetServerTimeNow()-start)/span,0,1)
   local launch=phase=="OBJECT_REVEAL"
   local burn=launch and not quiet and u<.93
-  local height=if frozen or phase=="RESULTS" then 340 elseif launch then 340*(u*.58+u*u*.42) else 0
+  local height=if frozen or phase=="RESULTS" then 340 elseif launch then 340*(u*.73+u*u*.27) else 0
   local cf=saved[ship]+V(0,height,0)
   if ship:GetPivot().Y~=cf.Y then ship:PivotTo(cf) end
   flame.Enabled=burn
@@ -193,7 +193,9 @@ function moon.start(root)
   if frozen and dt>0 then return end
   clock+=dt*(if reduced then .18 else .88)
   tickTime+=dt
-  for _,move in tracks do move(clock,quiet) end
+  tracks[1](clock,quiet)
+  -- The floor of the crater is hidden by the near rim from the rail.
+  if not launch and phase~="RESULTS" then tracks[2](clock,quiet) end
   local jump=(clock*.31)%1
   root.Jumper:PivotTo(saved[root.Jumper]*C(0,38*jump*(1-jump),0)*A(.13*sin(jump*pi*2),0,0))
   local float=saved[drift]*C(0,1.42*sin(clock),0)*A(0,.26*sin(clock*.8),.14*cos(clock))

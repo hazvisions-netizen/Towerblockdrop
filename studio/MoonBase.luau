@@ -9,7 +9,16 @@ return function(root,kit)
  end
  -- Stepped bowl under the apron. Staggered blocks overlap at the corners.
  box(0,-162,0,2020,24,2020,"7579AF","Mare")
- box(0,-78,511,2020,144,950,"9097C6")
+ -- A curved horizon beyond the safe front plane. All relief here stays below deck height.
+ rock(0,-136,651,2048,212,1170,"565D90")
+ box(0,-91,211,1050,144,350,"868AC1")
+ for i=1,10 do
+  local x,z=(i*193%860)-430,93+(i*71%240)
+  local w=31+i%5*21
+  disc(x,-18,z,w,3,"A3B1E0")
+  disc(x,-16,z,w*.81,2,"555D91")
+  rock(x+w*.47,-16,z+w*.1,w*.32,8+i%4*6,w*.45,"AFBBE9")
+ end
  box(0,-80,-16,164,160,110,"9999BF")
  for i=1,2 do
   local s=i*2-3
@@ -24,14 +33,18 @@ return function(root,kit)
    local b=box(0,0,0,r*.24,175,80,({"9090BA","AEAED4","C3C5E6"})[j],"Terrace")
    b.CFrame=cf*C(0,h-237.5,-r)
    local v=cf*V(0,h-153,-r+28)
-   if i%2==0 or j==3 then rock(v.X,v.Y,v.Z,61,rng:NextNumber(14,43),46,"B7BBE0") end
+   if i%3==0 or j==3 then
+    local h=rng:NextInteger(12,37)
+    local p=box(v.X,v.Y,v.Z,h*1.44,h,h*1.7,if i%3==0 then "A2AED7" else "C7CAEB","Shard",Enum.PartType.Wedge)
+    p.CFrame*=A(.09,i*2,.23)
+   end
   end
  end
- for i=1,28 do
-  local a=i*math.pi/14
+ for i=-8,8 do
+  local a=math.pi+i*math.pi/16
   local x,z=math.sin(a)*740,math.cos(a)*740
   local h=rng:NextNumber(182,345)
-  rock(x,-85,z,405,if z>0 then 168 else h,399,({"424976","57618F","737FAD"})[i%3+1])
+  rock(x,-85,z,405,if z> -40 then 168 else h,399,({"424976","57618F","737FAD"})[i%3+1])
  end
  -- Switchback roads with inset guidelights.
  local function road(a,b)
@@ -42,9 +55,9 @@ return function(root,kit)
    strip.CFrame=p.CFrame*C(side*6,.21,0)
   end
  end
- for i=1,24 do
+ for i=1,20 do
   local function point(j)
-   local a=j*math.pi/12
+   local a=j*math.pi/10
    return V(139*math.sin(a),-149.6,-202+107*math.cos(a))
   end
   road(point(i),point(i+1))
@@ -59,23 +72,24 @@ return function(root,kit)
   if i%2==0 then disc(cf.X,-82,cf.Z,7,132,ice) end
  end
  for i=1,5 do rock(-145+i*4,-44,5*i,16,24+i*4,19,"817EB2") end
- for i=1,7 do
-  local a=V(-230+i*35,-38+5*i,-145-i*16)
-  road(a,a+V(35,5,-16))
+ for i=0,9 do
+  local a=V(-168+i*33,-32+i*1.8,-124-i*16)
+  road(a,a+V(33,1.8,-16))
   disc(a.X,(a.Y-150)/2,a.Z,6,a.Y+150,ice)
+  if i%2==1 then box(a.X,a.Y+3,a.Z,7,6,6,hot) end
  end
  for _,x in {-60,64} do
   for j=1,6 do
    local p=glow(x+rng:NextInteger(-15,15),-145,-150+rng:NextInteger(-10,12),6,14+j*3,6,if x>0 then "48E8FF" else "FF60C3")
    p.CFrame*=A(.2,j,j*.13-.5)
   end
-  for i=1,4 do box(x+10*i,-146,-177,9,8,9,if i==2 then pale else hot) end
+  for i=1,3 do box(x+10*i,-146,-177,9,8,9,if i==2 then pale else hot) end
  end
- for _,pos in {{-117,-43,45},{-225,-64,51},{-189,-37,39},{-78,-310,26},{-32,-313,22},{-299,-433,33},{-350,-420,26}} do
+ for _,pos in {{-117,-45,45},{-225,-64,51},{-189,-37,39},{-78,-310,26},{-32,-313,22},{-299,-433,33},{-350,-420,26}} do
   local x,z,r=table.unpack(pos)
-  local y=if z< -400 then 2 elseif z< -90 then -150 else 0
+  local y=if z< -400 then 2 elseif z< -90 then -150 elseif x==-117 then 14 else 0
   local pink=x==-225
-  if y==0 then disc(x,-6,z,r+7,13,"8786A9") disc(x,-80,z-17,11,140,ink) end
+  if y>=0 and z> -90 then disc(x,y-6,z,r+7,13,"8786A9") disc(x,-80+y/2,z-17,11,140+y,ink) end
   disc(x,y+2,z,r*1.1,6,ink)
   disc(x,y+6,z,r,7,pale)
   local band=disc(x,y+9,z,r+.4,3,if pink then "FF559C" else aqua)
@@ -84,7 +98,7 @@ return function(root,kit)
   disc(x,y+10,z,r+.36,.94,ink)
   disc(x,y+10+r*.42,z,r*.36,1.6,ice)
   if x<0 and z> -90 then
-   for i=-3,3 do
+   for i=-2,2 do
     local a=i*.42
     local q=box(0,0,0,r*.21,5,1.6,ink)
     q.CFrame=C(x,y+10,z)*A(0,a,0)*C(0,0,r*.5)
@@ -95,13 +109,13 @@ return function(root,kit)
    for i=-2,2 do rock(x+i*5,y+14,z+24,5,11,5,"83FF64") end
   end
  end
- for _,x in {-211,-151} do box(x,6,-48,12,9,if x==-211 then 47 else 72,pale,"Tube").CFrame*=A(0,if x==-211 then .92 else 1.62,0) end
+ for _,x in {-211,-151} do box(x,if x==-211 then 6 else 13,-48,12,9,if x==-211 then 47 else 72,pale,"Tube").CFrame*=A(if x==-211 then 0 else -.18,if x==-211 then .92 else 1.62,0) end
  box(127,-73,-57,90,146,66,ice)
  for _,x in {92,112,132} do
   local p=box(x,11,-70,18,1,38,"153DCD","Array")
   p.CFrame*=A(.43,0,-.12)
-  for j=-2,2 do box(0,0,0,.42,.2,38,"659FFF").CFrame=p.CFrame*C(j*4,.6,0) end
-  for j=-2,2 do box(0,0,0,18,.2,.4,"71A7FF").CFrame=p.CFrame*C(0,.62,j*7) end
+  for j=-1,1 do box(0,0,0,.42,.2,38,"659FFF").CFrame=p.CFrame*C(j*4,.6,0) end
+  for j=-1,1 do box(0,0,0,18,.2,.4,"71A7FF").CFrame=p.CFrame*C(0,.62,j*7) end
   disc(x,4,-70,4,14,ink)
  end
  disc(101,8,-31,29,18,pale)
@@ -129,9 +143,9 @@ return function(root,kit)
  end
  for _,x in {-350,-299} do disc(x,-69,-427,80,142,"747DA5") end
  -- Launch shelf and scalloped pad lights.
- disc(-161,-91,-98,59,118,"797C9E")
- for i,c in {ink,hot,ink,ice} do disc(-161,-33+i,-98,62-i*6,1,c) end
- for j=1,12 do glow(-161+24*math.sin(j*.524),-28,-98+24*math.cos(j*.524),2,3,2,aqua,"Beacon") end
+ disc(-173,-91,-101,59,118,"797C9E")
+ for i,c in {ink,hot,ink,ice} do disc(-173,-33+i,-101,62-i*6,1,c) end
+ for j=1,12 do glow(-173+24*math.sin(j*.524),-28,-101+24*math.cos(j*.524),2,3,2,aqua,"Beacon") end
  -- Deck perimeter, seams and low guide strips.
  for i=-6,6 do
   local x=i*12
@@ -140,7 +154,7 @@ return function(root,kit)
   glow(x,4.14,18,7,.05,.23,aqua)
   box(x,4.8,-40,11,2,1.3,ink)
   glow(x,6,-40,7,.5,1.4,aqua,"Beacon")
-  box(x,4.7,38,6,1.4,.7,hot)
+  if i%2==0 then box(x,4.7,37,6,1.4,.7,hot) end
  end
  for _,s in {-1,1} do
   box(81*s,4.7,0,1.5,2,77,ink)

@@ -44,22 +44,22 @@ return function(root,kit)
  light.Range=42 light.Enabled=false
  local cam=Instance.new("Attachment",hull)
  cam.Name="RocketCam"
- cam.CFrame=A(0,0,-math.pi/2)*CFrame.lookAt(V(14,10,3),V(107,-108,80))
- ship:PivotTo(C(-161,-2,-98)*A(0,.25,math.pi/2))
+ cam.CFrame=A(0,0,-math.pi/2)*CFrame.lookAt(V(10,9,-10),V(105,-142,24))
+ ship:PivotTo(C(-173,-2,-101)*A(0,.25,math.pi/2))
  -- Hull pivot is a cylinder. Use the upright model pivot for flight.
  ship.PrimaryPart=nil
- ship.WorldPivot=C(-161,-28,-98)
+ ship.WorldPivot=C(-173,-28,-101)
  local g=kit(root)
- for _,x in {-184,-178} do g.box(x,-6,-98,2,48,3,red) end
+ for _,x in {-196,-190} do g.box(x,-6,-101,2,48,3,red) end
  for i=0,5 do
   local y=-27+i*7
-  g.line(V(-184,y,-98),V(-178,y+7,-98),1,white)
-  g.box(-181,y,-98,8,.8,5,ink)
+  g.line(V(-196,y,-101),V(-190,y+7,-101),1,white)
+  g.box(-193,y,-101,8,.8,5,ink)
  end
  for _,y in {-15,12} do
-  g.box(-175,y,-98,11,2,4,gold)
-  g.line(V(-181,y,-95),V(-174,y-5,-95),.8,ink)
-  g.line(V(-174,y-5,-95),V(-168,y,-95),.8,ink)
+  g.box(-187,y,-101,11,2,4,gold)
+  g.line(V(-193,y,-98),V(-186,y-5,-98),.8,ink)
+  g.line(V(-186,y-5,-98),V(-180,y,-98),.8,ink)
  end
- g.glow(-181,18,-98,4,1,3,"FF4824","Beacon")
+ g.glow(-193,18,-101,4,1,3,"FF4824","Beacon")
 end

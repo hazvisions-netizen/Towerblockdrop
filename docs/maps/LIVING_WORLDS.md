@@ -59,4 +59,5 @@ Decided by Ben on 2026-12-31. It replaces every older line that says a map may n
 - Measure once at the end of a part, with six full towers. Up to 8 ms per frame slower than the harbour in Studio is fine. Only look for savings beyond that, or when it visibly stutters.
 - Save in ways nobody sees first: merge far shapes, fewer shadows on small far things, slower updates far away. Near detail goes last.
 - Slow phones get a lighter version of the same map, with fewer far and tiny things. Good phones and computers get everything.
+- **Smooth movement** (Ben, 2026-12-31): anything players can see travelling, such as cars, boats, trains, clouds and climbers, moves every frame. Never save time by moving it in steps. On slow phones show fewer of them instead. Only blinking lights and things too small to notice may update less often.
 - A real phone test decides before launch. If it stutters there, we tune then.

@@ -96,7 +96,9 @@ return function(hud)
  knob.InputBegan:Connect(begin)
  jump.InputBegan:Connect(function(touch)
   local hum=me.Character and me.Character:FindFirstChildOfClass("Humanoid")
-  if hum and touch.UserInputType==Enum.UserInputType.Touch then hum.Jump=true end
+  if hum and touch.UserInputType==Enum.UserInputType.Touch and hum.FloorMaterial~=Enum.Material.Air then
+   hum:ChangeState(Enum.HumanoidStateType.Jumping)
+  end
  end)
  local state,mine
  local rows,active={},{}

@@ -11,7 +11,7 @@ local moon={
 local function stars(wall)
  local decal=Instance.new("Decal")
  decal.Face=Enum.NormalId.Front
- decal.Texture="rbxassetid://97006307409868"
+ decal.Texture="rbxassetid://122231124900212"
  decal.Parent=wall
  return decal
 end

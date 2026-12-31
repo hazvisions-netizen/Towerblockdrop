@@ -4,14 +4,9 @@ local life=require(script.Parent:WaitForChild("WorldLife"))
 local sunset={
  day={ClockTime=16.85,GeographicLatitude=25,Brightness=3.1,ExposureCompensation=.04,
   Ambient=rgb(97,90,146),OutdoorAmbient=rgb(137,142,192),ColorShift_Top=rgb(62,23,7),ShadowSoftness=.23},
- dusk={ClockTime=17.72,Brightness=2.12,ExposureCompensation=-.06,
+ dusk={effects={bloom=0,flash=false,tint=.44,contrast=.015},ClockTime=17.72,Brightness=2.12,ExposureCompensation=-.06,
   Ambient=rgb(107,107,165),OutdoorAmbient=rgb(132,145,198)},
 }
--- MapClient waits for streaming. Preserve the phase received during that wait.
-local latest
-function sunset.remember(s)
- latest={phase=s.phase,round=s.round,start=s.start,deadline=s.deadline}
-end
 function sunset.start(root)
  local l=game.Lighting
  -- The painted horizon already contains the sun and its glow.
@@ -30,6 +25,7 @@ function sunset.start(root)
  end
  a.Parent=l
  local motion=life(root,a)
+ local latest=require(script.Parent.DropLight).latest
  if latest then motion.update(latest) end
  local function stop()
   motion.stop()

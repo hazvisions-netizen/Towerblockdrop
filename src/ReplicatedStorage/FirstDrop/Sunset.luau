@@ -4,7 +4,7 @@ local sunset={
  day={ClockTime=16.85,GeographicLatitude=25,Brightness=3.1,ExposureCompensation=.04,
   Ambient=rgb(97,90,146),OutdoorAmbient=rgb(137,142,192),ColorShift_Top=rgb(62,23,7)},
  dusk={ClockTime=17.95,Brightness=1.45,ExposureCompensation=-.16,
-  Ambient=rgb(68,66,118),OutdoorAmbient=rgb(100,109,161)},
+  Ambient=rgb(91,91,145),OutdoorAmbient=rgb(121,129,181)},
 }
 function sunset.apply()
  local l=game.Lighting

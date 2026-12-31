@@ -118,7 +118,7 @@ end
 local tower=block(0,0,1,163,81,ink,gold)
 for y=-208,-3,22 do box(0,y,0,166,2,83,iron) end
 for x=-78,78,13 do box(x,-109,41,1.6,219,2,"474579") end
-for i,s in {"D","R","O","P"} do sign(box(0,5-i*16,43,14,15,2,ink),s,hot) end
+for i,s in {"D","R","O","P"} do local l=panel(box(0,5-i*16,43,14,15,2,ink),Enum.NormalId.Back,100,100) l.Text=s l.TextColor3=H(hot) end
 block(129,-30,-4,62,54,"41426A",cream)
 disc(129,-3,-30,47,2,iron)
 disc(129,-1.85,-30,43,.4,ink)
@@ -160,9 +160,9 @@ for i=-6,6 do
 end
 -- Elevated expressway catches the eye between the roof edge and the distant streets.
 box(0,-63,-246,1450,4,22,ink)
-for _,z in {-257,-235} do glow(0,-60,z,720,1.5,1.5,gold) end
+for _,z in {-257,-235} do glow(0,-60,z,1450,.65,.7,"A45041") end
 for i=-8,8 do
- local p=glow(i*42,-59,-246+i%2*6,9,3,4,if i%2==0 then hot else cream,"Car")
+ local p=glow(i*42,-59,-246+i%2*6,7,2,3,if i%2==0 then "DB4545" else "DE944F","Car")
  p:SetAttribute("Speed",if i%2==0 then -29 else 31)
 end
 for i=-6,5 do
@@ -189,7 +189,7 @@ for layer=1,3 do
   if i%3==0 then
    box(x,y+8,z,w*.69,16,45,colors[layer])
    box(x,y+26,z,3,30,3,ink) glow(x,y+42,z,4,4,4,hot)
-  elseif i%3==1 then glow(x,y,z,w,2,66,if layer==1 then aqua else gold) end
+  elseif i%3==1 then glow(x,y,z,w,1,66,if layer==1 then "369093" else "C37745") end
  end
 end
 for _,s in {-1,1} do

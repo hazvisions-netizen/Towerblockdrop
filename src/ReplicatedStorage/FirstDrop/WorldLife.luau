@@ -7,7 +7,7 @@ local function ease(x)
  x=clamp(x,0,1)
  return x*x*(3-2*x)
 end
-local moving={Flag=true,Car=true,Boat=true,Fan=true,Mist=true,Beacon=true,Plant=true,
+local moving={Flag=true,Fan=true,Mist=true,Beacon=true,Plant=true,
  Cable=true,SwingSign=true,Sock=true,Police=true}
 local sock=C(147,11.2,-9)
 local lastEvent
@@ -23,12 +23,12 @@ local function aircraft(heli)
  local source=Instance.new("Attachment",lamp.Lens)
  local target=Instance.new("Attachment",heli.PrimaryPart)
  local beams={}
- for i=1,7 do
+ for i=1,3 do
   local beam=Instance.new("Beam")
   beam.Enabled=false beam.Attachment0=source beam.Attachment1=target
-  beam.FaceCamera=true beam.Width0=1.36+i*.36 beam.Width1=3+i*4.4
-  beam.LightEmission=.83 beam.LightInfluence=0 beam.Brightness=2.4
-  beam.Transparency=NumberSequence.new(1-.76/i,1-.42/i)
+  beam.FaceCamera=true beam.Width0=1.36+i*.36 beam.Width1=1+i*8
+  beam.LightEmission=.72 beam.LightInfluence=0 beam.Brightness=1.35
+  beam.Transparency=NumberSequence.new(1-.58/i,1-.22/i)
   beam.Color=ColorSequence.new(Color3.fromRGB(255,245,177),Color3.fromRGB(255,186,74))
   beam.Parent=source
   table.insert(beams,beam)
@@ -86,7 +86,7 @@ local function aircraft(heli)
   heli.Blur.Transparency=if calm then .97 else .88
   heli.TailLight.Transparency=if calm or rot%20<5 then 0 else .78
   local sweep=show and not calm and u>.025 and u<.74
-  for _,b in beams do b.Enabled=sweep end
+  if beams[1].Enabled~=sweep then for _,b in beams do b.Enabled=sweep end end
   if sweep then
    local x=74-148*(u-.025)/.715
    local to=V(x,10,math.abs(x)*.19-10)
@@ -109,10 +109,14 @@ return function(root,atmosphere)
  local state,connection,watch,stopped
  local event,started,nextEvent=nil,0,0
  local dusk=-1
+ local traffic,poses={},{}
  local function add(p)
   local n=p.Name
   if p:IsA("BasePart") then
-   if moving[n] then home[p]={cf=p.CFrame,alpha=p.Transparency} end
+   if n=="Car" or n=="Boat" then
+    table.insert(traffic,p)
+    table.insert(poses,{cf=p.CFrame,range=p:GetAttribute("Range"),speed=p:GetAttribute("Speed")})
+   elseif moving[n] then home[p]={cf=p.CFrame,alpha=p.Transparency} end
    if n=="Steam" or n=="Firework" then
     local e=Instance.new("ParticleEmitter")
     e.Texture="rbxasset://textures/particles/smoke_main.dds"
@@ -196,6 +200,7 @@ return function(root,atmosphere)
    end
   end
  end
+ local frames={}
  local function update(s)
   if stopped then return end
   if not state or state.phase~=s.phase or state.round~=s.round then
@@ -249,13 +254,14 @@ return function(root,atmosphere)
    end
   end
   for _,e in steam do e.Rate=if slow then 1 else 3 end
+  for i,v in poses do
+   local x=(v.cf.X+t*v.speed+v.range)%(2*v.range)-v.range
+   frames[i]=v.cf+V(x-v.cf.X,0,0)
+  end
+  workspace:BulkMoveTo(traffic,frames,Enum.BulkMoveMode.FireCFrameChanged)
   for p,data in home do
    local n,cf=p.Name,data.cf
-   if n=="Car" or n=="Boat" then
-    local r=p:GetAttribute("Range") or 700
-    local x=(cf.X+t*(p:GetAttribute("Speed") or 0)+r)%(2*r)-r
-    p.CFrame=cf+V(x-cf.X,if n=="Boat" then .33*sin(t*2+cf.Z*.04) else 0,0)
-   elseif n=="Flag" then
+   if n=="Flag" then
     local w=p.Size.X*.5
     p.CFrame=cf*C(-w,0,0)*A(0,sin(t*3+cf.X)*.23,0)*C(w,0,0)
    elseif n=="Sock" then p.CFrame=sock*A(0,.29*sin(t*2),.08*sin(t*4))*sock:ToObjectSpace(cf)
@@ -274,6 +280,7 @@ return function(root,atmosphere)
   connection:Disconnect() watch:Disconnect()
   endEvent()
   if land then land() end
+  for i,p in traffic do p.CFrame=poses[i].cf end
   for p,c in lights do p.Color=c end
   for p,w in windows do p.Brightness=w.brightness end
   for p,data in home do p.CFrame=data.cf p.Transparency=data.alpha end

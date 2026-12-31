@@ -68,7 +68,8 @@ function Light.step(s,base,top,t,now)
  if not Light.base then
   Light.base=base Light.top=top Light.round=s.round Light.power=0
   for key in dusk do day[key]=L[key] end
-  grade.Parent=L bloom.Parent=L
+  grade.Parent=L
+  if dusk==defaultDusk then bloom.Parent=L end
   local show=workspace:FindFirstChild("DropShow")
   if show then
    for _,stack in show:GetChildren() do
@@ -87,7 +88,7 @@ function Light.step(s,base,top,t,now)
  grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),if rooftop then k*.44 else k)
  grade.Contrast=(if rooftop then .015 else .052)*k
  grade.Brightness=-.006*k-.055*dip
- bloom.Intensity=(if rooftop then .16 else .32)*k
+ if not rooftop then bloom.Intensity=.32*k end
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
  heat.FillTransparency=1-.76*burn

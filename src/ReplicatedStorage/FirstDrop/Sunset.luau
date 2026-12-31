@@ -9,6 +9,10 @@ local sunset={
 }
 function sunset.start(root)
  local l=game.Lighting
+ -- The painted horizon already contains the sun and its glow.
+ local rays=l:FindFirstChildOfClass("SunRaysEffect")
+ local active=rays and rays.Enabled
+ if rays then rays.Enabled=false end
  local sky=l:FindFirstChildOfClass("Sky")
  local bodies=sky and sky.CelestialBodiesShown
  if sky then sky.CelestialBodiesShown=false end
@@ -23,6 +27,7 @@ function sunset.start(root)
  local motion=life(root,a)
  local function stop()
   motion.stop()
+  if rays then rays.Enabled=active end
   if sky then sky.CelestialBodiesShown=bodies end
   if previous then
    for key,v in old do a[key]=v end

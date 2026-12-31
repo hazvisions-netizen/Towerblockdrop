@@ -7,7 +7,7 @@ local function box(x,y,z,w,h,d,c,name,shape)
  local p=Instance.new("Part")
  p.Name=name or "Block"
  p.Anchored=true p.Locked=true p.CanCollide=false p.CanQuery=false p.CanTouch=false
- p.CastShadow=math.abs(x)<105 and y>3 and math.abs(z)<54 and w*h*d>16 and h>.3
+ p.CastShadow=math.abs(x)<105 and y>3 and math.abs(z)<54 and w*h*d>65 and h>1 and not shape
  p.Color=H(c)
  p.Material=Enum.Material.SmoothPlastic
  if shape==Enum.PartType.Ball then
@@ -59,7 +59,7 @@ local function windows(p,cols,rows,c,side)
  end
  local l=panel(p,side or Enum.NormalId.Back,cols*16,rows*24)
  l.Text=table.concat(t,"\n") l.Font=Enum.Font.Code l.TextColor3=H(c)
- l.LineHeight=1.45 l.Parent.MaxDistance=420 l.Parent.Brightness=.65
+ l.LineHeight=1.45 l.Parent.MaxDistance=245 l.Parent.Brightness=.65
 end
 local function block(x,z,top,w,d,color,light)
  local p=box(x,(top-220)/2,z,w,top+220,d,color,"City")

@@ -171,7 +171,7 @@ for _,v in {
   local cx=x+(j-3)*47*k
   local cy=y+h*.37*k
   local cz=z+(j%2)*8
-  if h>30 then
+  if h>50 then
    glow(cx+edge*4,cy+5,cz-7,w,h*k+3,31,"FF955D","Cloud rim",ball)
   end
   box(cx,cy,cz,w,h*k,41,if j%2==1 then "FFAE9F" else "F099B4","Cloud",ball)

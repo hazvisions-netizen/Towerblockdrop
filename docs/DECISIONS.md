@@ -31,4 +31,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-31 | Phones will be landscape only. New screens and maps are designed for landscape first | More room for towers, crowd and buttons | Supporting both ways round | DA-137 | Ben |
 
+| 2026-12-31 | Players vote for the next map after every four rounds, from three pictures, with no extra waiting. Random if nobody votes | A round is only about 31 seconds, so a vote every round would be too much, and random alone gives players no say | Always random; vote every round | DA-118, DA-120 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

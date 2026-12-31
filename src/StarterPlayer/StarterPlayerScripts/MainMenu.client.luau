@@ -125,6 +125,7 @@ signal.OnClientEvent:Connect(function(s)
  if latest then
   s.profile=s.profile or latest.profile
   s.challenges=s.challenges or latest.challenges
+  s.boosts=s.boosts or latest.boosts -- DA-135
  end
  latest=s
 end)
@@ -345,8 +346,47 @@ local function buildSettings(b)
  tips.Activated:Connect(function() player:SetAttribute("ResetHints",true) tips.Text="Tips will show again" end)
 end
 
+-- DA-135 boosts: plain words, live Roblox price, stock always shown; the prompt only opens from this panel and
+-- never during a round the player is in. With no product id (purchases off) the button says Coming soon.
+local BOOSTS={{key="Shield",name="Shield Floor",text="Pick one of your floors while building. It survives the first hit that would break it. One per round, and everyone sees it."}}
+local BUSY={BUILDING=true,OBJECT_REVEAL=true,COUNTDOWN=true,DROP=true}
+local Market=game:GetService("MarketplaceService")
+local prices={}
+local function price(id,done)
+ if prices[id] then done(prices[id]) return end
+ task.spawn(function()
+  local ok,info=pcall(function() return Market:GetProductInfo(id,Enum.InfoType.Product) end)
+  if ok and info and info.PriceInRobux then prices[id]=info.PriceInRobux done(info.PriceInRobux) end
+ end)
+end
+local function playing()
+ if not latest or not BUSY[latest.phase] then return false end
+ for _,r in latest.rows or {} do if r.id==player.UserId then return true end end
+ return false
+end
+Market.PromptProductPurchaseFinished:Connect(function(id,_,bought) if id==player.UserId and bought then task.delay(1,function() signal:FireServer("Sync",0) end) end end)
 local function buildShop(b)
- label(b,"Cosmetics only. Earn them by playing!",S.paper,20,UDim2.new(1,0,0,30))
+ label(b,"BOOSTS",S.signal,24,UDim2.new(1,0,0,30))
+ local bs=latest and latest.boosts
+ for _,k in BOOSTS do
+  row(b,k.name.."  -  You have "..(bs and bs.stock[k.key] or 0),S.mint,0)
+  local d=label(b,k.text,S.paper,16,UDim2.new(1,0,0,44))
+  d.TextWrapped=true
+  local id=bs and bs.products and bs.products[k.key]
+  local buy=button(b,if id then "Loading price..." else "Coming soon",if id then S.signal else S.grey,S.ink,22)
+  wrap(buy).Size=UDim2.new(1,0,0,44)
+  if id then
+   price(id,function(robux) if buy.Parent then buy.Text=("Buy 1 for R$ %d"):format(robux) end end)
+   buy.Activated:Connect(function()
+    if playing() then buy.Text="Buy between rounds" return end
+    Market:PromptProductPurchase(player,id)
+   end)
+  else
+   buy.Active=false
+   buy.Selectable=false
+  end
+ end
+ label(b,"COSMETICS  -  earn them by playing!",S.signal,22,UDim2.new(1,0,0,30))
  local p=latest and latest.profile
  for _,u in UNLOCKS do
   local owned=p~=nil and (p.owned or {})[u.key]==true

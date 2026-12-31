@@ -1,5 +1,5 @@
 return function(root,kit)
- local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+ local V,C=Vector3.new,CFrame.new
  local k=kit(root)
  -- A sealed, unlit star field. The stars themselves are drawn locally.
  local sky=Instance.new("Folder",root)
@@ -9,6 +9,6 @@ return function(root,kit)
   wall.CFrame=CFrame.lookAt(axis*1020,V(),if axis.Y==0 then V(0,1,0) else V(0,0,1))
   wall.Parent=sky
  end
- local anchor=k.box(795,399,-548,1,1,1,"112762","Earth")
+ local anchor=k.box(762,395,-548,1,1,1,"112762","Earth")
  anchor.Transparency=1
 end

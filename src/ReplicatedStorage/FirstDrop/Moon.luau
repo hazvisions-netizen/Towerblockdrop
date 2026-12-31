@@ -14,22 +14,24 @@ local function stars(parent,index)
  gui.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize
  gui.CanvasSize=Vector2.new(2048,2048)
  local rng=Random.new(index*129)
- for i=1,166 do
-  local x=rng:NextNumber()
-  local band=i>91
-  local y=if band then .14+.32*x+rng:NextNumber(-.05,.05) else rng:NextNumber(0,.55)
-  local size=if band then 4 else rng:NextInteger(3,7)
-  local dot=Instance.new("Frame")
-  dot.BorderSizePixel=0
-  dot.BackgroundColor3=if i%3==0 then rgb(143,181,255) else rgb(243,246,255)
-  dot.BackgroundTransparency=if band then .33 else rng:NextNumber(.05,.55)
-  dot.Position=UDim2.fromScale(x,y)
-  dot.Size=UDim2.fromOffset(size,size)
-  if i%12==0 then
-   dot.Rotation=45
-   dot.Size=UDim2.fromOffset(7,7)
+ -- Batch stars into sparse, static rows. Never update them on the render step.
+ for i=1,32 do
+  local row=Instance.new("TextLabel")
+  row.Font=Enum.Font.Code
+  row.TextSize=if i%3==0 then 24 else 16
+  row.TextColor3=if i%3==0 then rgb(223,241,255) else rgb(142,178,255)
+  row.TextTransparency=if i%3==0 then .06 else .21
+  row.BackgroundTransparency=1
+  row.Size=UDim2.new(1,0,0,32)
+  row.Position=UDim2.fromOffset(0,i*32+rng:NextInteger(-12,12))
+  local cells={}
+  local n=math.floor(3090/row.TextSize)
+  for j=1,n do
+   local band=math.abs(i/32-.18-.8*j/n)<.071
+   cells[j]=if rng:NextNumber()<(if band then .23 else .023) then (if rng:NextNumber()<.23 then "✦" else "•") else " "
   end
-  dot.Parent=gui
+  row.Text=table.concat(cells)
+  row.Parent=gui
  end
  gui.Parent=parent
  return gui
@@ -37,7 +39,7 @@ end
 -- Draw on a billboard to keep the planet round at the edge of the wide phone lens.
 local function planet(anchor)
  local gui=Instance.new("BillboardGui")
- gui.Size=UDim2.fromScale(385,385)
+ gui.Size=UDim2.fromScale(355,355)
  gui.LightInfluence=0
  gui.ClipsDescendants=false
  local function oval(color,x,y,w,h,alpha)
@@ -165,6 +167,7 @@ function moon.start(root)
  if latest then update(latest) end
  local lastFrozen=false
  local avg,clock,tickTime=.016,0,0
+ local lastBurn,parked,haulTime=nil,false,0
  local function step(dt)
   avg+=(dt-avg)*.04
   local reduced=player:GetAttribute("ReducedMotion")
@@ -174,28 +177,39 @@ function moon.start(root)
   lastFrozen=frozen
   local u=math.clamp((workspace:GetServerTimeNow()-start)/span,0,1)
   local launch=phase=="OBJECT_REVEAL"
-  local burn=launch and not quiet and u<.93
+  local burn=launch and not quiet and u<.66
   local height=if frozen or phase=="RESULTS" then 340 elseif launch then 340*(u*.73+u*u*.27) else 0
-  local cf=saved[ship]+V(0,height,0)
-  if ship:GetPivot().Y~=cf.Y then ship:PivotTo(cf) end
-  flame.Enabled=burn
-  flame.Brightness=if burn then 4.5*(1-u) else 0
-  for _,p in fire do p.Transparency=if burn then .05 elseif launch and not reduced then .55 else 1 end
-  for i=1,16 do
-   local p=dust[i]
-   local age=u*2.4
-   p.Transparency=if burn and age<1 then .06+.94*age^3 else 1
-   if p.Transparency<1 then
+  if launch or height~=parked then
+   local left=math.clamp((height-88)/60,0,1)
+   ship:PivotTo(saved[ship]+V(-29*left*left,height,0))
+   parked=height
+  end
+  local level=if burn then .05 elseif launch and not reduced and u<.7 then .55 else 1
+  if lastBurn~=level then
+   flame.Enabled=burn
+   for _,p in fire do p.Transparency=level end
+   lastBurn=level
+  end
+  if burn then flame.Brightness=4.5*(1-u) end
+  local age=u*2.4
+  if burn and age<1 then
+   for i=1,16 do
     local a=i*pi/8
-    p.Position=saved[ship]*V(cos(a)*(6+age*21),.8+(23+i%4*5)*age*(1-age),sin(a)*(6+age*21))
+    dust[i].Transparency=.06+.94*age^3
+    dust[i].Position=saved[ship]*V(cos(a)*(6+age*21),.8+(23+i%4*5)*age*(1-age),sin(a)*(6+age*21))
    end
+  elseif dust[1].Transparency<1 then
+   for i=1,16 do dust[i].Transparency=1 end
   end
   if frozen and dt>0 then return end
   clock+=dt*(if reduced then .18 else .88)
   tickTime+=dt
   tracks[1](clock,quiet)
   -- The floor of the crater is hidden by the near rim from the rail.
-  if not launch and phase~="RESULTS" then tracks[2](clock,quiet) end
+  if not launch and phase~="RESULTS" then
+   haulTime+=dt*(if reduced then .18 else .88)
+   tracks[2](haulTime,quiet)
+  end
   local jump=(clock*.31)%1
   root.Jumper:PivotTo(saved[root.Jumper]*C(0,38*jump*(1-jump),0)*A(.13*sin(jump*pi*2),0,0))
   local float=saved[drift]*C(0,1.42*sin(clock),0)*A(0,.26*sin(clock*.8),.14*cos(clock))
@@ -206,7 +220,7 @@ function moon.start(root)
   dish:PivotTo(C(saved[dish].Position)*A(0,.85*sin(clock*.39),0)*saved[dish].Rotation)
   if tickTime>.15 or dt==0 then
    tickTime=0
-   turn(clock*.028)
+   turn(clock*.018-.22)
    for p,color in lamps do p.Color=color:Lerp(rgb(53,60,120),.33+.33*sin(clock*3+p.Position.X)) end
   end
  end

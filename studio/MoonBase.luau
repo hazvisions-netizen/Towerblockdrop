@@ -11,6 +11,10 @@ return function(root,kit)
  box(0,-162,0,2020,24,2020,"7579AF","Mare")
  -- A curved horizon beyond the safe front plane. All relief here stays below deck height.
  rock(0,-136,651,2048,212,1170,"565D90")
+ for i=-5,5 do
+  local a=i*.293
+  rock(610*math.sin(a),-67,605*math.cos(a),370,120+i%4*4,324,"666995")
+ end
  box(0,-91,211,1050,144,350,"868AC1")
  for i=1,10 do
   local x,z=(i*193%860)-430,93+(i*71%240)
@@ -87,9 +91,9 @@ return function(root,kit)
  end
  for _,pos in {{-117,-45,45},{-225,-64,51},{-189,-37,39},{-78,-310,26},{-32,-313,22},{-299,-433,33},{-350,-420,26}} do
   local x,z,r=table.unpack(pos)
-  local y=if z< -400 then 2 elseif z< -90 then -150 elseif x==-117 then 14 else 0
+  local y=if z< -400 then 2 elseif z< -90 then -150 elseif x==-117 then 16 else 0
   local pink=x==-225
-  if y>=0 and z> -90 then disc(x,y-6,z,r+7,13,"8786A9") disc(x,-80+y/2,z-17,11,140+y,ink) end
+  if y>=0 and z> -90 then disc(x,y-6,z,r+7,13,"8786A9") disc(x,-80+y/2,z-21,11,140+y,ink) end
   disc(x,y+2,z,r*1.1,6,ink)
   disc(x,y+6,z,r,7,pale)
   local band=disc(x,y+9,z,r+.4,3,if pink then "FF559C" else aqua)

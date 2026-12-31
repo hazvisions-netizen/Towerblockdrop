@@ -51,5 +51,5 @@ return function(root,kit)
  second.Name="Hauler"
  second.Parent=root
  rover:PivotTo(C(-129,-12.8,-10)*A(0,.8,0)*C(0,0,36)*A(0,math.pi/2,0))
- second:PivotTo(C(0,-149.26,-202)*A(0,2,0)*C(0,0,139)*A(0,math.pi/2,0))
+ second:PivotTo(C(0,-149.26,-95)*A(0,math.pi/2,0))
 end

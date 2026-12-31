@@ -34,8 +34,8 @@ local function sea(on)
  local y,st=yard(),store()
  local water=(y and y:FindFirstChild("Harbor")) or st:FindFirstChild("Harbor")
  local base=workspace:FindFirstChild("Baseplate") or st:FindFirstChild("Baseplate")
- if water then water.Parent=if on then y else st end end
- if base then base.Parent=if on then workspace else st end end
+ if water then water.Parent=if on then y else st end
+ if base then base.Parent=if on then workspace else st end
 end
 function M.register(m) if not byId[m.id] then table.insert(list,m) end byId[m.id]=m end -- DevMode test maps
 function M.current() return current end

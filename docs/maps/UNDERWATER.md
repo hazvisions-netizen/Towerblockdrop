@@ -59,11 +59,11 @@ Same cameras as every map. Design for a landscape phone, 844x390, first.
   6. A manta ray loops and a school of fish copies it.
 - **Rare: the colossal octopus.** About one build in twelve, instead of a normal surprise, huge arms unfold from the temple. The octopus peeks out, sneaks a treasure chest away, sees us looking and slips back inside. Never announced. Sucker marks on the stone and a trail of coins are the only hint.
 - **Signature moment, the whale** at the reveal. Friendly and calm, never an attack:
-  1. 0.0 s: its huge head is already coming in at the left, behind the towers. A deep call starts, fish scatter.
-  2. 0.6 to 1.8 s: it swims to the right behind all six towers. Its eye passes through a gap and looks at us. The body fills the gaps between the towers.
+  1. 0.0 s: its huge head and the front of its body are already in view at the left, behind the towers. A deep call starts, fish scatter.
+  2. 0.6 to 1.8 s: it swims on a gentle diagonal behind the towers, away from us. Its eye passes through a gap and looks at us. The body fills the gaps between the towers.
   3. 1.8 s: one slow beat of the giant tail sends a wave of bubbles over the ruins and bends the kelp.
-  4. By 2.7 s: it has turned away and faded into the deep blue. Nothing is left behind the towers before the countdown.
-  Start: 220 to 300 studs long, about 120 studs behind the yard. At its peak it covers at least half the width of the screen on a phone. It bends along its whole body and never slides like a stiff model. It swims in a gentle curve, so it can cover the distance without looking rushed.
+  4. By 2.7 s: the tail has disappeared behind the ruins into the deep blue. Nothing is left behind the towers before the countdown.
+  Start: 220 to 300 studs long, about 120 studs behind the yard. At its peak it covers at least half the width of the screen on a phone. It bends along its whole body and never slides like a stiff model. It must feel majestic, never rushed (ChatGPT): shorten the distance, do not raise the speed.
 - At the results the fish come back and golden light sparkles down.
 - During the countdown and the drop nothing passes behind or in front of a tower.
 - Looks only: no swimming, floating or slower falling. Gameplay stays exactly the same.

@@ -9,7 +9,7 @@ return function(root,kit)
   wall.CFrame=CFrame.lookAt(axis*1020,V(),if axis.Y==0 then V(0,1,0) else V(0,0,1))
   wall.Parent=sky
  end
- local anchor=k.box(805,396,-554,1,1,1,"112762","Earth")
+ local anchor=k.box(743,396,-554,1,1,1,"112762","Earth")
  anchor.Transparency=1
  local world=k.glow(-480,467,-745,54,54,54,"F59057","Ember",Enum.PartType.Ball)
  k.disc(-480,467,-745,89,2,"FFBD76").CFrame*=CFrame.Angles(.3,.12,.15)

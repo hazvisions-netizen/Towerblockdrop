@@ -8,13 +8,6 @@ local moon={
   OutdoorAmbient=rgb(135,124,123),effects={bloom=.026,lunar=true,tint=0,contrast=.02}},
 }
 -- Original textures and generator in art/moon. No runtime image APIs.
-local function stars(wall)
- local decal=Instance.new("Decal")
- decal.Face=Enum.NormalId.Front
- decal.Texture="rbxassetid://122231124900212"
- decal.Parent=wall
- return decal
-end
 local function planet(anchor)
  local gui=Instance.new("BillboardGui")
  gui.Size=UDim2.fromScale(355,355)
@@ -39,10 +32,17 @@ function moon.start(root)
    obj.Enabled=false
   end
  end
- local sky={}
- for _,wall in root.Firmament:GetChildren() do
-  if wall.Position.Y>=0 then table.insert(sky,stars(wall)) end
+ -- Use one unlit skybox so sunlight cannot pick out the wall joins.
+ local original=L:FindFirstChildOfClass("Sky")
+ local sky=original or Instance.new("Sky")
+ local previous={CelestialBodiesShown=sky.CelestialBodiesShown}
+ sky.CelestialBodiesShown=false
+ for _,key in {"SkyboxBk","SkyboxDn","SkyboxFt","SkyboxLf","SkyboxRt","SkyboxUp"} do
+  previous[key]=sky[key]
+  sky[key]="rbxassetid://122231124900212"
  end
+ if not original then sky.Parent=L end
+ for _,wall in root.Firmament:GetChildren() do wall.LocalTransparencyModifier=1 end
  local globe=planet(root.Earth)
  local rs=game:GetService("RunService")
  local player=game.Players.LocalPlayer
@@ -173,7 +173,13 @@ function moon.start(root)
    flame.Enabled=false flame.Brightness=1
    for _,m in meteors do m.Transparency=1 end
   end
-  for _,gui in sky do gui:Destroy() end
+  if original then
+   for key,value in previous do sky[key]=value end
+  else sky:Destroy() end
+  local walls=root:FindFirstChild("Firmament")
+  if walls then
+   for _,wall in walls:GetChildren() do wall.LocalTransparencyModifier=0 end
+  end
   for obj,value in restore do
    if obj:IsA("Atmosphere") then obj.Density=value else obj.Enabled=value end
   end

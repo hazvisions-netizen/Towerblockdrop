@@ -93,3 +93,17 @@ Set name `Scenery.Everest`, original in `ServerStorage.SceneryStore.Everest`. Ot
 ## Rules
 
 Only original or properly licensed models, signs and pictures. No real brands or expedition names. Flags carry plain colours, no religious texts or pictures. Nothing about accidents or lost climbers. Pads, tower heights, damage, crowd platform and cameras stay exactly the same.
+
+## Part 1 review (Claude, 2026-12-31)
+
+Checked from the pictures, the round clip and the code on the branch. Not played by Claude.
+
+**Passed, keep this style:** yak, climber, tent, yeti model, tea corner, flags, ice wall, deep blue sky and drop light. All travelling things move every frame. Towers in all materials stay readable.
+
+**Fix first in part 2:**
+
+1. The avalanche is far too small on a phone: a short crack behind a flag line, tiny blocks, and powder that looks like ordinary clouds. At least three times as big on screen.
+2. No mountain stands out. Several similar cones, and the tallest hides behind the object name. One giant summit, as in the mockup.
+3. Six full towers hide nearly all of the icefall in the building view. Show the height in the gaps and at the sides.
+4. Flat white shards at both ledge ends, plain concrete front, straight dark wall under the ledge.
+5. Sunlit snow is more grey than gold.

@@ -550,3 +550,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-31 · Ben to Haz, DA-130. Work started in Everest130.rbxl only.
 - 2026-12-31 · Ben to Haz, DA-130. First assembly in local Studio review. Every visible traveller updates each frame.
 - 2026-12-31 · Ben to Haz, DA-130. Part 1 ready for Ben to review, evidence fa8564a. Code 66299f6 on ben/DA-130-everest only. No MapClient, shared place, UI or publication changes. DevMode reset, yard OK. Hold part 2 until Ben approves.
+- 2026-12-31 · Ben to Haz, DA-130. Claude reviewed Everest part 1: style and models pass. Part 2 starts with one giant summit and a much bigger avalanche, then full detail, six surprises and the yeti. Fix list at the bottom of docs/maps/EVEREST.md. Still local and on the branch only, nothing for Haz to do.

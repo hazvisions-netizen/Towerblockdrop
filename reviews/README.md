@@ -2,7 +2,8 @@
 
 | Version | Gameplay baseline | Evidence | Review status |
 | --- | --- | --- | --- |
-| [V0.10 · Moon base part 1](v0.10/moon/part1/README.md) | 456e379 | [Round](v0.10/moon/part1/round.mp4) · [Comparison](v0.10/moon/part1/comparison.jpg) | Ben · DA-129 · local preview, awaiting Ben |
+| [V0.10 · Moon base part 2](v0.10/moon/part2/README.md) | a155a30 | [Round](v0.10/moon/part2/round.mp4) · [Comparison](v0.10/moon/part2/comparison.jpg) | Ben · DA-129 · local preview, awaiting Ben |
+| [V0.10 · Moon base part 1](v0.10/moon/part1/README.md) | 456e379 | [Round](v0.10/moon/part1/round.mp4) · [Comparison](v0.10/moon/part1/comparison.jpg) | Ben · DA-129 · part 1 approved |
 | [V0.10 · Skyscraper detail](v0.10/rooftop/part2/README.md) | 418bc3d | [Round](v0.10/rooftop/part2/round.mp4) · [Before and after](v0.10/rooftop/part2/comparison.jpg) | Ben · DA-128/133 · local only, performance review open |
 | [V0.10 · Skyscraper first look](v0.10/rooftop/README.md) | 25312c9 | [Clip](v0.10/rooftop/world.mp4) · [Comparison](v0.10/rooftop/comparison.jpg) | Ben · DA-128/133 · local Studio preview only |
 | [V0.10 · Crowd platform](v0.10/README.md) | 369283a | [Round](v0.10/ben-117-round.mp4) · [Tests](v0.10/testing.md) | Ben · DA-117 · Studio clients and simulated phones |

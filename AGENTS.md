@@ -56,6 +56,8 @@ Use DevMode (DA-033) to test fast instead of waiting for real rounds or extra cl
 - `rules("tight")` forces the next round's mode (standard, tight, highrise). `rules()` restores rotation.
 - `skip()` ends the current phase now. `state()` returns a copy of the round state, so call it again for fresh values.
 
+World safety (DA-132): run `studio/CheckYard.luau` before and after every shared Studio edit and before saving or publishing; if it says MISSING, stop and follow docs/DEVELOPMENT.md "World safety".
+
 Reset to `speed(1)`, `object(nil)` and `clearbots()` when finished. Bots do not replace real multi-client checks such as replication, camera or HUD on a second screen, so record which evidence used bots.
 
 ## Token efficiency

@@ -32,21 +32,22 @@ def earth(i,j):
 
 stars={}
 for k in range(2250):
-    x,y=rng.randrange(1024),rng.randrange(1024)
-    size=rng.choice([.42,.57,.7,1,1.25]) if k%10 else 1.6
+    x,y=rng.randrange(512),rng.randrange(512)
+    size=rng.choice([.3,.39,.5,.56,.71]) if k%10 else .94
+    if k>=1540: continue  # Preserve the original city-light random sequence.
     for a in range(-4,5):
         for b in range(-4,5):
             stars[(x+a,y+b)]=255*exp(-(a*a+b*b)/size**2)
 def sky(i,j):
-    u,v=i/1024,j/1024
+    u,v=i/512,j/512
     f=sin(3.14159*u)*sin(3.14159*v)
     band=f*exp(-((v-.37-.12*sin(6.28*u))/.112)**2)*(1+noise(u*14,v*14)+.5*noise(u*48,v*48))
     s=stars.get((i,j),0)
-    return 4+26*band+s*.85,7+33*band+s*.92,25+92*band+s*1.3,255
+    return 1+26*band+s*.85,1+33*band+s*.92,3+92*band+s*1.3,255
 
 def chunk(tag,data):
     return struct.pack('>I',len(data))+tag+data+struct.pack('>I',zlib.crc32(tag+data))
-for fn,n in [(earth,512),(sky,1024)]:
+for fn,n in [(earth,512),(sky,512)]:
     data=bytearray()
     for j in range(n):
         data.append(0)

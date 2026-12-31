@@ -18,7 +18,9 @@ local function box(x,y,z,w,h,d,c,name,shape)
  p.CastShadow=math.abs(x)<100 and y>3 and math.abs(z)<54
  p.Color=H(c)
  p.Material=Enum.Material.SmoothPlastic
- if shape then p.Shape=shape end
+ if shape==Enum.PartType.Ball then
+  Instance.new("SpecialMesh",p).MeshType=Enum.MeshType.Sphere
+ elseif shape then p.Shape=shape end
  p.Size=V(w,h,d) p.CFrame=C(x,y,z)
  p.Parent=root
  count+=1
@@ -64,13 +66,13 @@ for i=-1,1 do
  g.Rotation=90
  g.Color=ColorSequence.new({k(0,H("392A86")),k(.49,H("8051CB")),k(.65,H("F27BAA")),k(.78,H("FFB26A")),k(.85,H("FFE097")),k(1,H("CA749F"))})
 end
-local sun=glow(-641,241,-875,3,165,165,"FFDA87","Sun",Enum.PartType.Cylinder)
-sun.CFrame*=A(0,2.2,0)
+local sun=glow(-421,205,-875,3,165,165,"FF9855","Sun",Enum.PartType.Cylinder)
+sun.CFrame*=A(0,2,0)
 for i=1,14 do
  local x,y,z=rng:NextInteger(-680,680),rng:NextInteger(155,403),-rng:NextInteger(520,820)
  for j=-1,1 do
-  local p=glow(x+j*52,y-math.abs(j)*7,z+j*4,136,if j==0 then 24 else 8,43,"FFB699","Cirrus",Enum.PartType.Ball)
-  p.Transparency=.58
+  local p=box(x+j*52,y-math.abs(j)*7,z+j*4,136,if j==0 then 24 else 8,43,"FFB699","Cirrus",Enum.PartType.Ball)
+  p.Transparency=.42
  end
 end
 -- Parapet, expansion joints and light strips.
@@ -100,11 +102,11 @@ local function windows(p,cols,rows,c,side)
  local t={}
  for i=1,rows do
   local row=""
-  for j=1,cols do row..=if rng:NextNumber()<.52 then "▪ " else "  " end
+  for j=1,cols do row..=if rng:NextNumber()<.52 then "█ " else "  " end
   t[i]=row
  end
  l.Text=table.concat(t,"\n") l.Font=Enum.Font.Code l.TextColor3=H(c)
- l.TextScaled=false l.TextSize=13
+ l.LineHeight=1.45 l.Parent.MaxDistance=1500 l.Parent.Brightness=.87
 end
 local function block(x,z,top,w,d,color,light)
  local p=box(x,(top-220)/2,z,w,top+220,d,color,"City")
@@ -148,13 +150,20 @@ end
 box(0,-224,0,1940,8,1940,"382646")
 for i=-6,6 do
  for _,s in {-4,4} do
-  glow(i*106+s,-219,0,1.3,.25,1800,"FF9961")
-  glow(0,-219,i*106+s,1800,.25,1.3,"FF9961")
+  glow(i*106+s,-219,0,2.7,.25,1800,"FF9961")
+  glow(0,-219,i*106+s,1800,.25,2.7,"FF9961")
  end
  for j=1,3 do
-  local p=glow(rng:NextInteger(-400,400),-217,i*106+2,5,2,2,if j==1 then hot else cream,"Car")
+  local p=glow(rng:NextInteger(-400,400),-217,i*106+2,8,3,3,if j==1 then hot else cream,"Car")
   p:SetAttribute("Speed",if j==1 then -32 else 26)
  end
+end
+-- Elevated expressway catches the eye between the roof edge and the distant streets.
+box(0,-63,-246,1450,4,22,ink)
+for _,z in {-257,-235} do glow(0,-60,z,720,1.5,1.5,gold) end
+for i=-8,8 do
+ local p=glow(i*42,-59,-246+i%2*6,9,3,4,if i%2==0 then hot else cream,"Car")
+ p:SetAttribute("Speed",if i%2==0 then -29 else 31)
 end
 for i=-6,5 do
  for j=-5,1 do
@@ -189,7 +198,7 @@ for _,s in {-1,1} do
   block(x,-j*33+150,rng:NextInteger(-48,112),49,31,colors[j%3+1],cream)
  end
  for j=1,4 do
-  local p=glow(s*j*74,-40-j*10,-200+j*52,123,5,43,"FFAFA3","Mist",Enum.PartType.Ball)
+  local p=box(s*j*74,-40-j*10,-200+j*52,123,5,43,"FFAFA3","Mist",Enum.PartType.Ball)
   p.Transparency=.72
  end
 end

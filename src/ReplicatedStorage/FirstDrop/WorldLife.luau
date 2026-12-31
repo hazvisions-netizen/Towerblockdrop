@@ -12,6 +12,7 @@ return function(root)
  end
  if root.Name=="Rooftop" then
   hide(yard.Harbor)
+  if workspace:FindFirstChild("Baseplate") then hide(workspace.Baseplate) end
   for _,p in root.Parent.Harbour:GetDescendants() do if p:IsA("BasePart") then hide(p) end end
  end
  local heli=root:FindFirstChild("Chopper")
@@ -41,6 +42,7 @@ return function(root)
  end
  local state,connection,watch
  local function stop()
+  if not connection.Connected then return end
   connection:Disconnect() watch:Disconnect()
   for p,v in hidden do p.LocalTransparencyModifier=v end
   for p,cf in home do
@@ -76,7 +78,7 @@ return function(root)
   if not heli then return end
   local u=if phase=="OBJECT_REVEAL" and not calm then math.clamp((workspace:GetServerTimeNow()-state.start)/3,0,1) else 0
   local bank=sin(u*math.pi)
-  heli:PivotTo(C(116*sin(t*.21),76+4*sin(t)+bank*8,-98+26*cos(t*.21)+26*bank)*A(.06,1.57-cos(t*.21)*1.3-bank*.7,.13*bank))
+  heli:PivotTo(C(116*sin(t*.21),84+4*sin(t)-bank*12,-98+26*cos(t*.21)+26*bank)*A(.06,1.57-cos(t*.21)*1.3-bank*.7,.13*bank))
   heli.Rotor.CFrame=heli:GetPivot()*C(0,7,0)*A(0,t*15,0)
   beam.Enabled=bank>.05
   if beam.Enabled then target.WorldPosition=Vector3.new(152*u-76,10,-6) end

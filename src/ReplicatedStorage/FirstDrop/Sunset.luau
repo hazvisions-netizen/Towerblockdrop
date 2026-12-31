@@ -12,9 +12,9 @@ function sunset.apply()
  local a=l:FindFirstChildOfClass("Atmosphere") or Instance.new("Atmosphere",l)
  a.Color=rgb(255,179,165)
  a.Decay=rgb(158,117,193)
- a.Density=.27
+ a.Density=.19
  a.Offset=.1
- a.Haze=1.4
+ a.Haze=1
  a.Glare=.1
 end
 return sunset

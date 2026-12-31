@@ -35,12 +35,14 @@ local function update(p,change)
  local ok=false
  if okStore then
   for i=1,3 do
-   ok=pcall(function() store:UpdateAsync(key,run) end)
+   local err
+   ok,err=pcall(function() store:UpdateAsync(key,run) end)
    if ok then break end
+   if tostring(err):find("StudioAccessToApisNotAllowed") then okStore=false break end -- Studio without API access: memory only
    task.wait(i)
   end
-  if not ok and game:GetService("RunService"):IsStudio() then ok=true run(memory[key]) memory[key]=result or memory[key] end
- else
+ end
+ if not okStore then
   ok=true
   run(memory[key])
   memory[key]=result or memory[key]
@@ -52,6 +54,7 @@ function B.load(p)
  local d
  if okStore then
   local ok,v=pcall(function() return store:GetAsync("u"..p.UserId) end)
+  if not ok and tostring(v):find("StudioAccessToApisNotAllowed") then okStore=false end
   d=ok and v or memory["u"..p.UserId]
  else
   d=memory["u"..p.UserId]

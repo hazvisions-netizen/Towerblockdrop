@@ -2,6 +2,7 @@
 
 | Version | Gameplay baseline | Evidence | Review status |
 | --- | --- | --- | --- |
+| [V0.10 · Skyscraper detail](v0.10/rooftop/part2/README.md) | 418bc3d | [Round](v0.10/rooftop/part2/round.mp4) · [Before and after](v0.10/rooftop/part2/comparison.jpg) | Ben · DA-128/133 · local only, performance review open |
 | [V0.10 · Skyscraper first look](v0.10/rooftop/README.md) | 25312c9 | [Clip](v0.10/rooftop/world.mp4) · [Comparison](v0.10/rooftop/comparison.jpg) | Ben · DA-128/133 · local Studio preview only |
 | [V0.10 · Crowd platform](v0.10/README.md) | 369283a | [Round](v0.10/ben-117-round.mp4) · [Tests](v0.10/testing.md) | Ben · DA-117 · Studio clients and simulated phones |
 | [V0.9 · Competitive feedback](v0.9/README.md) | 47440b3 | [Sofa round](v0.9/ben-01-round.mp4) · [Tests](v0.9/testing.md) | Ben’s Play-only candidate, shared integration pending |

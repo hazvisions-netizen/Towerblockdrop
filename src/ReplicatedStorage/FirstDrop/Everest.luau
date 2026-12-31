@@ -1,12 +1,12 @@
 local L=game.Lighting
 local rgb=Color3.fromRGB
 local Everest={
- day={ClockTime=16.2,GeographicLatitude=-27,Brightness=2.7,ShadowSoftness=.08,
-  Ambient=rgb(98,115,160),OutdoorAmbient=rgb(130,151,194),ColorShift_Top=rgb(30,13,2),
-  FogStart=195,FogEnd=1180,FogColor=rgb(151,194,241),ExposureCompensation=-.18,
+ day={ClockTime=16.42,GeographicLatitude=39,Brightness=2.48,ShadowSoftness=.08,
+  Ambient=rgb(128,139,180),OutdoorAmbient=rgb(164,176,202),ColorShift_Top=rgb(30,13,2),
+  FogStart=228,FogEnd=1420,FogColor=rgb(151,194,241),ExposureCompensation=-.09,
   EnvironmentDiffuseScale=.22,EnvironmentSpecularScale=0},
- dusk={ClockTime=17.18,Brightness=1.62,ExposureCompensation=-.28,Ambient=rgb(79,85,117),
-  OutdoorAmbient=rgb(101,115,153),FogColor=rgb(48,65,111),FogStart=66,FogEnd=710,
+ dusk={ClockTime=16.74,Brightness=1.62,ExposureCompensation=-.19,Ambient=rgb(79,85,117),
+  OutdoorAmbient=rgb(135,144,173),FogColor=rgb(80,102,147),FogStart=66,FogEnd=990,
   effects={bloom=.042,flash=true,tint=.12,contrast=.028}},
 }
 
@@ -55,7 +55,7 @@ local function avalanche(face,save,fx)
   local p=piece("D3FFFF")
   local v=V(-31+i*4.5,(-1)^i*(1+i%3),12)
   p.Material=Enum.Material.Neon
-  p.Size=V(1.32,1.32,(last-v).Magnitude+1)
+  p.Size=V(1.94,1.94,(last-v).Magnitude+1)
   p.CFrame=base*CFrame.lookAt((last+v)/2,v)
   last=v
   crack[i]=p
@@ -74,21 +74,21 @@ local function avalanche(face,save,fx)
   for i,p in crack do p.Transparency=if t>=.018*(i-1) and t<.36 then (if calm then .47 else 0) else 1 end
   for _,b in blocks do
    local m,cf,x=unpack(b)
-   local u=math.max(0,t-.3-.02*math.abs(x))
+   local u=math.min(2.22,math.max(0,t-.3-.02*math.abs(x)))
    local r=if calm then 0 else u
-   m:PivotTo(cf*C(7*x*r,-math.min(247,67*u*u),u*18)*A(r*2,r*x*.56,r*x))
+   m:PivotTo((cf+V(3*x*r,-math.min(247,56*u*u),math.min(42,u*16)))*A(r*2,r*x*.56,r*x))
   end
   for i,pair in rolls do
    local u=clamp((t-.8)/1.8)
    local a=i*2.4
-   local r=(11+i%5*2)*clamp(u*5)*clamp((1-u)*5)*(if calm then .65 else 1)
-   local x=cos(a)*(24+u*25)+u*24
+   local r=(11+i%5*2)*clamp(u*5)*clamp((1-u)*5)*(if calm then .54 else 1)
+   local x=cos(a)*(16+u*26)+u*49
    local y=-15-172*u^1.47+sin(a+u*4)*r*.88
    for j,p in pair do
     p.Transparency=if r==0 then 1 elseif calm then .33 else 0
     if r>0 then
      p.Size=V(2.6,2,2)*r
-     p.CFrame=base*C(x,y-(j-1)*r*.49,23+i*1.42+u*27-(j-1)*r*.3)
+     p.CFrame=base*C(x,y-(j-1)*r*.65,23+i*1.42+u*27-(j-1)*r*.3)
     end
    end
   end
@@ -153,6 +153,7 @@ function Everest.start(root)
   wind+=((if quiet then .08 else 1)-wind)*(1-math.exp(-6*dt))
   clock+=dt*wind*(if calm then .23 else 1)
   local t=clock
+  if quiet and snow.Rate>0 then snow:Clear() end
   snow.Rate=if quiet then 0 elseif calm then 3 elseif phase=="RESULTS" then 65 else 17
   for e,rate in emitters do e.Rate=rate*wind*(if calm then .31 else 1) end
   for _,m in clouds do m:PivotTo(saved[m]+V(32*sin(t*.061+saved[m].Z),0,0)) end

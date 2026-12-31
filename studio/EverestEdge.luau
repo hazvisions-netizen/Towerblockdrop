@@ -29,18 +29,61 @@ local function flags(a,b,n,sag,scale)
  end
 end
 for _,s in {-1,1} do
- local top=V(s*89,66,-18)
+ local top=V(s*89,80,-18)
  tube(root,V(s*89,2,-18),top,.65,ink)
  tube(root,top,top+V(0,1,0),1.06,gold)
- flags(top,V(s*42,53,-50),10,9,1.05)
- flags(top,V(s*145,29,0),10,8,1.34)
+ flags(top,V(s*42,84,-50),10,5,1.26)
+ flags(top,V(s*145,29,0),10,8,1.5)
  tube(root,V(s*145,3,0),V(s*145,29,0),.65,iron)
- tube(root,V(s*42,3,-50),V(s*42,53,-50),.46,iron)
- flags(V(s*80,12,17),V(s*45,8,32),10,2.2,.64)
+ tube(root,V(s*42,3,-50),V(s*42,84,-50),.46,iron)
+ flags(V(s*80,12,17),V(s*45,10,33),10,2.2,.64)
  tube(root,V(s*80,3,17),V(s*80,12,17),.46,iron)
- tube(root,V(s*45,3,32),V(s*45,8,32),.47,iron)
+ tube(root,V(s*45,3,33),V(s*45,10,33),.47,iron)
 end
 local ledge=group(root,"Ledge")
+-- Let the corners fall away into layered outcrops instead of a straight cut.
+for _,s in {-1,1} do
+ for i=0,10 do
+  local x=(87+i*9)*s
+  local cf=C(x,-21+1.25*math.sin(i*2),32)*A(0,.12*math.cos(i),.06*math.sin(i))
+  part(ledge,cf,V(15,45,10),if i%3==0 then "414868" else "535775")
+  oval(ledge,x,2.88,32,15,1.86,11.5,"C2D9F0")
+  for j=1,3 do
+   local z=34-j*3
+   local r=2.4+1.81*math.sin(i*3+j)
+   local p=C(x+j*s,3.3,z)*A(.15,j*.42,.13)
+   part(ledge,p,V(5,r,4),"4F5270")
+   part(ledge,p*C(0,r/2,0),V(5.22,.68,4.28),"D5E5F5")
+  end
+ end
+ for i=1,6 do
+  local x=s*(116+i*8)
+  oval(ledge,x,2.9,8+math.sin(i)*6,16,3+i%3,14,"C6DBF0")
+ end
+ tube(ledge,V(42*s,3,-50),V(42*s,-29,-50),.48,iron)
+end
+for _,s in {-1,1} do
+ for j=1,8 do
+  local x=s*(33+6*j)
+  local z=33.7+math.sin(j)*1.1
+  local cf=C(x,4.95,z)*A(.07,rnd(-.52,.52),rnd(-.14,.14))
+  part(ledge,cf,V(8,3.4,6),"46435D")
+  part(ledge,cf*C(0,1.63,0),V(8.2,.92,6.1),"BDD8F5")
+ end
+end
+for _,x in {-40,49} do
+ local stand=group(root,"TrailPost",C(x,4.2,15))
+ tube(stand,V(0,0,0),V(0,6.5,0),.36,ink)
+ for j=1,3 do
+  local cf=C(0,6.6-j*.92,0)*A(0,j*.33,0)
+  part(stand,cf,V(4.36,.77,.39),colors[j],"Marker")
+  part(stand,cf*C(1.69,0,0)*A(0,0,.76),V(.55,.55,.43),cream)
+ end
+end
+for j=0,28 do
+ local x=j*5.3-74
+ oval(ledge,x,4.11,-28+math.cos(j),8,rnd(1,3.4),7,"ADC6E3")
+end
 for j=-8,8 do
  local x=j*9.6
  local cf=C(x,1,-41)*A(.03,rnd(-.21,.21),rnd(-.08,.08))
@@ -75,7 +118,7 @@ for i=0,82 do
  local cf=C(x,4.24,z)*A(0,.22*cos(x*.12)+(-1)^i*.1,0)
  for _,v in {-.34,.22} do part(ledge,cf*C(v,0,0),V(.38,.04,.62),"7D9DC5") end
 end
-local m=group(root,"Tea",C(-53,4.2,24))
+local m=group(root,"Tea",C(-54,4.2,18))
 for i=-3,3 do part(m,C(i*1.84,.16,0)*A(0,.018*i,0),V(1.76,.35,rnd(7,8)),"956044") end
 for _,s in {-1,1} do
  tube(m,V(s*7,0,-4),V(s*7,5,-4),.44,iron)

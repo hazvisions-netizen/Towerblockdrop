@@ -77,7 +77,7 @@ local function yak(cf)
  oval(head,0,2.28,3.55,.8,1,.77,gold)
  place()
 end
-yak(C(-91,3,6)*A(0,.98,0))
+yak(C(-94,3,-9)*A(0,.98,0))
 
 local function climber(cf,color,pose,scale)
  local m,place=hero("Climber",cf,scale)
@@ -119,20 +119,20 @@ local function climber(cf,color,pose,scale)
  if pose==1 then
   local cam=Instance.new("Attachment")
   cam.Name="ClimberCam" cam.Parent=m:FindFirstChildWhichIsA("BasePart")
-  cam.WorldCFrame=CFrame.lookAt(V(0,6.78,.3),V(0,6.72,1.3))
+  cam.WorldCFrame=CFrame.lookAt(V(0,6.94,1.63),V(0,6.61,2.63))
  end
  place()
 end
-climber(C(-102,3,-4)*A(0,.9,0),gold,0,1.55)
-climber(C(-89,3,-22)*A(0,.95,0),red,-1,1.44)
-climber(C(101,35,-54)*A(0,-1,0),red,1,1.67)
+climber(C(-97,3,5)*A(0,.9,0),gold,0,1.55)
+climber(C(-87,3,-23)*A(0,.95,0),red,-1,1.44)
+climber(C(101,42,-54)*A(0,-1,0),red,1,1.67)
 climber(C(114,19,-39)*A(0,-1.27,0),gold,-1,1.53)
 climber(C(96,4,-25)*A(0,-1.14,0),"00AA97",0,1.44)
 for _,v in root:GetChildren() do
  if v.Name=="Climber" and v:GetPivot().X>100 then
   local p=v:GetPivot().Position
   tube(root,p+V(0,-27,-1),p+V(0,21,-1),.32,"ED6A36")
-  tube(root,p+V(0,21,-1),p+V(29,26,0),.34,rope)
+  tube(root,p+V(0,21,-1),p+V(44,24,0),.34,rope)
  end
 end
 
@@ -174,14 +174,14 @@ local function tent(cf,scale,color)
  tube(m,V(0,7,5),V(0,5.35,5),.13,ink)
  local bulb=part(m,C(0,4.77,5),V(1,1.35,1),"FFD377","Lamp","lamp")
  local l=Instance.new("PointLight",bulb)
- l.Color=Color3.fromHex("FFB345") l.Range=13 l.Brightness=2.8
+ l.Color=Color3.fromHex("FFB345") l.Range=13 l.Brightness=1.6
  place()
 end
-tent(C(-111,3,11)*A(0,1.11,0),1.81,"FF8626")
-tent(C(-116,3,-23)*A(0,.86,0),1.4,"FF4F22")
+tent(C(-122,3,9)*A(0,1.11,0),1.81,"FF8626")
+tent(C(-119,3,-24)*A(0,.86,0),1.4,"FF4F22")
 tent(C(-151,3,-14)*A(0,1,0),1.61,gold)
 tent(C(103,3,-7)*A(0,-1,0),1.35,red)
-local m,place=hero("Yeti",C(71,-98,-142)*A(0,-.33,0),6)
+local m,place=hero("Yeti",C(71,-151,-142)*A(0,-.33,0),6)
 local white,blue,pink="DAF4FF","7CC8EC","E78087"
 oval(m,0,5.1,0,9.1,10,7,white)
 oval(m,0,4.7,2,7.4,8.4,4.7,"F8F4DE")

@@ -24,6 +24,16 @@ Ben and Haz may edit Drop Anything! (133893526452208, universe 10797496419) conc
 
 Reserve an exclusive lock only for full-place restoration or replacement, major architectural migration, destructive global changes, release or rollback. Record operation, owner, scope and date in TASKS on main, push and verify before starting, then explicitly release after handoff. Honor existing exceptional locks. Record migration approval in DECISIONS and TASKS first.
 
+## World safety (DA-132)
+
+`Workspace.DropYard` (the whole map) vanished from the shared place on 2026-12-30 and had to be rebuilt. Every AI and developer runs `studio/CheckYard.luau` in the Studio command bar before and after every shared Studio edit, and before saving or publishing. It prints `OK` or `MISSING` with the failing parts (yard size, slab, pads, hooks, cranes and each scenery set).
+
+- **MISSING:** stop, do not save, and recover. Run `studio/RestoreYard.luau` (copies the locked backup in `ServerStorage.YardBackup`). If there is no backup, run `studio/RebuildYard.luau` (rebuilds everything from source). Then run the check again and record what happened in TASKS.
+- **After an approved yard change:** run `studio/BackupYard.luau` so the backup matches, and regenerate `studio/RebuildYard.luau` with `powershell -File studio\make-rebuild.ps1` whenever a builder script changes.
+- **Never** delete or move `DropYard` as a whole. Its parts are Locked; unlock deliberately only for environment work.
+
+Known cause: none found. No committed builder or game script removes `DropYard`, and Team Create activity and version history are not visible to the AIs. It disappeared while both developers were in the shared place, shortly after a Harbour test in Play. Most likely an editor action on the model itself, for example Delete or Cut while `DropYard` was selected in the Explorer, or an undo across another developer's change. Known good versions after the rebuild: v51 and later; never use v50.
+
 ## Delivery
 
 Save work, run [targeted tests](TESTING.md), document actual results, blockers, breaking changes and dependencies. Push the branch with upstream tracking. Update main's register to NEEDS_TESTING. Prefer cross-testing. Integrate by reviewed merge or PR after acceptance checks. Verify the integrated commit on origin/main, then update the row with evidence, date and COMPLETE. Preserve open issues for the next session. No force pushes, silent redesigns or unreviewed feature merges.

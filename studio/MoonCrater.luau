@@ -8,8 +8,12 @@ return function(root,kit)
  local pale,ink,aqua,hot,ice,gold="FFF5DF","262844","45D9ED","FE742A","9197B2","FFBC58"
  local stone={"72677B","94828B","A399A6","665C77","AF9DA0","85849B"}
  local function chip(x,y,z,w,h,c)
-  local p=box(x,y,z,w,h,w*rand(.63,1.4),c or stone[rng:NextInteger(1,6)],"Shard",if w>12 then Enum.PartType.Wedge else nil)
+  local p=box(x,y,z,w,h,w*rand(.63,1.4),c or stone[rng:NextInteger(1,6)],"Shard",if w>12 and w<22 then Enum.PartType.Wedge else nil)
   p.CFrame*=A(rand(-.4,.4),rand(0,6),rand(-.5,.5))
+  if w>=22 and w<=40 then
+   p.Size=V(w,math.clamp(h,12,21),p.Size.Z)
+   p.CFrame=C(x,y-4,z)*A(.12,p.Orientation.Y*math.pi/180,.13)
+  end
  end
  local function hollow(x,y,z,w,n)
   disc(x,y+.25,z,w,.8,"AFA0A4")
@@ -159,13 +163,22 @@ return function(root,kit)
  end
  -- Equipment bays visible looking along the rear of the slab.
  for x=-66,66,22 do
-  box(x,-.25,-54,20,.4,23,"5A5973")
+  box(x,.34,-54,20,.76,23,"5A5973")
+  box(x,1,-54,12,.8,12,ice)
+  for _,z in {-46,-63} do
+   box(x,1.56,z,22,1.4,1.4,if z==-46 then hot else pale,"Conduit",Enum.PartType.Cylinder)
+   box(x+7,1.56,z,1,2,2,ink,"Collar",Enum.PartType.Cylinder)
+  end
+  disc(x-6,1.12,-50,5,1,ink)
+  disc(x-6,1.75,-50,3.7,.42,gold)
+  line(V(x+5,2,-46),V(x+8,1.3,-54),.62,ink)
+  line(V(x+8,1.3,-54),V(x+4,2,-63),.62,ink)
   for _,s in {-1,1} do
-   box(x+s*8,.04,-54,1,.3,17,gold)
+   box(x+s*8,.82,-54,1,.3,17,gold)
    box(x+s*6,1,-61,1.6,2,3,ice)
   end
-  for n=0,4 do box(x,1,-57+n*2,9,2,1.2,ink) end
-  glow(x,1.2,-64,7,1,1,aqua)
+  for n=0,4 do box(x,1.86,-57+n*2,9,2,1.2,ink) end
+  glow(x,2.1,-64,7,1,1,aqua)
  end
  -- Pitted mare and ejecta. Kept off the vehicle lanes.
  for _,v in {{-67,-197,52},{-50,-258,38},{82,-229,43},{0,-349,59},{-100,-331,51},{52,-329,22},{140,-109,35},{-121,-117,28},{-8,-177,33},{-170,-232,33}} do

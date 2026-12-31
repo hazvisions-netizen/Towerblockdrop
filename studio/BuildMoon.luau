@@ -1,8 +1,8 @@
--- DA-129 • local inspection only. Require beside RooftopKit and the Moon builders.
-assert(game.PlaceId==0 and not game.RunService:IsRunning(),"Local Edit only")
+-- Require beside RooftopKit and the Moon builders. Shared install is add-only.
+assert((game.PlaceId==0 or game.PlaceId==133893526452208) and not game.RunService:IsRunning(),"Wrong target")
 local store=game.ServerStorage.SceneryStore
 local old=store:FindFirstChild("Moon")
-assert(not old or old:GetAttribute("Builder")=="DA-129","Foreign set")
+assert(not old or (game.PlaceId==0 and old:GetAttribute("Builder")=="DA-129"),"Existing set")
 local root=Instance.new("Model")
 root.Name="Moon"
 root:SetAttribute("Builder","DA-129")

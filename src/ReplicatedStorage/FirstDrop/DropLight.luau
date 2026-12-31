@@ -29,7 +29,7 @@ local function lamp(i,pos,range,brightness,color)
    if player:GetAttribute("ReducedMotion") then brightness=0 end
    color=rgb(255,211,129)
    range=29 brightness=math.min(6,brightness*1.5)
-  elseif i==2 then color=rgb(59,206,255) end
+  elseif i==2 then color=rgb(255,205,150) end
  end
  local l=lamps[i]
  if not l then

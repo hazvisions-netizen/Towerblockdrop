@@ -85,10 +85,10 @@ return function(root)
  local function animate(dt,phase,reduced,slow,round,elapsed)
   local frozen=phase=="COUNTDOWN" or phase=="DROP" or phase=="RESOLUTION"
   local event=0
-  if phase=="BUILDING" and not reduced and elapsed>=10 and elapsed<15 then
+  if phase=="BUILDING" and not reduced and elapsed>=3 and elapsed<8 then
    event=((round-1)%6)+1
   end
-  local u=if event==0 then 0 else (elapsed-10)/5
+  local u=if event==0 then 0 else (elapsed-3)/5
   if frozen then
    show(satellite,false)
    show(meteor,false)
@@ -162,9 +162,10 @@ return function(root)
   hero.Right:PivotTo(cheer*rest[hero.Right]*A(0,0,plant*1.22+1.64*jump))
   show(satellite,event==3)
   if event==3 then
-   local earth=root.Earth.Position
-   local centre=workspace.CurrentCamera.CFrame.Position:Lerp(earth,.68)
-   satellite:PivotTo(C(centre+V((u-.42)*660,(u-.42)*520,0))*A(.2,-.69,.32+u*.31))
+   -- Skim the open strip of sky above the build controls.
+   local camera=workspace.CurrentCamera
+   local depth=118/math.tan(math.rad(camera.FieldOfView/2))
+   satellite:PivotTo(camera.CFrame*C((u-.5)*422,82+4*sin(u*pi),-depth)*A(.2,-.39,.16+u*.15))
   end
   local open=if event==4 then ease(u/.22)-ease((u-.78)/.22) else 0
   lock.East:PivotTo(rest[lock.East]*C(5*open,0,0))

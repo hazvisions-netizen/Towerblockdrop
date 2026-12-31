@@ -5,4 +5,5 @@
 return {
  {id="Harbour",name="The Harbour",set="Harbour",sea=true,enabled=true},
  {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,client="Sunset",enabled=true},
+ {id="Moon",name="Moon Base",set="Moon",sea=false,client="Moon",enabled=true},
 }

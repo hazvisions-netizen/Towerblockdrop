@@ -23,6 +23,14 @@ function Light.remember(s)
  Light.latest={phase=s.phase,round=s.round,start=s.start,deadline=s.deadline}
 end
 local function lamp(i,pos,range,brightness,color)
+ if effects.lunar then
+  if i==3 or i==6 then return end
+  if i==5 then
+   if player:GetAttribute("ReducedMotion") then return end
+   color=rgb(255,211,129)
+   range=29 brightness=math.min(6,brightness*1.5)
+  elseif i==2 then color=rgb(59,206,255) end
+ end
  local l=lamps[i]
  if not l then
   local a=Instance.new("Attachment",workspace.Terrain)
@@ -120,6 +128,7 @@ function Light.hit(o,power)
  Light.origin=o Light.start=workspace:GetServerTimeNow() Light.power=power
  if effects.flash==false then return end
  lamp(5,o+V(0,3,-3),38,power,rgb(255,173,72))
+ if not Light.base then return end
  lamp(6,Light.base+V(0,4,0),34,power*.26)
 end
 return Light

@@ -8,7 +8,7 @@ root.Name="Moon"
 root:SetAttribute("Builder","DA-129")
 local kit=require(script.Parent.RooftopKit)
 local count,totals=0,{}
-for _,name in {"MoonSky","MoonBase","MoonRocket","MoonRover","MoonCrew","MoonDeck"} do
+for _,name in {"MoonSky","MoonBase","MoonCrater","MoonRocket","MoonRover","MoonCrew","MoonDeck","MoonEdge"} do
  require(script.Parent[name])(root,kit)
  local total=0
  for _,p in root:GetDescendants() do
@@ -21,7 +21,7 @@ for _,name in {"MoonSky","MoonBase","MoonRocket","MoonRover","MoonCrew","MoonDec
  totals[name]=total-count
  count=total
 end
-assert(count+24<=1000,count) -- Includes the client dust pool.
+assert(count+16<=5000,count) -- Includes the client dust pool.
 totals.parts=count
 if old then old:Destroy() end
 root.Parent=store

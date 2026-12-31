@@ -20,16 +20,33 @@ lighting.GlobalShadows=true
 lighting.ShadowSoftness=.48
 lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
 local scenery=workspace:WaitForChild("DropYard"):WaitForChild("Scenery")
-local rooftop=scenery:FindFirstChild("Rooftop")
-local life
-if rooftop then
- local sunset=require(F:WaitForChild("Sunset"))
- sunset.apply()
- require(F.DropLight).setDusk(sunset.dusk)
- life=require(F:WaitForChild("WorldLife"))(rooftop)
-end
 local decorate=require(F:WaitForChild("YardDetail"))
-local state
+local light=require(F.DropLight)
+local sunset=require(F:WaitForChild("Sunset"))
+local daylight={}
+for key in sunset.day do daylight[key]=lighting[key] end
+local state,active,life
+local function syncScenery()
+ local root=scenery:FindFirstChild("Rooftop")
+ if root==active then return end
+ -- End the previous map's transient grade before snapshotting either baseline.
+ light.setDusk(nil)
+ if life then
+  life.stop()
+  for key,value in daylight do lighting[key]=value end
+  life=nil
+ end
+ active=root
+ if root then
+  for key,value in sunset.day do lighting[key]=value end
+  light.setDusk(sunset.dusk)
+  life=sunset.start(root)
+  if state then life.update(state) end
+ end
+end
+scenery.ChildAdded:Connect(syncScenery)
+scenery.ChildRemoved:Connect(syncScenery)
+syncScenery()
 local draw,hud=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
 end,function(delta)

@@ -3,8 +3,9 @@ local L=game.Lighting
 local player=game.Players.LocalPlayer
 local V,rgb=Vector3.new,Color3.fromRGB
 local amber=rgb(255,115,28)
-local dusk={ClockTime=19.04,Brightness=.74,ExposureCompensation=-.34,
+local defaultDusk={ClockTime=19.04,Brightness=.74,ExposureCompensation=-.34,
  Ambient=rgb(33,48,88),OutdoorAmbient=rgb(59,83,137)}
+local dusk=defaultDusk
 local grade=Instance.new("ColorCorrectionEffect")
 local bloom=Instance.new("BloomEffect")
 bloom.Size=42
@@ -30,7 +31,9 @@ local function lamp(i,pos,range,brightness,color)
  l.Enabled=brightness>.001
 end
 function Light.setDusk(settings)
- dusk=settings
+ Light.stop()
+ table.clear(day)
+ dusk=settings or defaultDusk
 end
 function Light.stop()
  if not Light.base then return end
@@ -80,10 +83,11 @@ function Light.step(s,base,top,t,now)
   L[key]=if typeof(a)=="number" then a+(v-a)*k else a:Lerp(v,k)
  end
  L.ExposureCompensation-=dip*.84
- grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),k)
- grade.Contrast=.052*k
+ local rooftop=dusk~=defaultDusk
+ grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),if rooftop then k*.44 else k)
+ grade.Contrast=(if rooftop then .015 else .052)*k
  grade.Brightness=-.006*k-.055*dip
- bloom.Intensity=.32*k
+ bloom.Intensity=(if rooftop then .16 else .32)*k
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
  heat.FillTransparency=1-.76*burn
@@ -93,7 +97,7 @@ function Light.step(s,base,top,t,now)
  lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base
  lamp(4,pos+V(0,3,3),17,1.4*burn*warm)
- if Light.power>0 then
+ if Light.power>0 and not rooftop then
   local age=now-Light.start
   local v=Light.power*k*(math.exp(-age*11)+.22*math.exp(-age*2.4))
   lamp(5,Light.origin+V(0,3,-3),38,v,rgb(255,155,56))
@@ -102,6 +106,7 @@ function Light.step(s,base,top,t,now)
 end
 function Light.hit(o,power)
  Light.origin=o Light.start=workspace:GetServerTimeNow() Light.power=power
+ if dusk~=defaultDusk then return end
  lamp(5,o+V(0,3,-3),38,power,rgb(255,173,72))
  lamp(6,Light.base+V(0,4,0),34,power*.26)
 end

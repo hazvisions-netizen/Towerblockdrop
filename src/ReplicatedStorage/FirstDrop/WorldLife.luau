@@ -221,7 +221,8 @@ return function(root,atmosphere)
   local u=if state and state.start and state.deadline>state.start then clamp((now-state.start)/(state.deadline-state.start),0,1) else 0
   local calm=player:GetAttribute("ReducedMotion")
   avg+=(dt-avg)*.04
-  local slow=calm or avg>.028 or quiet
+  local wide=phase=="OBJECT_REVEAL" or phase=="RESULTS"
+  local slow=calm or avg>.028 or quiet or wide
   if not fly then
    local h=root:FindFirstChild("Chopper")
    if h and h.PrimaryPart and h:FindFirstChild("Lamp") and h.Lamp.PrimaryPart and h:FindFirstChild("Rotor")
@@ -254,11 +255,14 @@ return function(root,atmosphere)
    end
   end
   for _,e in steam do e.Rate=if slow then 1 else 3 end
-  for i,v in poses do
-   local x=(v.cf.X+t*v.speed+v.range)%(2*v.range)-v.range
-   frames[i]=v.cf+V(x-v.cf.X,0,0)
+  -- Streets are below the crowd sightline. Resume from the clock after the cut.
+  if not wide then
+   for i,v in poses do
+    local x=(v.cf.X+t*v.speed+v.range)%(2*v.range)-v.range
+    frames[i]=v.cf+V(x-v.cf.X,0,0)
+   end
+   workspace:BulkMoveTo(traffic,frames,Enum.BulkMoveMode.FireCFrameChanged)
   end
-  workspace:BulkMoveTo(traffic,frames,Enum.BulkMoveMode.FireCFrameChanged)
   for p,data in home do
    local n,cf=p.Name,data.cf
    if n=="Flag" then

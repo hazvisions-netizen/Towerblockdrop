@@ -9,6 +9,7 @@ local B={}
 B.PRODUCTS={Shield=nil}
 B.KINDS={Shield=true}
 local MAX_RECEIPTS=64
+local IS_STUDIO=game:GetService("RunService"):IsStudio()
 local okStore,store=pcall(function() return DSS:GetDataStore("Boosts_v1") end)
 local memory={}
 local cache={}
@@ -38,7 +39,7 @@ local function update(p,change)
    local err
    ok,err=pcall(function() store:UpdateAsync(key,run) end)
    if ok then break end
-   if tostring(err):find("StudioAccessToApisNotAllowed") then okStore=false break end -- Studio without API access: memory only
+   if IS_STUDIO then okStore=false break end -- Studio (usually no API access): memory only, never in live servers
    task.wait(i)
   end
  end
@@ -54,7 +55,7 @@ function B.load(p)
  local d
  if okStore then
   local ok,v=pcall(function() return store:GetAsync("u"..p.UserId) end)
-  if not ok and tostring(v):find("StudioAccessToApisNotAllowed") then okStore=false end
+  if not ok and IS_STUDIO then okStore=false end
   d=ok and v or memory["u"..p.UserId]
  else
   d=memory["u"..p.UserId]

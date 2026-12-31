@@ -4,6 +4,16 @@ Written 2026-12-31 by Claude for whoever claims DA-118 (suggested: Haz), from th
 
 **Goal:** the server changes the map after every four rounds, for everybody, without rejoining. The Skyscraper rooftop (DA-128), the map vote (DA-120) and every later map wait for this.
 
+## Start here
+
+This page is the whole assignment. No separate prompt is needed.
+
+1. Read `AGENTS.md`, then this page. Claim DA-118 on main and work on your own branch. Suggested reasoning level: High.
+2. Build what is listed below, and run every test in the test section.
+3. Run `studio/CheckYard.luau` before and after every shared Studio edit. If it says MISSING, stop.
+4. When done, write the real results and anything untested in `docs/TASKS.md`, with a note for Ben saying what each map must bring to work with the switcher.
+5. Do not publish as part of this task.
+
 ## How it works today
 
 - `Workspace.DropYard` holds everything. Only the harbour scenery is a separate set: `DropYard.Scenery.Harbour`, about 249 parts.

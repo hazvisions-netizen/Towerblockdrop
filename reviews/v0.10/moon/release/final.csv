@@ -1,0 +1,10 @@
+Round,Map,BuildClock,VisibleSets,HarborWater,EarthLoaded,DropStartClock,ResultsRows,SkyFaces
+5,Rooftop,16.85,1,false,nil,17.72,6,base
+6,Rooftop,16.85,1,false,nil,17.72,6,base
+7,Rooftop,16.85,1,false,nil,17.72,6,base
+8,Rooftop,16.85,1,false,nil,17.72,6,base
+9,Moon,16.42,1,false,true,16.25,6,moon
+10,Moon,16.42,1,false,true,16.25,6,moon
+11,Moon,16.42,1,false,true,16.25,6,moon
+12,Moon,16.42,1,false,true,16.25,6,moon
+13,Harbour,14.00,1,true,nil,19.04,6,base

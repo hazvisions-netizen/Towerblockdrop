@@ -29,6 +29,14 @@ function Dev.init(r)
   return id or "rotation"
  end
  function cmds.skip() r.state.deadline=0 return r.state.phase end
+ -- DA-125: queue a chaos moment as if the first player bought it, e.g. chaos("Meteor") or chaos("Choose",3)
+ function cmds.chaos(kind,object)
+  local p=game:GetService("Players"):GetPlayers()[1]
+  if not p then return "no player" end
+  local C=require(script.Parent.Chaos)
+  if object then C.pick(p,object) end
+  return C.grant(p,kind or "Meteor","dev_"..game:GetService("HttpService"):GenerateGUID(false)),#C.view()
+ end
  -- DA-122: give a test player boost stock without a purchase, e.g. boost("Shield",3); Studio only like all DevMode
  function cmds.boost(kind,amount,userId)
   local P=game:GetService("Players")
@@ -42,7 +50,7 @@ function Dev.init(r)
  f.Name="DropDev"
  f.OnInvoke=function(cmd,...)
   local c=cmds[cmd]
-  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state, boost" end
+  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state, boost, chaos" end
   return c(...)
  end
  f.Parent=game:GetService("ServerStorage")

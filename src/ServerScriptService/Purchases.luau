@@ -6,6 +6,8 @@ local CONFIG={ENABLED=false}
 local CATALOG={}
 -- DA-122: repeat boost products map to "boost:<kind>" (ids stay nil in Boosts.PRODUCTS until approved)
 for kind,id in require(script.Parent.Boosts).PRODUCTS do CATALOG[id]="boost:"..kind end
+-- DA-125: chaos moments map to "chaos:<kind>" (ids nil in Chaos.PRODUCTS until approved)
+for kind,id in require(script.Parent.Chaos).PRODUCTS do CATALOG[id]="chaos:"..kind end
 local RETRIES=3
 
 local function retry(fn,pause)
@@ -78,6 +80,8 @@ if CONFIG.ENABLED and RunService:IsRunning() then
  local function grant(player,cosmetic,purchaseId)
   local kind=cosmetic:match("^boost:(.+)$")
   if kind then return boosts.grant(player,kind,1,purchaseId) end -- DA-122: stock and receipt saved together
+  local moment=cosmetic:match("^chaos:(.+)$")
+  if moment then return require(script.Parent.Chaos).grant(player,moment,purchaseId) end -- DA-125
   return prog.grant(player,cosmetic,purchaseId)~=nil
  end
  live=service(store,grant,nil,{marketplace=market})

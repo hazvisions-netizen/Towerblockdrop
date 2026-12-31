@@ -178,6 +178,12 @@ end
 do
  local x,y,z=-230,-10,-36
  roof(x,y,z,66,64,"4C4B71","7C7190","fins")
+ box(x+9,y+3,z-11,14,6,10,ink)
+ for j=-2,2 do box(x+9+j*2.6,y+6,z-11,1.4,.65,9,cream) end
+ for j=0,3 do
+  box(x-14+j*5,y+.1,z+14,2,.18,14,gold).CFrame*=A(0,-.38,0)
+  glow(x+7+j*6,y-7,z+32.1,4,4,.25,"FFBB65")
+ end
  for _,a in {-25,25} do
   for _,b in {-25,0,25} do box(x+a,y+12,z+b,2,24,2,"A85F49") end
   box(x+a,y+17,z,2,2,52,"A85F49")

@@ -8,6 +8,14 @@ local function oval(x,y,z,w,h,d,c,name)
  return box(x,y,z,w,h,d,c,name,Enum.PartType.Ball)
 end
 
+-- Service drain and painted edge on the exposed spectator corner.
+for i=0,4 do
+ box(-79+i*2.8,4.06,39,1.25,.1,3.4,gold).CFrame*=A(0,-.48,0)
+end
+box(-75,4.08,35,5,.13,2.5,ink)
+for i=-2,2 do box(-75+i*.87,4.17,35,.36,.1,2.2,steel) end
+line(V(-80,4.2,30),V(-79,4.2,35),.27,ink)
+line(V(-79,4.2,35),V(-76,4.2,37),.27,ink)
 -- Stagger the paving to follow the six bay fronts. The open strip ends at the crowd rail.
 local stone={"C4B6B5","B9AFB0","D2BFB0","BEAFAD","C9BBB8"}
 local function paving(x,z,w,d,n)

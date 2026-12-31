@@ -7,6 +7,11 @@ local sunset={
  dusk={ClockTime=17.72,Brightness=2.12,ExposureCompensation=-.06,
   Ambient=rgb(107,107,165),OutdoorAmbient=rgb(132,145,198)},
 }
+-- MapClient waits for streaming. Preserve the phase received during that wait.
+local latest
+function sunset.remember(s)
+ latest={phase=s.phase,round=s.round,start=s.start,deadline=s.deadline}
+end
 function sunset.start(root)
  local l=game.Lighting
  -- The painted horizon already contains the sun and its glow.
@@ -25,6 +30,7 @@ function sunset.start(root)
  end
  a.Parent=l
  local motion=life(root,a)
+ if latest then motion.update(latest) end
  local function stop()
   motion.stop()
   if rays then rays.Enabled=active end

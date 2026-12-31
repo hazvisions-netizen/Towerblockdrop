@@ -36,7 +36,7 @@ part(4.96,-1.56,0,9.24,4.35,7.72,scarlet,"Nose",ball)
 part(1,-2.72,0,13.4,2.6,5.6,shade,"Keel",ball)
 part(5,-.85,0,9.14,1.39,7.83,white,"Cheatline",ball)
 local canopy=part(5,.49,0,8.55,6.66,7.58,"16517C","Canopy",ball)
-canopy.Transparency=.39
+canopy.Transparency=.51
 canopy.Reflectance=.12
 local last=V(9.14,-.53,0)
 for i=1,6 do
@@ -48,8 +48,10 @@ end
 -- Headset, gold helmet, visor and dash.
 part(4.18,.6,1.22,.76,3.83,2.28,ink,"Seat")
 part(5.14,.12,1.22,1.56,1.75,1.98,iron,"Pilot",ball)
-part(5.47,1.69,1.22,1.86,1.91,1.91,"FFB945","Helmet",ball)
-part(6.07,1.76,1.22,1,1.05,1.82,ink,"Visor",ball)
+part(5.47,1.69,1.22,2.1,2.04,2.12,"FFCF38","Helmet",ball)
+part(6.19,1.72,1.22,1.04,.95,1.96,ink,"Visor",ball)
+light(6.62,1.91,1.45,.15,.15,.84,aqua,"Glint",ball)
+part(5.45,2.48,1.22,1.49,.57,.48,white,"Stripe",ball)
 part(5.46,1.57,1.22,.88,.83,2.05,iron,"Headset",ball)
 part(7,.03,0,1.14,1.17,5.22,ink,"Dash",ball)
 light(6.68,.52,0,.28,.07,3.71,aqua)
@@ -99,7 +101,9 @@ part(-21.01,5.66,0,1.96,.76,.62,white,"Band").CFrame*=A(0,0,.37)
 light(-21.45,6.79,0,1,.57,.63,"FF1D19","TailLight",ball)
 part(-16.6,2.03,0,2.19,.32,9.42,red,"Stabilizer")
 for _,s in {-1,1} do
- part(-16.79,2.29,s*4.67,1.54,1.71,.29,white,"Winglet").CFrame*=A(0,0,.37)
+ part(-16.66,2.14,s*4.56,2.21,.54,.46,shade,"Root")
+ part(-17.02,3.02,s*4.56,.96,2.68,.34,scarlet,"Winglet").CFrame*=A(0,0,.42)
+ part(-17.48,4.05,s*4.56,1,.46,.36,white,"Tip").CFrame*=A(0,0,.42)
 end
 part(-20,2.61,.29,1.9,.86,.86,iron,"Axle",tube).CFrame*=A(0,math.pi/2,0)
 local tail=model(heli,"TailRotor")

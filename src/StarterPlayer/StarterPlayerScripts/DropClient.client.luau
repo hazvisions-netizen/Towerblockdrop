@@ -20,37 +20,8 @@ lighting.GlobalShadows=true
 lighting.ShadowSoftness=.48
 lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
 local decorate=require(F:WaitForChild("YardDetail"))
-local state,life
--- Only the disconnected preview predates DA-118. MapClient owns live map changes.
-if game.PlaceId==0 and not script.Parent:FindFirstChild("MapClient") then
- local scenery=workspace:WaitForChild("DropYard"):WaitForChild("Scenery")
- local light=require(F.DropLight)
- local sunset=require(F:WaitForChild("Sunset"))
- local daylight={}
- for key in sunset.day do daylight[key]=lighting[key] end
- local active
- local function syncScenery()
-  local root=scenery:FindFirstChild("Rooftop")
-  if root==active then return end
-  -- End the previous map's transient grade before snapshotting either baseline.
-  light.setDusk(nil)
-  if life then
-   life.stop()
-   for key,value in daylight do lighting[key]=value end
-   life=nil
-  end
-  active=root
-  if root then
-   for key,value in sunset.day do lighting[key]=value end
-   light.setDusk(sunset.dusk)
-   life=sunset.start(root)
-   if state then life.update(state) end
-  end
- end
- scenery.ChildAdded:Connect(syncScenery)
- scenery.ChildRemoved:Connect(syncScenery)
- syncScenery()
-end
+local state
+local sunset=require(F:WaitForChild("Sunset"))
 local draw,hud=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
 end,function(delta)
@@ -88,7 +59,7 @@ signal.OnClientEvent:Connect(function(nextState)
  end
  state=nextState
  crowd(state)
- if life then life.update(state) end
+ sunset.remember(state)
  if fresh then restore() end
  effects.update(state)
  decorate(state,me.UserId)

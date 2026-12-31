@@ -6,6 +6,7 @@ local amber=rgb(255,115,28)
 local defaultDusk={ClockTime=19.04,Brightness=.74,ExposureCompensation=-.34,
  Ambient=rgb(33,48,88),OutdoorAmbient=rgb(59,83,137)}
 local dusk=defaultDusk
+local ready=false
 local grade=Instance.new("ColorCorrectionEffect")
 local bloom=Instance.new("BloomEffect")
 bloom.Size=42
@@ -33,6 +34,7 @@ end
 function Light.setDusk(settings)
  Light.stop()
  table.clear(day)
+ ready=true
  dusk=settings or defaultDusk
 end
 function Light.stop()
@@ -58,6 +60,8 @@ local function ease(x)
  return x*x*(3-2*x)
 end
 function Light.step(s,base,top,t,now)
+ -- MapClient must save the daylight baseline before the first grade.
+ if not ready then return end
  if Light.base and Light.base~=base then cancel() end
  if not base or Light.skip==s.round or player:GetAttribute("MenuOpen") then Light.stop() return end
  local k=1
@@ -106,6 +110,7 @@ function Light.step(s,base,top,t,now)
  end
 end
 function Light.hit(o,power)
+ if not ready then return end
  Light.origin=o Light.start=workspace:GetServerTimeNow() Light.power=power
  if dusk~=defaultDusk then return end
  lamp(5,o+V(0,3,-3),38,power,rgb(255,173,72))

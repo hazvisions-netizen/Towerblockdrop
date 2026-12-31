@@ -20,7 +20,8 @@ function C.grant(p,kind,purchaseId)
  if seen[purchaseId] then return true end
  if C.full() then return false end -- stays retryable; the shop hides the button while the queue is full
  seen[purchaseId]=true
- table.insert(queue,{kind=kind,by=p.Name,id=p.UserId,object=if kind=="Choose" then picks[p] or 1 else nil -- never random: no pick means the Bowling Ball,receipt=purchaseId})
+ -- never random: Choose with no pick means the Bowling Ball
+ table.insert(queue,{kind=kind,by=p.Name,id=p.UserId,object=if kind=="Choose" then picks[p] or 1 else nil,receipt=purchaseId})
  picks[p]=nil
  return true
 end

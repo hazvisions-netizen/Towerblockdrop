@@ -21,7 +21,7 @@ lighting.ShadowSoftness=.48
 lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
 local decorate=require(F:WaitForChild("YardDetail"))
 local state
-local sunset=require(F:WaitForChild("Sunset"))
+local light=require(F:WaitForChild("DropLight"))
 local draw,hud=require(F:WaitForChild("HUD"))(function(key)
  if state then signal:FireServer(key,state.round) end
 end,function(delta)
@@ -59,7 +59,7 @@ signal.OnClientEvent:Connect(function(nextState)
  end
  state=nextState
  crowd(state)
- sunset.remember(state)
+ light.remember(state)
  if fresh then restore() end
  effects.update(state)
  decorate(state,me.UserId)

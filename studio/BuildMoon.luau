@@ -1,0 +1,28 @@
+-- DA-129 • local inspection only. Require beside RooftopKit and the Moon builders.
+assert(game.PlaceId==0 and not game.RunService:IsRunning(),"Local Edit only")
+local store=game.ServerStorage.SceneryStore
+local old=store:FindFirstChild("Moon")
+assert(not old or old:GetAttribute("Builder")=="DA-129","Foreign set")
+local root=Instance.new("Model")
+root.Name="Moon"
+root:SetAttribute("Builder","DA-129")
+local kit=require(script.Parent.RooftopKit)
+local count,totals=0,{}
+for _,name in {"MoonSky","MoonBase","MoonRocket","MoonRover","MoonCrew","MoonDeck"} do
+ require(script.Parent[name])(root,kit)
+ local total=0
+ for _,p in root:GetDescendants() do
+  if p:IsA("BasePart") then
+   assert(p.Locked and p.Anchored and not (p.CanQuery or p.CanTouch or p.CanCollide),p.Name)
+   if p.Position.Magnitude>110 then p.CastShadow=false end
+   total+=1
+  end
+ end
+ totals[name]=total-count
+ count=total
+end
+assert(count+24<=1000,count) -- Includes the client dust pool.
+totals.parts=count
+if old then old:Destroy() end
+root.Parent=store
+return totals

@@ -6,6 +6,7 @@ local amber=rgb(255,115,28)
 local defaultDusk={ClockTime=19.04,Brightness=.74,ExposureCompensation=-.34,
  Ambient=rgb(33,48,88),OutdoorAmbient=rgb(59,83,137)}
 local dusk=defaultDusk
+local effects={}
 local ready=false
 local grade=Instance.new("ColorCorrectionEffect")
 local bloom=Instance.new("BloomEffect")
@@ -17,6 +18,10 @@ heat.FillColor=rgb(255,83,4)
 heat.OutlineColor=rgb(255,202,74)
 local day,lamps={},{}
 local Light={}
+-- Per-map presentation is separate from the Lighting properties being tweened.
+function Light.remember(s)
+ Light.latest={phase=s.phase,round=s.round,start=s.start,deadline=s.deadline}
+end
 local function lamp(i,pos,range,brightness,color)
  local l=lamps[i]
  if not l then
@@ -36,6 +41,7 @@ function Light.setDusk(settings)
  table.clear(day)
  ready=true
  dusk=settings or defaultDusk
+ effects=dusk.effects or {}
 end
 function Light.stop()
  if not Light.base then return end
@@ -71,9 +77,9 @@ function Light.step(s,base,top,t,now)
  if k<=0 then Light.stop() return end
  if not Light.base then
   Light.base=base Light.top=top Light.round=s.round Light.power=0
-  for key in dusk do day[key]=L[key] end
+  for key in dusk do if key~="effects" then day[key]=L[key] end end
   grade.Parent=L
-  if dusk==defaultDusk then bloom.Parent=L end
+  if effects.bloom~=0 then bloom.Parent=L end
   local show=workspace:FindFirstChild("DropShow")
   if show then
    for _,stack in show:GetChildren() do
@@ -84,15 +90,15 @@ function Light.step(s,base,top,t,now)
  end
  local dip=if t>=1.17 then 0 else ease((t-1.05)/.095)
  for key,v in dusk do
+  if key=="effects" then continue end
   local a=day[key]
   L[key]=if typeof(a)=="number" then a+(v-a)*k else a:Lerp(v,k)
  end
  L.ExposureCompensation-=dip*.84
- local rooftop=dusk~=defaultDusk
- grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),if rooftop then k*.44 else k)
- grade.Contrast=(if rooftop then .015 else .052)*k
+ grade.TintColor=Color3.new(1,1,1):Lerp(rgb(203,226,255),k*(effects.tint or 1))
+ grade.Contrast=(effects.contrast or .052)*k
  grade.Brightness=-.006*k-.055*dip
- if not rooftop then bloom.Intensity=.32*k end
+ bloom.Intensity=(effects.bloom or .32)*k
  local burn=ease(t)*(1-ease((t-1.17)/2.9))
  local warm=k*(1-.88*dip)
  heat.FillTransparency=1-.76*burn
@@ -102,7 +108,7 @@ function Light.step(s,base,top,t,now)
  lamp(3,base+V(0,3,8),16,.65*warm)
  local pos=heat.Adornee and heat.Adornee:GetPivot().Position or base
  lamp(4,pos+V(0,3,3),17,1.4*burn*warm)
- if Light.power>0 and not rooftop then
+ if Light.power>0 and effects.flash~=false then
   local age=now-Light.start
   local v=Light.power*k*(math.exp(-age*11)+.22*math.exp(-age*2.4))
   lamp(5,Light.origin+V(0,3,-3),38,v,rgb(255,155,56))
@@ -112,7 +118,7 @@ end
 function Light.hit(o,power)
  if not ready then return end
  Light.origin=o Light.start=workspace:GetServerTimeNow() Light.power=power
- if dusk~=defaultDusk then return end
+ if effects.flash==false then return end
  lamp(5,o+V(0,3,-3),38,power,rgb(255,173,72))
  lamp(6,Light.base+V(0,4,0),34,power*.26)
 end

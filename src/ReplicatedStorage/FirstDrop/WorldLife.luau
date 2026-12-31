@@ -6,12 +6,16 @@ local sin,cos=math.sin,math.cos
 return function(root)
  local yard=root.Parent.Parent
  local home,hidden,steam={},{},{}
+ local streamed
  local function hide(p)
-  hidden[p]=p.LocalTransparencyModifier
+  hidden[p]=hidden[p] or p.LocalTransparencyModifier
   p.LocalTransparencyModifier=1
  end
  if root.Name=="Rooftop" then
   hide(yard.Harbor)
+  streamed=workspace.ChildAdded:Connect(function(p)
+   if p.Name=="Baseplate" and p:IsA("BasePart") then hide(p) end
+  end)
   if workspace:FindFirstChild("Baseplate") then hide(workspace.Baseplate) end
   for _,p in root.Parent.Harbour:GetDescendants() do if p:IsA("BasePart") then hide(p) end end
  end
@@ -44,6 +48,7 @@ return function(root)
  local function stop()
   if not connection.Connected then return end
   connection:Disconnect() watch:Disconnect()
+  if streamed then streamed:Disconnect() end
   for p,v in hidden do p.LocalTransparencyModifier=v end
   for p,cf in home do
    p.CFrame=cf

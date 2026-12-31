@@ -20,7 +20,7 @@ During the drop, layers 2 and 3 pause and nothing passes in front of a tower.
 | Skyscraper | Wind in flags, cables and signs, traffic, steam from vents, windows switching on and off, clouds drifting below the roof | Birds, blimp, window cleaners' lift, police lights far below | Helicopter swings round and its spotlight sweeps the towers |
 | Moon | Astronauts floating and bouncing, turning dish, slowly turning Earth, blinking base lights | Rover expedition leaving a dust trail, astronaut planting a flag, shooting star | Rocket launch |
 | Everest | Blowing snow, prayer flags, tents flapping, clouds rolling through valleys | Climbers on ropes, eagle, small snow slide | Avalanche on a far peak |
-| Underwater | Light patterns, swaying seaweed, bubbles, schools of fish | Turtle, jellyfish, diver, treasure chest opening | Giant shark or whale swims past |
+| Underwater | Light patterns, swaying seaweed, bubbles, schools of fish | Turtle, jellyfish, diver, treasure chest opening | Giant friendly whale swims past behind the towers |
 
 ## Making the harbour float
 

@@ -29,6 +29,9 @@ local function lamp(i,pos,range,brightness,color)
  l.Brightness=brightness
  l.Enabled=brightness>.001
 end
+function Light.setDusk(settings)
+ dusk=settings
+end
 function Light.stop()
  if not Light.base then return end
  Light.base=nil

@@ -19,6 +19,15 @@ lighting.OutdoorAmbient=Color3.fromRGB(143,148,167)
 lighting.GlobalShadows=true
 lighting.ShadowSoftness=.48
 lighting.ColorShift_Top=Color3.fromRGB(18,10,3)
+local scenery=workspace:WaitForChild("DropYard"):WaitForChild("Scenery")
+local rooftop=scenery:FindFirstChild("Rooftop")
+local life
+if rooftop then
+ local sunset=require(F:WaitForChild("Sunset"))
+ sunset.apply()
+ require(F.DropLight).setDusk(sunset.dusk)
+ life=require(F:WaitForChild("WorldLife"))(rooftop)
+end
 local decorate=require(F:WaitForChild("YardDetail"))
 local state
 local draw,hud=require(F:WaitForChild("HUD"))(function(key)
@@ -58,6 +67,7 @@ signal.OnClientEvent:Connect(function(nextState)
  end
  state=nextState
  crowd(state)
+ if life then life.update(state) end
  if fresh then restore() end
  effects.update(state)
  decorate(state,me.UserId)

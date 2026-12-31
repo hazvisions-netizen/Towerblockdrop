@@ -4,6 +4,10 @@ local RunService=game:GetService("RunService")
 local CONFIG={ENABLED=false}
 -- Product ids stay nil until created in Creator Hub and approved. Values are cosmetic ids.
 local CATALOG={}
+-- DA-122: repeat boost products map to "boost:<kind>" (ids stay nil in Boosts.PRODUCTS until approved)
+for kind,id in require(script.Parent.Boosts).PRODUCTS do CATALOG[id]="boost:"..kind end
+-- DA-125: chaos moments map to "chaos:<kind>" (ids nil in Chaos.PRODUCTS until approved)
+for kind,id in require(script.Parent.Chaos).PRODUCTS do CATALOG[id]="chaos:"..kind end
 local RETRIES=3
 
 local function retry(fn,pause)
@@ -72,7 +76,14 @@ if CONFIG.ENABLED and RunService:IsRunning() then
  -- Ben's Progression.grant(player,key) is idempotent (owned[key]=true) and returns a snapshot on success.
  local prog=require(script.Parent.Progression)
  -- purchaseId is passed through so Ben's grant can be idempotent per receipt (note 191)
- local function grant(player,cosmetic,purchaseId) return prog.grant(player,cosmetic,purchaseId)~=nil end
+ local boosts=require(script.Parent.Boosts)
+ local function grant(player,cosmetic,purchaseId)
+  local kind=cosmetic:match("^boost:(.+)$")
+  if kind then return boosts.grant(player,kind,1,purchaseId) end -- DA-122: stock and receipt saved together
+  local moment=cosmetic:match("^chaos:(.+)$")
+  if moment then return require(script.Parent.Chaos).grant(player,moment,purchaseId) end -- DA-125
+  return prog.grant(player,cosmetic,purchaseId)~=nil
+ end
  live=service(store,grant,nil,{marketplace=market})
  market.ProcessReceipt=function(info) return Enum.ProductPurchaseDecision[live.processReceipt(info)] end
 end

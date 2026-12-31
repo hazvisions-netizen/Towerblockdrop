@@ -148,3 +148,72 @@ Cells are alive floors / hp. Object order: 1 BALL, 2 SOFA, 3 ANVIL, 4 SAFE, 5 MA
 - Exact search of every tower, but the mix is still a skilled-play model. Real players still need DA-065 and DA-066 playtests.
 - Standard 10 versus verify.py's 9 builds is a pool difference, not a rules change.
 - Test stacks are Python results. Confirm two or three in Studio before relying on them.
+
+# DA-121 Shield Floor balance check
+
+Haz (Claude), 31 December 2026. Checks the shield in Damage.luau (optional third argument, one per player per round, on an existing floor). Python port only, not run in Lua or Studio. Damage.luau and Materials/RoundRules are unchanged.
+
+## Outcome
+
+- Passes as written. No balance constant or code change proposed.
+- The boost is clearly positive: average surviving floors rise by +0.5 per drop in all three modes (about +15 to +18%).
+- Best free builds still beat the boosted average build in 100% (Standard, High Rise) and 70.8% (Tight) of matchups. Target was at least 40%.
+- No DA-066 competitive build keeps all floors on all six drops, even with its best shield (Standard 3/6, Tight 3/6, High Rise 5/6).
+- Guarantee caveat: a shield does guarantee full height for some weaker builds. Standard up to 6 floors (27 builds), Tight up to 3 floors (10 builds), High Rise sample up to 7 floors (9,203 of 100,000 sampled). None is competitive. SHIELD_HP cannot remove these (it only changes the HP tie-break). See Decision.
+- Code finding (not applied): the shield branch uses `health+=SHIELD_HP`. It keeps the HP of intact floors above the held floor, which the same branch then zeroes. Survivors are unchanged. HP differs in 14 of 522 shield cases on the DA-066 stacks, e.g. SAFE on Brick-Wood-Wood-Wood-Bamboo-Wood-Steel-Rubber with floor 6: 401 HP as written, 358 with the fix. Proposed one-line fix in Damage.luau: `health=SHIELD_HP` in place of `health+=SHIELD_HP`.
+
+## Definitions
+
+- Scoring order: survivors, then HP, then cheaper (more credits left), as in Scoring.luau.
+- Best free builds: the DA-066 competitive builds, i.e. fictitious-play share over 3% at fade .5 (Standard 150/8: 10 builds; Tight 120/6: 8; High Rise 200/12: 5). No shield.
+- Average build: over all legal builds of the mode (Standard and Tight exhaustive; High Rise a seeded random sample of 100,000). For each build, rank on payload p = number of builds strictly ahead in Scoring order; average rank = mean over the six payloads. The average build is the build at the 50th percentile of average rank (ties by tower name). No shield.
+- Boost: the average build with one shield, on the floor with the best mean survivors over the six payloads (then mean HP, then lower floor).
+- Win share: over payloads x free builds (6 x n), the share where the free build is strictly ahead of the boosted average build. Ties are reported separately (none occurred).
+
+## Results (as written, bottom first)
+
+| Mode | Population | Average build | Shield floor | Survivors per payload, unboosted | Survivors, boosted | Mean unboosted -> boosted | Best free builds win share | Guarantee (all floors kept on all 6, some shield) |
+|---|---|---|---|---|---|---|---|---|
+| Standard 150/8 | 148,557 (all) | Concrete-Wood-Wood-Brick-Bamboo-Brick-Wood-Bamboo | 2 | [5,6,1,1,6,1] | [5,6,2,2,6,2] | 3.33 -> 3.83 | 60/60 = 100.0% | yes, 27 builds, max 6 floors; best competitive 3/6 |
+| Tight 120/6 | 10,229 (all) | Rubber-Wood-Wood-Brick-Brick-Concrete | 1 | [4,6,0,0,6,0] | [4,6,1,1,6,1] | 2.67 -> 3.17 | 34/48 = 70.8% | yes, 10 builds, max 3 floors; best competitive 3/6 |
+| High Rise 200/12 | 100,000 (sample) | Bamboo-Bamboo-Wood-Brick-Rubber-Wood-Brick | 3 | [4,4,1,2,5,2] | [4,4,1,3,5,3] | 3.00 -> 3.33 | 30/30 = 100.0% | yes, 9,203 sampled, max 7 floors; best competitive 5/6 |
+
+Reference: free builds beat the unboosted average build in 100% (Standard), 72.9% (Tight), 100% (High Rise).
+
+Robustness with a stronger baseline (90th-percentile build):
+- Standard: 2.33 -> 2.83 survivors; free builds win 100%.
+- Tight: 1.00 -> 1.50 survivors; free builds win 97.9%.
+- High Rise: 0.83 -> 1.33 survivors; free builds win 100%.
+
+## Shield energy variants (not applied)
+
+Energy spend factor on the held floor (1.0 = as written):
+- 0.5: Standard boost 3.33 -> 3.83 and Standard guarantee builds fall from 27 to 6. High Rise boost falls to 3.00 -> 3.17. Tight unchanged.
+- 0.0: High Rise boost disappears (3.00 -> 3.00). Standard guarantee builds 6.
+SHIELD_HP does not affect survivors, so it cannot change any result above.
+
+## Checks
+
+- Port: shield=None matches the DA-066 no-shield port on 72 rows (12 stacks x 6 payloads), 891,342 rows (all Standard towers), 61,374 rows (all Tight towers) and 600,000 rows (High Rise sample). 0 mismatches.
+- Competitive counts match the DA-066 section (10 / 8 / 5).
+- Shield semantics (from the code): the held floor keeps alive = its floor index. It changes the result only when that floor is the lowest breaking floor (+1 survivor). Floors below see identical energy and load to a break, so the shield can never reduce survivors.
+
+## Decision
+
+- Recommended: keep as written. The acceptance targets pass: the boost is clearly better, best free builds beat the boosted average build in at least 40% of matchups, and no competitive build is guaranteed.
+- If the lead wants no guarantee at all: spend 0.5 cuts Standard guarantees from 27 to 6 but shrinks the High Rise boost to +0.17. No change to SHIELD_HP or energy handling removes the single-floor cases, so the literal "no guarantee" cannot be met with those knobs alone.
+- Apply the `health=SHIELD_HP` fix separately (HP only, no balance change).
+
+## Limits
+
+- High Rise uses a random sample, not an exhaustive search. Its guarantee count and average build are sample-based.
+- The average build is the median of all legal builds, which is weak (about 3 survivors). The 90th-percentile check is the stricter test.
+- Skilled-play model only. Real play needs DA-065 and DA-066 playtests.
+
+## Reproduce (repo root)
+
+```
+python -I tests/balance/da121_shield.py
+python -I tests/balance/da121_shield.py --pct=0.9
+python -I tests/balance/da121_shield.py --spend=0.5
+```

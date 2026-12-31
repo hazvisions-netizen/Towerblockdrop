@@ -24,3 +24,12 @@ Read-only, from the public Signal state that every client already receives. No p
 - `wins` increases only for rank 1 with `hit.alive > 0`, the same rule as `Player.DropWins`. Bots get `wins` but never `DropWins`.
 - Spectators and queued players are not in `rows`. A player who leaves is removed from `rows` and their session wins are dropped; ranks are frozen at RESOLUTION, so a leaver can leave a gap.
 - Between rounds `rows` is empty; use `Player.DropWins` for a session board of real players.
+
+## Boosts and chaos contract (DA-121, DA-122, DA-125)
+
+Purchases stay off (`Purchases.config.ENABLED=false`, product ids nil in `Boosts.PRODUCTS` and `Chaos.PRODUCTS`) until Ben and Haz both approve. Everything below works in Studio through DevMode `boost(kind, n)` and `chaos(kind, object)`.
+
+- **Shield Floor (public):** `state.rows[i].shield` is the index of that player's Shield Floor (nil when none). Everyone can see it. During BUILDING the client sends Signal key `"Shield:<floor>"` (`"Shield:0"` clears); the server accepts it only with stock of at least 1 and a floor that exists, and clears it if that floor is removed. The boost is spent as the drop starts and refunded if the round fails. In `hit` after COUNTDOWN, `hit.shielded` is true when the shield actually held; `hit.states[shield]` is then 8 and every floor above it still falls.
+- **Boost stock (private):** the player's private state carries `boosts={stock={Shield=n},products={Shield=id or nil}}`. A buy button must use the live price from `MarketplaceService:GetProductInfo` and only appear when the product id is set.
+- **Free boost:** one free Shield per UTC day, given after the player's first played round.
+- **Chaos (public):** `state.chaos={kind="Choose"|"Meteor",by=<buyer name>,object=<payload id for Choose>}` from the first phase of the round until RESET, so it is announced before building starts; `state.chaosQueue` is how many are waiting (max 3; hide the buy buttons when it is 3). At most every other round. A Meteor Drop uses the round's payload at 1.6x strength against every tower, the buyer's included. Before buying Choose, the client sends `"Chaos:pick:<1-6>"`; with no pick it is the Bowling Ball, never random.

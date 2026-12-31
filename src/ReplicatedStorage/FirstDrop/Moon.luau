@@ -180,8 +180,9 @@ function moon.start(root)
   local burn=launch and not quiet and u<.66
   local height=if frozen or phase=="RESULTS" then 340 elseif launch then 340*(u*.73+u*u*.27) else 0
   if launch or height~=parked then
-   local left=math.clamp((height-88)/60,0,1)
-   ship:PivotTo(saved[ship]+V(-29*left*left,height,0))
+   -- Clear the gantry, then bank into the sky between MENU and the payload.
+   local bank=math.clamp((height-15)/99,0,1)
+   ship:PivotTo((saved[ship]+V(53*bank*bank*(3-2*bank),height,0))*A(0,0,-.82*bank*(1-bank)))
    parked=height
   end
   local level=if burn then .05 elseif launch and not reduced and u<.7 then .55 else 1

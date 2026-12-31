@@ -515,3 +515,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2026-12-31 · Ben (Codex) is adjusting DA-129 sightlines on the branch. No human action yet.
 
 - 2026-12-31 · DA-129 Ben branch only. Performance pass on the current part 1 scope.
+- 2026-12-31 · Ben to everyone (written by Claude): on maps, detail now comes before speed. Stop chasing single milliseconds and do not leave out detail for them. New rule in docs/maps/LIVING_WORLDS.md, it replaces 'never slower than the harbour'. DA-129 may use up to about 2,500 parts in part 1 and 5,000 in the finished map.

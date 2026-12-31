@@ -33,4 +33,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-31 | Players vote for the next map after every four rounds, from three pictures, with no extra waiting. Random if nobody votes | A round is only about 31 seconds, so a vote every round would be too much, and random alone gives players no say | Always random; vote every round | DA-118, DA-120 | Ben |
 
+| 2026-12-31 | Detail comes before speed on maps. Up to 8 ms per frame slower than the harbour in Studio is fine, slow phones get a lighter version, and a real phone test decides before launch | Codex was leaving out detail to save a few milliseconds | Never slower than the harbour | DA-128 to DA-131, DA-134, DA-141, DA-142 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

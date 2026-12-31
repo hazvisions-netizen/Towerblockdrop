@@ -67,7 +67,7 @@ There is no air on the Moon, so no haze, clouds, wind or waving flags. Distance 
 
 ## Learned from Skyscraper part 1
 
-- **Speed before detail.** The rooftop was already slower than the harbour with only rough blocks. Measure the harbour first and stay at or below it after every step.
+- **Detail before speed** (changed by Ben 2026-12-31). Build it rich first. Measure once at the end of each part, not after every step, and do not remove detail for a few milliseconds. See the speed rule in [Living worlds](LIVING_WORLDS.md).
 - **Star models get real care from the start.** Ben noticed the simple helicopter at once. The rocket, rover and astronaut must look finished in part 1: 60 to 120 parts for the rocket and rover, fewer for astronauts, reused as copies.
 - **No flat boxes with printed windows** near the camera.
 - **No bare floor** in the crowd view.
@@ -76,8 +76,8 @@ There is no air on the Moon, so no haze, clouds, wind or waving flags. Distance 
 
 ## Phone limits (start)
 
-- At most 2,000 parts, as a ceiling and not a target, with most of them near the camera.
-- Never slower than the harbour in the same view.
+- Up to about 2,500 parts in part 1 and 5,000 for the finished map, with most of them near the camera. Use them where people look.
+- Up to 8 ms per frame slower than the harbour in Studio is fine. Ben's phone decides the rest.
 - At most four real lights. No shadows far away. No thick smoke: use a few layered dust effects.
 - On slow phones, cut far detail and small surprises first. Reduced motion keeps gentle movement and skips the launch glow and flashes.
 

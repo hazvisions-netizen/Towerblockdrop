@@ -62,8 +62,8 @@ local function yak(cf)
    tube(head,horn[i],horn[i+1],1.04-i*.24,cream)
    oval(head,horn[i].X,horn[i].Y,horn[i].Z,1.1-.23*i,1.1-.23*i,1.1-.23*i,cream)
   end
-  oval(head,s*.95,4.22,4.49,.7,.85,.38,ink)
-  oval(head,s*.95+.09,4.37,4.68,.21,.23,.11,"FFFFFF")
+  oval(head,s*.95,4.22,4.49,.7,.85,.38,ink,"YakEye")
+  oval(head,s*.95+.09,4.37,4.68,.21,.23,.11,"FFFFFF","Glint")
  end
  oval(head,0,3.29,4.42,3.12,1.65,1.57,"D79269","Breath")
  for _,s in {-1,1} do
@@ -76,6 +76,7 @@ local function yak(cf)
  end
  oval(head,0,2.28,3.55,.8,1,.77,gold)
  place()
+ return m
 end
 yak(C(-94,3,-9)*A(0,.98,0))
 
@@ -116,12 +117,13 @@ local function climber(cf,color,pose,scale)
  oval(m,0,4.56,-1.35,3.1,1.23,1.81,teal)
  for z=1,3 do hoop(m,C(0,3,-1.99-z*.15),1.05,.18,gold) end
  tube(m,V(-1.62,2.82,-2.56),V(1.62,2.82,-2.56),.27,red)
- if pose==1 then
+ if pose==1 and cf.X==101 then
   local cam=Instance.new("Attachment")
   cam.Name="ClimberCam" cam.Parent=m:FindFirstChildWhichIsA("BasePart")
   cam.WorldCFrame=CFrame.lookAt(V(0,6.94,1.63),V(0,6.61,2.63))
  end
  place()
+ return m
 end
 climber(C(-97,3,5)*A(0,.9,0),gold,0,1.55)
 climber(C(-87,3,-23)*A(0,.95,0),red,-1,1.44)
@@ -176,15 +178,19 @@ local function tent(cf,scale,color)
  local l=Instance.new("PointLight",bulb)
  l.Color=Color3.fromHex("FFB345") l.Range=13 l.Brightness=1.6
  place()
+ return m
 end
-tent(C(-122,3,9)*A(0,1.11,0),1.81,"FF8626")
-tent(C(-119,3,-24)*A(0,.86,0),1.4,"FF4F22")
-tent(C(-151,3,-14)*A(0,1,0),1.61,gold)
+tent(C(-130,3,-2)*A(0,1.11,0),1.66,"FF8626")
+tent(C(-119,3,-30)*A(0,.86,0),1.4,"FF4F22")
+tent(C(-158,3,-27)*A(0,1,0),1.61,gold)
 tent(C(103,3,-7)*A(0,-1,0),1.35,red)
-local m,place=hero("Yeti",C(71,-151,-142)*A(0,-.33,0),6)
+k.climber,k.yak,k.tent=climber,yak,tent
+local m,place=hero("Yeti",C(0,-305,0),2.78)
 local white,blue,pink="DAF4FF","7CC8EC","E78087"
 oval(m,0,5.1,0,9.1,10,7,white)
 oval(m,0,4.7,2,7.4,8.4,4.7,"F8F4DE")
+local body=m
+local m=group(body,"Head",C())
 oval(m,0,10,0,10.7,9.8,9.2,white)
 for i=0,16 do
  local t=i*2*pi/17
@@ -195,20 +201,27 @@ oval(m,0,9.98,2.89,8.39,6.91,5.44,"6BAECC")
 oval(m,0,8.87,5.06,4.27,2.65,1.87,"ABE7F3")
 oval(m,0,9.48,5.89,1.67,1.01,.62,ink)
 for _,s in {-1,1} do
- oval(m,1.93*s,10.57,5.17,1.19,1.62,.77,ink)
- oval(m,1.93*s-.12,10.86,5.55,.41,.48,.16,"FFFFFF")
+ oval(m,1.93*s,10.57,5.17,1.19,1.62,.77,ink,"Eye")
+ oval(m,1.93*s-.12,10.86,5.55,.41,.48,.16,"FFFFFF","Gleam")
  oval(m,2.83*s,9.29,4.91,1.18,.61,.64,pink)
  oval(m,5.12*s,10.98,1.77,2.1,2.62,1.55,white)
  oval(m,5.26*s,10.98,2.56,1.28,1.83,.65,blue)
  tube(m,V(0,8.37,5.94),V(.97*s,8.62,5.88),.16,ink)
  tube(m,V(s*1.35,11.86,5.07),V(s*2.46,11.63,4.8),.32,white)
- oval(m,2.52*s,1.2,1,3.81,3.2,5,blue)
+ oval(body,2.52*s,1.2,1,3.81,3.2,5,blue)
+ local arm=group(body,if s==1 then "Wave" else "Paw",C())
  for j=0,4 do
-  oval(m,s*(4.04+j*.37),6.87-j*.77,j*.73,3.55,3.97,3.62,if j%2==0 then white else "B9E6F7")
+  oval(arm,s*(4.04+j*.37),6.87-j*.77,j*.73,3.55,3.97,3.62,if j%2==0 then white else "B9E6F7")
  end
- oval(m,s*5,4,4.41,3.37,3.48,2.7,blue)
- for j=0,2 do oval(m,s*(4.12+j),4.89-.24*j,5.49,1.01,1.65,1.16,"98DDF4") end
+ oval(arm,s*5,4,4.41,3.37,3.48,2.7,blue)
+ for j=0,2 do oval(arm,s*(4.12+j),4.89-.24*j,5.49,1.01,1.65,1.16,"98DDF4") end
 end
-for j=-1,1 do oval(m,j*1.15,14.8-.34*j*j,1,2.26,3.42,2.73,white).CFrame*=A(0,0,-.45) end
+local tuft=group(m,"Tuft",C())
+for j=-1,1 do oval(tuft,j*1.15,14.8-.34*j*j,1,2.26,3.42,2.73,white).CFrame*=A(0,0,-.45) end
 place()
+m.WorldPivot=body:GetPivot()*C(0,22.24,0)
+tuft.WorldPivot=body:GetPivot()*C(0,40.7,2.78)
+for s=-1,1,2 do
+ body[if s==1 then "Wave" else "Paw"].WorldPivot=body:GetPivot()*C(s*11.23,19.1,0)
+end
 end

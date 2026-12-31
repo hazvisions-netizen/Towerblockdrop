@@ -32,10 +32,10 @@ for _,s in {-1,1} do
  local top=V(s*89,80,-18)
  tube(root,V(s*89,2,-18),top,.65,ink)
  tube(root,top,top+V(0,1,0),1.06,gold)
- flags(top,V(s*42,84,-50),10,5,1.26)
+ if s==1 then flags(top,V(42,84,-50),10,5,1.26) end
  flags(top,V(s*145,29,0),10,8,1.5)
  tube(root,V(s*145,3,0),V(s*145,29,0),.65,iron)
- tube(root,V(s*42,3,-50),V(s*42,84,-50),.46,iron)
+ if s==1 then tube(root,V(42,3,-50),V(42,84,-50),.46,iron) end
  flags(V(s*80,12,17),V(s*45,10,33),10,2.2,.64)
  tube(root,V(s*80,3,17),V(s*80,12,17),.46,iron)
  tube(root,V(s*45,3,33),V(s*45,10,33),.47,iron)
@@ -49,11 +49,11 @@ for _,s in {-1,1} do
   part(ledge,cf,V(15,45,10),if i%3==0 then "414868" else "535775")
   oval(ledge,x,2.88,32,15,1.86,11.5,"C2D9F0")
   for j=1,3 do
-   local z=34-j*3
+   local z=34-j*3+rnd(-2,1)
    local r=2.4+1.81*math.sin(i*3+j)
-   local p=C(x+j*s,3.3,z)*A(.15,j*.42,.13)
-   part(ledge,p,V(5,r,4),"4F5270")
-   part(ledge,p*C(0,r/2,0),V(5.22,.68,4.28),"D5E5F5")
+   local p=C(x+j*s,2.91,z)*A(.04,j*.42,.035)
+   part(ledge,p,V(7,r+2,6),"4F5270",nil,"oval")
+   part(ledge,p*C(0,r/2,0),V(6.96,2.63,5.91),"D5E5F5",nil,"oval")
   end
  end
  for i=1,6 do
@@ -66,9 +66,38 @@ for _,s in {-1,1} do
  for j=1,8 do
   local x=s*(33+6*j)
   local z=33.7+math.sin(j)*1.1
-  local cf=C(x,4.95,z)*A(.07,rnd(-.52,.52),rnd(-.14,.14))
-  part(ledge,cf,V(8,3.4,6),"46435D")
-  part(ledge,cf*C(0,1.63,0),V(8.2,.92,6.1),"BDD8F5")
+  local cf=C(x,5.13,z)*A(.07,rnd(-.52,.52),rnd(-.14,.14))
+  part(ledge,cf,V(11,4.6,6),"46435D",nil,"oval")
+  part(ledge,cf*C(0,1.48,0),V(10.4,2.24,5.98),"BDD8F5",nil,"oval")
+ end
+end
+-- Under the slab, cap the cliff below the crowd sightline.
+for i=-22,22 do
+ local x=i*8
+ local z=rnd(42,45)
+ local w=rnd(10,17)
+ local cf=C(x,-32,z)*A(.065,rnd(-.42,.42),rnd(-.08,.08))
+ part(ledge,cf,V(w,60,11),if i%2==0 then "434062" else "565579")
+ part(ledge,cf*C(0,27,1),V(w+.4,7,13),"639FC6")
+ oval(ledge,x,1.46,z,w*1.54,4.98,19,"AECFEA")
+ oval(ledge,x+1,2.8,z+4,w*1.32,2.21,11,"CEE5F5")
+ if math.abs(x)<84 then part(ledge,C(x,2.08,41.55),V(9,3.8,1.04),"8FBDD9") end
+ if i%3~=0 then
+  oval(ledge,x,1.13,z+6,w,4,8,"484867")
+  oval(ledge,x,2.47,z+6,w*.96,2.85,7.86,"BDD8F6")
+ end
+ for j=-2,2 do
+  local a=V(x+j*1.76,1.37,z+4)
+  local b=a-V(.2,rnd(4,17),.1)
+  tube(ledge,a,b,rnd(.64,1.7),"84D8ED")
+  tube(ledge,b,b-V(.08,2.53,0),.45,"D0F1FA")
+ end
+end
+for s=-1,1,2 do
+ for i=1,12 do
+  local x=s*(40+i*3.41)
+  oval(ledge,x,4.73,36.7,7,1.9+sin(i),2.43,"B5CFED")
+  if i%3==0 then oval(ledge,x,5.61,36.8,3,1.3,2.22,"D7EAFF") end
  end
 end
 for _,x in {-40,49} do

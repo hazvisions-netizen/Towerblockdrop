@@ -1,4 +1,4 @@
--- Require this Studio module beside EverestRange, EverestCamp and EverestEdge.
+-- Require this Studio module beside EverestRange, EverestCamp, EverestEdge and EverestExpedition.
 assert(game.PlaceId==0 and not game.RunService:IsRunning(),"Everest preview only")
 local store=game.ServerStorage.SceneryStore
 local prior=store:FindFirstChild("Everest")
@@ -43,13 +43,14 @@ local function facet(m,a,b,c,color,name)
   local len=math.abs((a-v):Dot(z))
   if len>.015 then
    local back=if v==b then z else -z
-   part(m,CFrame.fromMatrix((a+v)/2,y:Cross(back),y,back),V(.055,h,len),color,name,Enum.PartType.Wedge)
+   local p=part(m,CFrame.fromMatrix((a+v)/2,y:Cross(back),y,back),V(.055,h,len),color,name,Enum.PartType.Wedge)
+   if color=="FFDC78" or color=="FF9C3D" then p.Material=Enum.Material.Neon p.Color=Color3.fromHex(if color=="FFDC78" then "AB8C4A" else "966C39") end
   end
  end
 end
 local kit={group=group,part=part,oval=oval,tube=tube,facet=facet}
 local totals,n={},0
-for _,name in {"EverestRange","EverestCamp","EverestEdge"} do
+for _,name in {"EverestRange","EverestCamp","EverestEdge","EverestExpedition"} do
  require(script.Parent[name])(root,kit)
  local count=0
  for _,v in root:GetDescendants() do

@@ -35,74 +35,276 @@ local sin,cos,pi=math.sin,math.cos,math.pi
 local function clamp(v) return math.clamp(v,0,1) end
 
 local function avalanche(face,save,fx)
- local blocks,crack,rolls={},{},{}
+ local blocks,crack,rolls,spray={},{},{},{}
  local base=face:GetPivot()
  for _,m in face:GetChildren() do
   if m.Name=="Block" then
    local cf=save(m)
-   table.insert(blocks,{m,cf,(cf.X-base.X)/9})
+   table.insert(blocks,{m,cf,math.round((cf.X-base.X)/13)})
   end
  end
- local function piece(color)
+ local function piece(color,round)
   local p=Instance.new("Part")
   p.Anchored=true p.CanCollide=false p.CanQuery=false p.CanTouch=false p.CastShadow=false
   p.Color=Color3.fromHex(color) p.Material=Enum.Material.SmoothPlastic
+  if round then Instance.new("SpecialMesh",p).MeshType=Enum.MeshType.Sphere end
   p.Transparency=1 p.Parent=fx
   return p
  end
- local last=V(-31,1,12)
- for i=1,14 do
-  local p=piece("D3FFFF")
-  local v=V(-31+i*4.5,(-1)^i*(1+i%3),12)
+ local last=V(-60,16,15)
+ for i=1,21 do
+  local p=piece("E8FFFF")
+  local x=-60+i*5.7
+  local v=V(x,2-x*.23+(-1)^i*(1.5+i%3),15)
   p.Material=Enum.Material.Neon
-  p.Size=V(1.94,1.94,(last-v).Magnitude+1)
+  p.Size=V(3.6,3.6,(last-v).Magnitude+1.9)
   p.CFrame=base*CFrame.lookAt((last+v)/2,v)
   last=v
   crack[i]=p
  end
- for i=1,14 do
-  local p=piece(if i%2==0 then "FFEFD8" else "DFF4FF")
-  local shadow=piece("599BE4")
-  for _,v in {p,shadow} do Instance.new("SpecialMesh",v).MeshType=Enum.MeshType.Sphere end
-  rolls[i]={p,shadow}
+ for i=1,28 do
+  rolls[i]={piece(if i%2==0 then "FFF2D5" else "E4F6FF",true),piece("86C7F7",true),piece("548AD5",true)}
  end
- local ended
+ for i=1,36 do spray[i]=piece(if i%2==0 then "A4EFFF" else "EDF8FF",i>24) end
+ -- Reuse the DA-093 shale and rock recordings, with a separate envelope for the slide.
+ local impact=require(script.Parent.Impact)
+ local function cue(id,pitch)
+  local s=Instance.new("Sound")
+  s.SoundId="rbxassetid://"..id s.Volume=0 s.PlaybackSpeed=pitch s.Parent=fx
+  return s
+ end
+ local snap,rumble=cue(9119044475,1.17),cue(9118588165,.44)
+ local ended=-1
  return function(phase,age,calm)
   local t=if phase=="OBJECT_REVEAL" then age elseif phase=="BUILDING" or phase=="WAITING" then -1 else 3
   if ended==t then return end
+  if t>=0 and t<.3 and (ended<0 or ended>2.6) then snap:Play() end
+  if t>=.31 and t<1.6 and ended<.31 then rumble:Play() end
+  if t<0 or t>=2.6 then snap:Stop() rumble:Stop() end
+  snap.Volume=impact.volume*.53*clamp((.87-t)*4)
+  rumble.Volume=impact.volume*.87*clamp((2.56-t)*1.65)
   ended=t
-  for i,p in crack do p.Transparency=if t>=.018*(i-1) and t<.36 then (if calm then .47 else 0) else 1 end
+  for i,p in crack do p.Transparency=if t>=.012*(i-1) and t<.36 then (if calm then .54 else .15) else 1 end
   for _,b in blocks do
    local m,cf,x=unpack(b)
-   local u=math.min(2.22,math.max(0,t-.3-.02*math.abs(x)))
+   local u=math.clamp(t-.3-.014*math.abs(x),0,1.95)
+   local bounce=math.max(0,u-.69)
+   local drop=if bounce==0 then 94*u*u else 44.75-33*bounce+163*bounce*bounce
    local r=if calm then 0 else u
-   m:PivotTo((cf+V(3*x*r,-math.min(247,56*u*u),math.min(42,u*16)))*A(r*2,r*x*.56,r*x))
+   m:PivotTo((cf+V((28+x)*u+18*bounce,-drop,13*u))*A(1.15*r,r*x*.31,r*(x*.39-.32)))
   end
-  for i,pair in rolls do
-   local u=clamp((t-.8)/1.8)
+  local u=clamp((t-.8)/1.8)
+  for i,row in rolls do
    local a=i*2.4
-   local r=(11+i%5*2)*clamp(u*5)*clamp((1-u)*5)*(if calm then .54 else 1)
-   local x=cos(a)*(16+u*26)+u*49
-   local y=-15-172*u^1.47+sin(a+u*4)*r*.88
-   for j,p in pair do
-    p.Transparency=if r==0 then 1 elseif calm then .33 else 0
+   local r=(15+i%5*2.2+17*u)*clamp(u*6)*clamp((1-u)*5)*(if calm then .58 else 1)
+   local x=((i-1)%14-6.5)*(9.5+4*u)+66*u+7*sin(a+3*u)
+   local y=-3-x*.19-133*u^1.46+sin(a+u*5)*r*.51
+   for j,p in row do
+    p.Transparency=if r==0 then 1 elseif calm then .38 else 0
     if r>0 then
-     p.Size=V(2.6,2,2)*r
-     p.CFrame=base*C(x,y-(j-1)*r*.65,23+i*1.42+u*27-(j-1)*r*.3)
+     p.Size=V(2.18,1.64,1.67)*r
+     p.CFrame=base*C(x,y-(j-1)*r*.49,9+cos(a+4*u)*r*.48+u*15+(j-1)*r*.14)
+    end
+   end
+  end
+  for i,p in spray do
+   local dust=i>24
+   local b=if dust then clamp((t-1.92)/.68) else clamp((t-.95-i%5*.034)/.78)
+   p.Transparency=if b==0 or b==1 or calm then 1 elseif dust then .54+.46*b else 0
+   if p.Transparency<1 then
+    local x=(i%12-5.5)*10
+    if dust then
+     p.Size=V(25,10,14)*sin(pi*b)
+     p.CFrame=C(x-18+b*23,5+9*sin(pi*b),-58+b*23)
+    else
+     p.Size=V(5+i%4,6,5)*(1-b*b)
+     p.CFrame=base*C(x+19+b*(31+sin(i)*40),-45-x*.2+sin(b*pi)*(23+i%5*4)-79*b*b,25+9*b)*A(b*i,b,2*b)
     end
    end
   end
  end
 end
+-- All positions are sampled from round time, including late joins and Studio replays.
+local stories={"Ladder","Gust","Sled","Snowball","Eagle","Yak","Yeti"}
+local function surprises(root,save,fx)
+ local cast,yeti=root.Stories,root.Yeti
+ local pass=root.Pass:GetPivot()*C(0,1.73,0)
+ local stage,scale,bridge=pass,1,nil
+ local function scaled(cf) return cf.Rotation+cf.Position*scale end
+ -- Pick a stationary stretch of trail once. Empty towers and narrow screens crop the pass.
+ local function locate(pick)
+  local cam=workspace.CurrentCamera
+  local w=cam.ViewportSize.X
+  local v=cam:WorldToViewportPoint(pass.Position)
+  if v.X>.055*w and v.X<.92*w and v.Z>0 then return end
+  local eye=cam.CFrame.Position
+  local ray=cam:ViewportPointToRay(w*.12,cam.ViewportSize.Y*.7).Direction
+  if ray.Z>=-.05 then return end
+  local x=math.clamp(eye.X+(17-eye.Z)*ray.X/ray.Z,-69,55)
+  if x< -40 and x> -64 then x=-38 end
+  scale=math.clamp((eye-V(x,4,17)).Magnitude*.007,.26,.53)
+  stage=C(x,4.21,17)
+  if pick==1 then
+   bridge=root.Pass:Clone()
+   bridge:ScaleTo(scale)
+   bridge:PivotTo(stage)
+   bridge.Parent=fx
+   stage*=C(0,1.73*scale,0)
+  end
+ end
+ local active,eyes,snow={},{},{}
+ for _,v in cast:GetChildren() do save(v) end
+ save(yeti)
+ for _,v in yeti.Head:GetChildren() do
+  if v.Name=="Eye" or v.Name=="Gleam" then eyes[v]=v.Size end
+ end
+ local function joint(m)
+  local offset=m.Parent:GetPivot():ToObjectSpace(save(m))
+  return function(rotation) m:PivotTo(m.Parent:GetPivot()*scaled(offset)*rotation) end
+ end
+ local head,hair,wave,paw=joint(yeti.Head),joint(yeti.Head.Tuft),joint(yeti.Wave),joint(yeti.Paw)
+ local port,starboard=joint(cast.Eagle.Port),joint(cast.Eagle.Starboard)
+ for i=1,17 do
+  local p=Instance.new("Part")
+  p.Anchored=true p.CanTouch=false p.CanQuery=false p.CanCollide=false p.CastShadow=false
+  p.Color=Color3.fromHex(if i%3==0 then "ADDEFF" else "F8FDFF")
+  p.Transparency=1 p.Shape=Enum.PartType.Ball p.Parent=fx
+  snow[i]=p
+ end
+ local rope=snow[1]
+ rope.Shape=Enum.PartType.Block rope.Color=Color3.fromHex("FF8932")
+ local function ball(i,x,y,z,r)
+  local v=snow[i]
+  v.Transparency=if r>.05 then 0 else 1
+  v.Size=V(1,1,1)*math.max(.05,r*scale)
+  v.CFrame=stage*C(x*scale,y*scale,z*scale)
+ end
+ local preview,started
+ if game:GetService("RunService"):IsStudio() then
+  local test=Instance.new("BindableEvent")
+  test.Name="Replay" test.Parent=fx
+  test.Event:Connect(function(name)
+   preview=table.find(stories,name)
+   started=workspace:GetServerTimeNow()
+  end)
+ end
+ local function ease(a) return .5-.5*cos(pi*clamp(a)) end
+ local last,fade
+ local function clear()
+  for m,item in active do
+   if scale~=1 then m:ScaleTo(item[2]) end
+   m:PivotTo(item[1])
+   for _,p in m:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier=0 end end
+  end
+  fade=nil
+  if bridge then bridge:Destroy() bridge=nil end
+  stage,scale=pass,1
+  table.clear(active)
+  for _,p in snow do p.Transparency=1 end
+  for eye,size in eyes do eye.Size=size end
+ end
+ local function show(m,cf)
+  if not active[m] then
+   active[m]={m:GetPivot(),m:GetScale()}
+   if scale~=1 then m:ScaleTo(m:GetScale()*scale) end
+  end
+  m:PivotTo(stage*scaled(cf))
+ end
+ local function step(phase,age,round,calm)
+  local t=age-3
+  local pick=if round%12==0 then 7 else (round-1+math.floor(round/12))%6+1
+  if preview then t=workspace:GetServerTimeNow()-started pick=preview end
+  if phase~="BUILDING" or t<0 or t>=5 then
+   if last then clear() last=nil end
+   if t>=5 or phase~="BUILDING" then preview=nil end
+   return
+  end
+  if last~=pick then clear() locate(pick) last=pick end
+  local power=if calm then .17 else 1
+  local u=ease(t/5)
+  local enter=ease(t/.87)*ease((5-t)/.83)
+  local x=62*u-31
+  if pick==1 then
+   local wobble=power*sin(10*t)*sin(pi*clamp((t-1.45)/2))
+   local a=C(x+6,math.abs(sin(t*8))*power,0)*A(0,1.22,.09*sin(8*t)*power)
+   local b=C(x-6,math.abs(cos(t*8))*power,0)*A(.52*wobble,1,.39*wobble)
+   show(cast.Leader,a) show(cast.Tail,b)
+   local p,q=a*V(0,6,0),b*V(0,6,0)
+   rope.CFrame=stage*scaled(CFrame.lookAt((p+q)/2,q))
+   rope.Size=V(.46,.46,(p-q).Magnitude)*scale rope.Transparency=0
+  elseif pick==2 then
+   local lift=ease((t-.32)/1.21)*ease((4.64-t)/1.15)
+   local cf=C(-13+26*u,(-6+enter*6)+lift*(if calm then 5 else 19),-2)*A(0,.82,.25*sin(t*4)*lift*power)
+   show(cast.Canopy,cf)
+   show(cast.Dangling,cf*C(-1,-10*lift,10)*A(0,0,.4*sin(5*t)*lift*power))
+  elseif pick==3 then
+   local arc=sin(pi*clamp((t-1.57)/1.87))
+   local cf=C(x,1+power*11*arc,0)*A(.54*cos(t*3)*arc*power,1.23+.56*power*arc,0)
+   show(cast.Toboggan,cf)
+   show(cast.Rider,cf*C(0,2,0)*A(.28*arc,0,.29*power*sin(t*5)))
+  elseif pick==4 then
+   local h=clamp((t-.77)/1.24)
+   local r=clamp((t-2.48)/1.46)
+   local d=31-19*enter
+   show(cast.Thrower,C(-d,0,0)*A(-.56*sin(pi*r)*power,.87,0))
+   show(cast.Catcher,C(d,0,0)*A(.51*sin(pi*h)*power,.12,0))
+   ball(2,-11+22*h,10+12*sin(pi*h),3,if h<1 then 3.7*enter else 0)
+   ball(3,10-21*r,10+11*sin(pi*r),3,if t>2.36 then 7.1*enter else 0)
+   for i=4,17 do
+    local a=clamp((t-2)/.66)
+    ball(i,12+8*sin(i)*a,10+8*cos(i)*a,4,6*sin(pi*a))
+   end
+  elseif pick==5 then
+   local a=2*pi*u
+   show(cast.Eagle,C(29*sin(a),17+7*cos(a),-17+6*sin(a))*A(0,1.12*cos(a),.35*sin(a)*power))
+   local tilt=.57*power*sin(t*6)
+   port(A(0,0,-tilt)) starboard(A(0,0,tilt))
+  elseif pick==6 then
+   local shake=sin(pi*clamp((t-1.14)/1.68))*power
+   local d=31-20*enter
+   show(cast.Shaggy,C(-d,0,0)*A(0,1.23+.33*shake*sin(18*t),.21*shake*sin(18*t)))
+   show(cast.Keeper,C(d,0,0)*A(0,.19,.27*shake))
+   for i=2,17 do
+    local a=clamp((t-1.68-i*.041)/.72)
+    ball(i,-d+4*sin(i)+2*d*a,12+cos(i*7)*3+9*sin(a*pi)*power-5*a,2+3*cos(i)+a*3,(4+i%3)*enter)
+   end
+  else
+   local rise=ease(t/1.28)*ease((5-t)/1.03)
+   local look=sin(t*2.41)*power
+   local hello=ease((t-1.67)/.68)*ease((4.29-t)/.6)
+   show(yeti,C(-13,-53+37*rise,-11)*A(0,1.04,0))
+   head(A(-.36+.08*look,.23*look,-.16*look))
+   hair(A(0,0,.17*power*sin(t*7)))
+   wave(A(-.12,0,hello*(2.15+.37*power*sin(t*8)))*A(-.48*hello,0,0))
+   paw(A(.32,0,-.39-.28*hello))
+   local blink=1-.93*math.max(0,1-math.abs(t-1.57)*7,1-math.abs(t-3.76)*7)
+   for eye,size in eyes do eye.Size=size*V(1,blink,1)*scale end
+  end
+  if pick~=7 then
+   local alpha=1-clamp(math.min(t,5-t)*3)
+   if alpha~=fade then
+    for m in active do
+     for _,p in m:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier=alpha end end
+    end
+    fade=alpha
+   end
+  end
+ end
+ return step,clear
+end
 function Everest.start(root)
  local restore=sky()
- local saved,flags,clouds,people,tents,emitters={},{},{},{},{},{}
+ local saved,order,flags,clouds,people,tents,emitters={},{},{},{},{},{},{}
  local function save(m)
+  table.insert(order,m)
   saved[m]=m:GetPivot()
   return saved[m]
  end
  local fx=Instance.new("Folder",root)
  fx.Name="Powder"
+ local scene,clear=surprises(root,save,fx)
+ local lift,spin=root.Lift,root.Anemometer
+ local low,hub=save(lift),save(spin)
  local slide=avalanche(root.Avalanche,save,fx)
  local function mist(anchor,size,rate,speed)
   local e=Instance.new("ParticleEmitter")
@@ -125,8 +327,8 @@ function Everest.start(root)
    table.insert(flags,{v:GetPivot(),t})
   elseif v.Name=="Climber" and v:GetPivot().X>100 then save(v) table.insert(people,v)
   elseif v.Name=="Tent" then save(v) table.insert(tents,v)
-  elseif v.Name=="Spindrift" then mist(v,26,12,42)
-  elseif v.Name=="Breath" or v.Name=="Steam" then mist(v,1.33,6,2.4) end
+  elseif v.Name=="Spindrift" then mist(v,34,15,68)
+  elseif (v.Name=="Breath" and not v:IsDescendantOf(root.Stories)) or v.Name=="Steam" then mist(v,1.33,6,2.4) end
  end
  local head=root.Yak.Chew
  local neck=save(head)
@@ -145,7 +347,7 @@ function Everest.start(root)
  snow.LightInfluence=0 snow.Parent=flakes
  local state=require(script.Parent.DropLight).latest or {phase="WAITING"}
  local function update(s) state=s end
- local clock,wind=0,1
+ local clock,wind,travel=0,1,0
  local function step(dt)
   local phase=state.phase
   local calm=game.Players.LocalPlayer:GetAttribute("ReducedMotion")
@@ -153,11 +355,12 @@ function Everest.start(root)
   wind+=((if quiet then .08 else 1)-wind)*(1-math.exp(-6*dt))
   clock+=dt*wind*(if calm then .23 else 1)
   local t=clock
+  if not quiet then travel+=dt*(if calm then .23 else 1) end
   if quiet and snow.Rate>0 then snow:Clear() end
   snow.Rate=if quiet then 0 elseif calm then 3 elseif phase=="RESULTS" then 65 else 17
   for e,rate in emitters do e.Rate=rate*wind*(if calm then .31 else 1) end
-  for _,m in clouds do m:PivotTo(saved[m]+V(32*sin(t*.061+saved[m].Z),0,0)) end
-  for i,m in people do m:PivotTo(saved[m]*C(0,5*sin(.41*t+i)+.17*sin(3*t),0)*A(0,0,.055*sin(t+i))) end
+  for _,m in clouds do m:PivotTo(saved[m]+V(32*sin(travel*.061+saved[m].Z),0,0)) end
+  for i,m in people do m:PivotTo(saved[m]*C(0,5*sin(.41*travel+i)+.17*sin(3*travel),0)*A(0,0,.055*sin(travel+i))) end
   for i,m in tents do m:PivotTo(saved[m]*A(.009*sin(3.1*t+i),0,.014*sin(4*t+i))) end
   head:PivotTo(neck*C(0,.112*sin(t*2),0)*A(.028*sin(t*3),.055*sin(t),0))
   for _,flag in flags do
@@ -170,15 +373,20 @@ function Everest.start(root)
     f.CFrame=pose cf=pose*half
    end
   end
-  slide(phase,workspace:GetServerTimeNow()-(state.start or 0),calm)
+  local age=workspace:GetServerTimeNow()-(state.start or 0)
+  spin:PivotTo(hub*A(0,t*3,0))
+  lift:PivotTo(low+lift:GetAttribute("Travel")*(.5-.5*cos(travel*.36)))
+  scene(phase,age,state.round or 1,calm)
+  slide(phase,age,calm)
  end
  step(0)
  local connection=game:GetService("RunService").RenderStepped:Connect(step)
  return {update=update,stop=function()
   connection:Disconnect()
+  clear()
   fx:Destroy()
   for e in emitters do e:Destroy() end
-  for m,cf in saved do if m.Parent then m:PivotTo(cf) end end
+  for _,m in order do if m.Parent then m:PivotTo(saved[m]) end end
   restore()
  end}
 end

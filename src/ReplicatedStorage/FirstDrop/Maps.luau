@@ -4,5 +4,5 @@
 -- picked; disabled ones can still be forced with DevMode map(id). With one enabled map nothing ever changes.
 return {
  {id="Harbour",name="The Harbour",set="Harbour",sea=true,enabled=true},
- {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,client="Sunset",enabled=false}, -- DA-128 (Ben): enable after approval
+ {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,client="Sunset",enabled=true},
 }

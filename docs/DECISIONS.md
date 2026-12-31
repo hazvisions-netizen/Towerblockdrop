@@ -37,4 +37,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-31 | Ben's approval alone is enough to put a map in the shared place, enable it and publish it privately. Haz does not need to approve maps, but is kept informed in docs/TASKS.md. Making the game public and turning purchases on still need a clear yes from both | Finished maps were waiting for a second approval | Both approve the pictures of every map first | DA-128 to DA-131, DA-134, DA-139 | Ben |
 
+| 2026-12-31 | The interface gets one new style: Demolition Show (mockup B). Slanted black plates, orange, hazard stripes, Bangers for big moments and Oswald for the rest. Rules in DESIGN_SYSTEM.md | Ben finds the current text and style poor, and this look is dramatic and our own | Toy Pop; Clean Pop; keeping FredokaOne | DA-143, DA-124, DA-137, DESIGN_SYSTEM | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

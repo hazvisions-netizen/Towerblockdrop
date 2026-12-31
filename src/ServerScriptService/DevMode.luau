@@ -29,6 +29,30 @@ function Dev.init(r)
   return id or "rotation"
  end
  function cmds.skip() r.state.deadline=0 return r.state.phase end
+ -- DA-118: force the next map change (after the current round), also for maps that are not enabled
+ function cmds.map(id)
+  local S=require(script.Parent.MapSwitcher)
+  return S.force(id),S.current()
+ end
+ -- DA-118: swap right now (testing only; normal play changes maps between rounds)
+ function cmds.mapnow(id)
+  local S=require(script.Parent.MapSwitcher)
+  return S.show(id),S.current()
+ end
+ -- DA-118: a throwaway test map that exists only in this Play session (never saved): big blocks and its own sky
+ function cmds.testmap()
+  local S=require(script.Parent.MapSwitcher)
+  local st=game.ServerStorage:FindFirstChild("SceneryStore")
+  if not st:FindFirstChild("TestBlocks") then
+   local m=Instance.new("Model") m.Name="TestBlocks"
+   local part=require(game.ReplicatedStorage.FirstDrop.Parts)
+   for i=-3,3 do part(m,Vector3.new(i*40,15,-120),Vector3.new(24,30,24),({"E45C42","48E6CE","FFC83D","3867B5"})[i%4+1]) end
+   part(m,Vector3.new(0,1,0),Vector3.new(600,2,600),"7BC65A","Grass").CanCollide=false
+   m.Parent=st
+  end
+  S.register({id="Test",name="Test Blocks",set="TestBlocks",sea=false,enabled=true,client="TestMapClient"})
+  return true
+ end
  -- DA-125: queue a chaos moment as if the first player bought it, e.g. chaos("Meteor") or chaos("Choose",3)
  function cmds.chaos(kind,object)
   local p=game:GetService("Players"):GetPlayers()[1]
@@ -50,7 +74,7 @@ function Dev.init(r)
  f.Name="DropDev"
  f.OnInvoke=function(cmd,...)
   local c=cmds[cmd]
-  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state, boost, chaos" end
+  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state, boost, chaos, map, testmap" end
   return c(...)
  end
  f.Parent=game:GetService("ServerStorage")

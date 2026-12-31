@@ -34,7 +34,13 @@ end
 set("Playground",70)
 set("Playground.Props",8)
 set("Refine",150)
-set("Scenery.Harbour",240)
+-- DA-118: during Play the map switcher may have moved the harbour set to the store; it counts in either place
+do
+ local h=y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild("Harbour")
+ local st=game.ServerStorage:FindFirstChild("SceneryStore")
+ h=h or (st and st:FindFirstChild("Harbour"))
+ need("Harbour set",h and count(h) or 0,240)
+end
 set("Crowd",40)
 local unlocked=0
 for _,d in y:GetDescendants() do if d:IsA("BasePart") and not d.Locked then unlocked+=1 end end

@@ -175,6 +175,10 @@ for i=-4,4 do
  oval(root,-1+i*.38,4.92,19,1.26,2.71+sin(i),1.12,if i%2==0 then "82D8F6" else "E3F9FF").CFrame*=A(.21,0,-.18*i)
 end
 -- The hollow between the two banks is an outdoor stage beside bay one.
+local bank=group(root,"Snowbank")
+for j=-4,4 do
+ oval(bank,-101+7*j,5,13,15,10+2*math.cos(j*1.6),9,"DAEAF6")
+end
 local stage=group(root,"Pass",C(-100,4,22))
 for s=-1,1,2 do
  oval(stage,s*28,-2,0,25,10,19,"B9D7F1")

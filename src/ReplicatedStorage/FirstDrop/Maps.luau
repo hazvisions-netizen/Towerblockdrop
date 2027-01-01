@@ -6,5 +6,5 @@ return {
  {id="Harbour",name="The Harbour",set="Harbour",parts=249,sea=true,enabled=true},
  {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,parts=1964,client="Sunset",enabled=true},
  {id="Moon",name="Moon Base",set="Moon",sea=false,parts=4895,client="Moon",enabled=true},
- {id="Everest",name="Everest Summit",set="Everest",parts=10437,sea=false,client="Everest",enabled=true},
+ {id="Everest",name="Everest Summit",set="Everest",parts=10446,sea=false,client="Everest",enabled=true},
 }

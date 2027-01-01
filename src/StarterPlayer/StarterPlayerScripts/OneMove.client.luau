@@ -40,20 +40,27 @@ local function words(t)
  return ("Floor %d as %s instead of %s would have kept %s instead of %d against the %s."):format(t.floor,t.to,t.from,fl(t.alive),t.was,t.object)
 end
 local function reduced() return player:GetAttribute("ReducedMotion")==true end
+local fold
 local function show(open)
  body.Text=words(tip)
  pill.Visible=not open
  if open and not card.Visible then
   card.Visible=true
+  fold=task.delay(6,function()
+   fold=nil
+   dismissed=tip.round
+   show(false)
+  end)
   if not reduced() then
    card.Position=UDim2.new(0,-260,.5,0)
    TweenService:Create(card,TweenInfo.new(.3,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(0,12,.5,0)}):Play()
   end
  elseif not open then
+  if fold then task.cancel(fold) fold=nil end
   card.Visible=false
  end
 end
-local function hide() card.Visible=false pill.Visible=false end
+local function hide() if fold then task.cancel(fold) fold=nil end card.Visible=false pill.Visible=false end
 close.Activated:Connect(function() dismissed=tip and tip.round show(false) end)
 pill.Activated:Connect(function() dismissed=nil show(true) end)
 

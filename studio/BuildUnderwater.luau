@@ -218,6 +218,16 @@ for _,s in {-1,1} do
 end
 for j=1,9 do fan(palace,C(-54+j*12,if j<5 then 123 else 59,if j<5 then 30 else 49),2+j%3,reef[j%5+1]) end
 -- Eight neighbourhood silhouettes, with exposed cutaways along the canal.
+for i=-1,1 do
+ local p=gilt(palace,i*34,82,43,20,1,2)
+ local lamp=Instance.new("PointLight",p)
+ lamp.Range=54 lamp.Brightness=3 lamp.Color=Color3.fromHex("FFBF59")
+end
+for _,p in palace:GetDescendants() do
+ if p:IsA("BasePart") and (p.Color==Color3.fromHex(gold) or p.Color==Color3.fromHex(sun)) then
+  p.Material=Enum.Material.Neon p.Color=Color3.fromHex(if p.Size.Y>10 then "FF982B" else "FFC348")
+ end
+end
 local function district(x,y,z,yaw,kind,lean)
  local m=group(city,({"Theatre","Bazaar","Watchtower","Baths","Bridge","Cutaway","Observatory","Aqueduct"})[kind],C(x,y,z)*A(0,yaw,lean))
  local h=160+y
@@ -301,7 +311,17 @@ for j=1,67 do
  end
  if z<0 then
   box(cliff,0,h,0,53,7,56,blue)
-  if j%4==0 then pillar(cliff,0,h,0,43,16) end
+  local top=group(cliff,"Citadel",C(0,h,0)*A(0,-a,0))
+  local c=if z< -255 then "519BBD" else "346699"
+  for k=-1,1 do
+   local rise=12+11*((j+k)%4)
+   part(top,C(k*15,rise*.31,-7)*A(.15,k,.23*k),V(23,rise,21),c)
+   if k==0 and j%3==0 then oval(top,0,rise*.83,-7,32,31,32,"69BACC") end
+  end
+  if j%3==1 then
+   for _,s in {-1,1} do box(top,s*12,23,12,7,46,9,c) end
+   arch(top,0,46,12,12,6,16)
+  elseif j%4==0 then pillar(top,0,0,0,54,16) end
  end
 end
 for j=1,12 do
@@ -345,6 +365,19 @@ for _,s in {-1,1} do
    local d=if k==1 then 22 else 39+7*cos(j+k)
    part(m,C(4*cos(j+k),-8-17*k,0)*A(.1,k*.33,.08),V(d,20,d*.9),({"9C6F9B","424075","685894","483272"})[k+1])
   end
+  if s<0 then
+   box(m,0,-85,0,29,142,30,"444682")
+   for k=0,3 do
+    local side=group(m,"Reef",A(0,k*pi/2,0)*C(0,0,17))
+    part(side,C(-9,-14,0)*A(.2,j,.21),V(16,36,14),"6C578E")
+    oval(side,10,-24,0,16,44,17,"553D7A")
+    box(side,1,-13,2,8,19,2,deep)
+    oval(side,1,-4,2,8,8,2,deep)
+    box(side,1,-12,3,3,13,1,if j%3==0 then sun else mint,"light")
+    for v=0,5 do oval(side,-5+sin(v),1-3*v,4,3,5,3,if v%2==0 then "37C3A0" else "19877D") end
+   end
+   if j%3==0 then fan(m,C(12,0,14),2.6,"FF673B") end
+  end
   wet(box(m,0,1,0,34,3,31,"C49891"),16,.27)
   for k=-2,2 do
    part(m,C(k*6,1,14)*A(.35,k,.14),V(8,4+k%2,8),"BA8191")
@@ -373,23 +406,36 @@ for i=1,16 do
 end
 for i=1,12 do
  local x=-172+i*4
+ for _,dx in {-18,18} do
+  pillar(city,x+dx,-130,-128+7*i,170-i*3,7)
+ end
+ if i%3==0 then arch(city,x,20-i*3,-128+7*i,18,6,16) end
  box(city,x,41-i*3,-128+7*i,52,4,9,if i%3==0 then gold else rock)
 end
+for i=1,9 do district(-216-i*9,2+i%4*7,-169+i*15,.75,if i%2==0 then 7 else 3,0) end
 local clam=group(city,"Pearl",C(-107,5,-19)*A(0,.78,0))
 for _,s in {-1,1} do
- local half=group(clam,"Mantle",A(if s<0 then .02 else -.94,0,0))
- for j=-9,9 do
-  local angle=j*.149
-  local r=21-6*(j/9)^2
-  local cf=A(0,angle,0)
-  local c=if j%2==0 then "FF93B3" else "D55099"
-  part(half,cf*C(0,0,r*.49),V(5,4,r*1.18),c,"o")
-  part(half,cf*C(0,-s*1.4,r*.52),V(4.4,2,r*1.07),"FFE5BF","o")
-  part(half,cf*C(0,-s*1.74,r),V(4,2.5,3.8),if j%2==0 then "EE4292" else "FD87A8","o")
+ local half=group(clam,if s>0 then "Crown" else "Bowl",C(0,s*1.2,0)*A(if s<0 then .15 else -1.15,0,0))
+ local prev
+ for j=-28,28 do
+  local a=j*.045
+  local r=24-10*(j/28)^2+.8*cos(j*pi/4)
+  local ridge=cos(j*pi/4)
+  local cf=A(0,a,0)
+  part(half,cf*C(0,s*(2+.55*ridge),r*.49),V(2.7,5,r*1.1),if ridge>.25 then "FF9EAD" else "B33992","o")
+  part(half,cf*C(0,s*.34,r*.52),V(2.4,2.6,r),if ridge>.25 then "FFA4C5" else "DD75B9","o")
+  local v=cf*V(0,s*(.34+.57*ridge),r)
+  if prev then rod(half,prev,v+(v-prev).Unit*.45,2.25,"FF6387") end
+  prev=v
  end
+ oval(half,0,-s*.16,10,19,2,17,"B06BD4")
 end
-oval(clam,0,6,11,6.4,6.4,6.4,"FFF5D3")
-oval(clam,1,7,14,1.8,1.8,1,"FFFFFF")
+local pearl=oval(clam,0,5,13,9,9,9,"FFFADB")
+pearl.Material=Enum.Material.Glass pearl.Reflectance=.23
+oval(clam,0,5,13,8.72,8.72,8.72,"FFDDC5").Material=Enum.Material.Neon
+oval(clam,1,7,17,1.9,1.9,1,"FFFFFF").Material=Enum.Material.Neon
+local glow=Instance.new("PointLight",pearl)
+glow.Color=Color3.fromHex("FFB481") glow.Range=21 glow.Brightness=4
 require(script.Parent.SeaGarden)(root,group,part,box,oval,rod,fan,wet)
 require(script.Parent.SeaHarbour)(root,group,part,box,oval,rod,fan,wet)
 for i=-6,6 do

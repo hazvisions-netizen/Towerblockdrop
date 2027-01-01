@@ -58,13 +58,18 @@ local light=require(F:WaitForChild("DropLight"))
 local running,shownSeq
 local function current(seq) return F:GetAttribute("MapSeq")==seq end
 local function arrived(set,seq)
+ local warnAt=os.clock()+20
  while current(seq) do
   local y=workspace:FindFirstChild("DropYard")
   local root=y and y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild(set)
+  local n=0
   if root then
-   local n=0
    for _,d in root:GetDescendants() do if d:IsA("BasePart") then n+=1 end end
    if n>=(expected[set] or 1) then return root end
+  end
+  if os.clock()>=warnAt then
+   warn(("MapClient: %s incomplete after 20 seconds (%d/%d parts). Still waiting."):format(set,n,expected[set] or 1))
+   warnAt=math.huge
   end
   task.wait(.12)
  end

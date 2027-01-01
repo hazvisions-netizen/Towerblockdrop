@@ -26,7 +26,7 @@ return function(root,group,part,box,oval,rod,fan)
   return part(m,cf,V(w,h,d),col,"o")
  end
  local whale=group(root,"Whale",C(0,-580,-220))
- local navy,azure,spot="12316A","1873AA","59FFF8"
+ local navy,azure,spot="257BC1","338FD0","59FFF8"
  local function rim(m,cf,w,h)
   local prev
   for j=0,22 do
@@ -39,7 +39,7 @@ return function(root,group,part,box,oval,rod,fan)
  local head=group(whale,"Head")
  -- Concentric sections share the long axis so the two colour seams stay continuous.
  oval(head,0,0,0,136,84,88,navy)
- oval(head,0,-8,0,135,70,90,azure)
+ oval(head,0,-8,0,135.6,72,89,azure)
  oval(head,0,-22,0,131,48,83,"FFFFDF")
  rim(head,C(0,0,19),61.4,38.5)
  rim(head,C(0,0,-19),61.4,38.5)
@@ -62,11 +62,10 @@ return function(root,group,part,box,oval,rod,fan)
   for i=0,32 do
    local a=1.27*i/32
    local y=-16+7*(i/32)^6
-   local k=math.sqrt(1-((y+8)/35)^2)
-   local pos=V(67.7*k*cos(a),y,45.3*k*s*sin(a))
-   if last then rod(head,last,pos,1.25,ink) end last=pos
+   local k=math.sqrt(1-((y+8)/36)^2)
+   local pos=V(67.95*k*cos(a),y,44.65*k*s*sin(a))
+   if last then rod(head,last,pos+(pos-last).Unit*.19,1.67-.02*i,ink) end last=pos
   end
-  bead(head,last,2.4,ink)
  end
  for i=-7,7 do
   local prev
@@ -270,13 +269,17 @@ return function(root,group,part,box,oval,rod,fan)
   part(chest,cf,V(.48,2.15,2.15),if j%3==0 then "FFF27F" else gold,"c").Material=Enum.Material.Neon
  end
  local hermit=group(prop,"Hermit")
- local friend=crab:Clone() friend.Parent=hermit friend:PivotTo(hermit:GetPivot()) friend:ScaleTo(4.2)
- oval(hermit,0,4,-1.8,10,10,10,gold)
- rod(hermit,V(0,4,2),V(0,4,3.1),7.9,"C66A2A")
- rod(hermit,V(0,4,3.1),V(0,4,3.7),6.6,"206387")
+ local friend=crab:Clone() friend.Parent=hermit friend:PivotTo(hermit:GetPivot()) friend:ScaleTo(5.8)
+ for _,s in {-1,1} do
+  eye(hermit,C(2.3*s,1.8,5),1.8)
+  oval(hermit,8.5*s,3.4,2.6,5,4,3,"FF4121")
+ end
+ oval(hermit,0,6,-1.8,13,13,13,"FFB000")
+ rod(hermit,V(0,7,2),V(0,7,4.3),10,"C66A2A")
+ rod(hermit,V(0,7,4.3),V(0,7,4.7),8.5,"206387")
  for k=-1,1 do
-  rod(hermit,V(k*2,1.7,3.8),V(k*2,6.3,3.8),.49,gold)
-  rod(hermit,V(-3,4+k,3.8),V(3,4+k,3.8),.49,gold)
+  rod(hermit,V(k*2,4,4.9),V(k*2,10,4.9),.49,gold)
+  rod(hermit,V(-3,7+k,4.9),V(3,7+k,4.9),.49,gold)
   rod(hermit,V(k*4,4,-1),V(k*5.7,4,-1),4.9,"C86A36")
  end
  local puff=group(prop,"Puffer")

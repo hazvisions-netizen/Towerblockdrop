@@ -54,6 +54,19 @@ do
  need("Harbour set",h and count(h) or 0,240)
 end
 set("Crowd",40)
+local store=game.ServerStorage:FindFirstChild("SceneryStore")
+local maps=game.ReplicatedStorage.FirstDrop.Maps
+local source=if game.RunService:IsRunning() then maps else maps:Clone()
+for _,def in require(source) do
+ local root=(store and store:FindFirstChild(def.set)) or (y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild(def.set))
+ if def.parts and (root or def.enabled) then
+  local n=if root then count(root) else 0
+  local line=("%s %d/%d"):format(def.set,n,def.parts)
+  table.insert(info,line)
+  if n~=def.parts then table.insert(bad,line) end
+ end
+end
+if source~=maps then source:Destroy() end
 local unlocked=0
 for _,d in y:GetDescendants() do
  local inOther=d:FindFirstAncestor("Scenery") and not d:FindFirstAncestor("Harbour")

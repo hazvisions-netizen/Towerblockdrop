@@ -124,12 +124,12 @@ local function stories(root,mist,home)
    local start=cf.Position
    local dest=stash.Position+V(1,4,0)
    for j=1,13 do
-    local a=(if j<=4 then .17 else -.32)*rise+.091*amp*cos(look*1.9-j*.37+i)
+    local a=(if j<=4 then .27 else -.23)*rise+.091*amp*cos(look*1.9-j*.37+i)
     cf=cf*A(a,.033*sin(look+i),0)*C(0,0,4.05)
     local joint=arm[tostring(j)]
     if reach>0 then
      local function at(u)
-      return start:Lerp(dest,u)+V(4,11,7)*sin(pi*u)
+      return start:Lerp(dest,u)+V(4,-9,7)*sin(pi*u)
      end
      local p,q=at((j-1)/13),at(j/13)
      joint:PivotTo(cf:Lerp(CFrame.lookAt((p+q)/2,p)*A(0,0,pi),reach))
@@ -137,7 +137,9 @@ local function stories(root,mist,home)
    end
   end
  end
- local playing,stage,flashed,offset
+ local playing,stage,flashed,offset,crowd,started,programme
+ local view=require(script.Parent.View)
+ local gui=game.Players.LocalPlayer.PlayerGui
  return function(s,age,calm)
   local t=age-3
   local round=s.round or 0
@@ -146,23 +148,48 @@ local function stories(root,mist,home)
    choice=root:GetAttribute("Preview")
    t=workspace:GetServerTimeNow()-(root:GetAttribute("PreviewAt") or 0)
   end
-  if s.phase~="BUILDING" or t<0 or t>=5 then
+  local preview=game.RunService:IsStudio() and root:GetAttribute("Preview")
+  local key=if preview then root:GetAttribute("PreviewAt") else s.start
+  if programme~=key then programme=key started=nil stage=nil end
+  local tip=gui:FindFirstChild("OneMove")
+  local card=tip and tip:FindFirstChildOfClass("Frame")
+  local pill=tip and tip:FindFirstChildOfClass("TextButton")
+  local blocked=tip and tip.Enabled and card and card.Visible
+  local small=tip and tip.Enabled and pill and pill.Visible
+  if s.phase~="BUILDING" or t<0 or blocked then
+   if playing then hide() playing=nil end
+   return
+  end
+  if not started then
+   if not preview and (s.deadline or 0)-workspace:GetServerTimeNow()<5 then return end
+   started=if preview then 0 else t
+  end
+  t-=started
+  if t>=5 then
+   if playing then hide() playing=nil end
+   return
+  end
+  local cam=workspace.CurrentCamera
+  local size=cam.ViewportSize
+  local wide=view.target==0
+  if not stage or wide~=crowd then
+   crowd=wide
+   local x=if wide then .073 elseif small then .212 else .132
+   local rayToReef=cam:ViewportPointToRay(size.X*x,size.Y*(if wide then .42 else .478))
+   local focus=rayToReef.Origin+rayToReef.Direction*(size.Y/math.max(1,size.X)*178)
+   stage=CFrame.lookAt(focus,V(cam.CFrame.X,focus.Y,cam.CFrame.Z))*A(0,pi,0)
+   offset=stage*C(0,-5,-58)*A(0,-1.49,0)*C(118,-5,-3)
+  end
+  -- The actor stays in world space. Suppress it when the player pans into the HUD or a bay.
+  local screen,visible=cam:WorldToViewportPoint(stage.Position)
+  local u,v=screen.X/size.X,screen.Y/size.Y
+  if not visible or u>(if wide then .112 else .225) or v<.31 or v>.565
+   or (small and screen.X-49<pill.AbsolutePosition.X+pill.AbsoluteSize.X) then
    if playing then hide() playing=nil end
    return
   end
   if choice~=playing then
    hide() playing=choice flashed=false
-  end
-  do
-   local cam=workspace.CurrentCamera
-   local size=cam.ViewportSize
-   local tip=game.Players.LocalPlayer.PlayerGui:FindFirstChild("OneMove")
-   local card=tip and tip:FindFirstChildOfClass("Frame")
-   local occupied=tip and tip.Enabled and card and card.Visible
-   offset=if occupied then C(32,0,-6) else C()
-   local rayToReef=cam:ViewportPointToRay(size.X*(if occupied then .735 else .148),size.Y*.488)
-   local focus=rayToReef.Origin+rayToReef.Direction*(math.max(18,cam.CFrame.Z*.68)/-rayToReef.Direction.Z)
-   stage=CFrame.lookAt(focus,V(cam.CFrame.X,focus.Y,cam.CFrame.Z))*A(0,pi,0)
   end
   local amp=if calm then .22 else 1
   local wave=amp*sin(t*4)
@@ -177,7 +204,7 @@ local function stories(root,mist,home)
    move(chest,base*C(0,-2,0)*A(0,-.34,.05*wave))
    chest.Lid:PivotTo(chest:GetPivot()*C(0,2,-4)*A(1.51*open,0,0))
    bubbles.Rate=if open>.6 then (if calm then 9 else 57) else 0
-   move(cast.Follower1,base*C(5+32*smooth((t-1.62)*1.32),6+wave+8*open,0)*A(0,pi*(1-smooth((t-1.44)*4)),0))
+   move(cast.Follower1,base*C(5+11*smooth((t-1.62)*1.32),6+wave+8*open,0)*A(0,pi*(1-smooth((t-1.44)*4)),0))
   elseif choice==3 then
    move(cast.Hermit,base*C(5*amp*sin(t*1.77),-3+math.abs(wave),0)*A(0,.32*cos(t*2),.26*wave+.49*amp*sin(pi*clamp(t-2))))
   elseif choice==4 then
@@ -229,6 +256,8 @@ local function animate(root,fx,emitters)
   return p
  end
  local story=stories(root,mist,home)
+ local crown=root.City.Pearl.Crown
+ local hinge=home(crown)
  local glints={}
  for _,p in w:GetDescendants() do
   if p.Name=="Glint" then table.insert(glints,{p,p.Position.X}) p.Material=Enum.Material.Neon end
@@ -304,6 +333,7 @@ local function animate(root,fx,emitters)
   local quiet=phase=="COUNTDOWN" or phase=="DROP" or phase=="RESOLUTION"
   if not quiet then drift+=dt*(if calm then .24 else 1) end
   local age=workspace:GetServerTimeNow()-(s.start or 0)
+  crown:PivotTo(hinge*A(.34+.33*cos(.91*drift),0,0))
   story(s,age,calm)
   local reveal=phase=="OBJECT_REVEAL" and age>=0 and age<2.7
   glow.Enabled=reveal

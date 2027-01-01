@@ -38,4 +38,3 @@ One 120-frame sample per map in six-tower building view. Underwater median 16.68
 ### Reproduce
 
 Use a disconnected local file. Place studio/BuildUnderwater.luau and studio/SeaCast.luau as sibling Studio modules, require a fresh builder and verify the returned count. Use the branch's FirstDrop/Maps and FirstDrop/Underwater modules and DevMode mapnow("Underwater"). The original images and generator are in art/underwater. Run node art/underwater/light.js to regenerate them. The call is [Pro Sound Effects, Whale Vocal Underwater](https://create.roblox.com/store/asset/9126210261) from Roblox Creator Store. No terrain water, EditableImage, gameplay changes or shared place edits.
-

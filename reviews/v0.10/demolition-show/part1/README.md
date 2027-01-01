@@ -30,3 +30,16 @@ The whale's eye is clearly visible below the banner on a normal stack. Raising i
 **Weakest area** is the small phone row. Concrete and READY have the least spare room. The timer, remaining credits, unlocked price and orange action are distinct at actual scale in this review. A new player's first tap is still a human test.
 
 No shared sync, merge, publish or part 2. Results and other screens retain their previous design. Haz’s menu scripts are unchanged. HUD styles the existing in-game MENU shortcut at runtime and preserves its action.
+
+## Review of part 1
+
+2027-01-01, Claude with ChatGPT and Gemini. Looked at the pictures, both clips as single frames and the code. Not played. All three vote to accept it (8/10 from ChatGPT and Gemini) and to fix this list at the start of part 2.
+
+Strong: joined top strip, cards, the real press onto the lower edge, can't afford shake, green tick, clean icons, readable on all five maps, towers and whale stay visible.
+
+1. Reveal band too small and polite. Real hazard tape along both edges, bigger picture and name, wider first slam.
+2. Bottom row taller with bigger names and prices. READY wider. Still one single row.
+3. Cards you can't afford need to look clearly quieter, not only show a small lock.
+4. Timer digits, stat labels and blocks bigger. Floors picture must not look like a menu button.
+5. Round type only shown when it is special.
+6. A tap right after undo or reset is refused on the phone until the server has answered. The old interface did this too.

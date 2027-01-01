@@ -26,33 +26,43 @@ return function(root,group,part,box,oval,rod,fan)
   return part(m,cf,V(w,h,d),col,"o")
  end
  local whale=group(root,"Whale",C(0,-580,-220))
- local navy,azure,spot="173069","21508D","7ECFE7"
+ local navy,azure,spot="12316A","1873AA","59FFF8"
+ local function rim(m,cf,w,h)
+  local prev
+  for j=0,22 do
+   local a=.31+2.5*j/22
+   local v=cf*V(w*cos(a),h*sin(a),0)
+   if prev then rod(m,prev,v,1.65,spot).Material=Enum.Material.Neon end
+   prev=v
+  end
+ end
  local head=group(whale,"Head")
- oval(head,0,0,0,133,84,85,navy)
- oval(head,7,-11,0,123,66,87,azure)
- oval(head,6,-21,0,124,50,86,cream)
- oval(head,8,-6,0,130,58,90,azure)
- oval(head,5,6,0,127,72,88,navy)
+ -- Concentric sections share the long axis so the two colour seams stay continuous.
+ oval(head,0,0,0,136,84,88,navy)
+ oval(head,0,-8,0,135,70,90,azure)
+ oval(head,0,-22,0,131,48,83,"FFFFDF")
+ rim(head,C(),68,42)
  for _,s in {-1,1} do
   local side=group(head,"Cheek",A(0,if s==1 then 0 else pi,0))
   side:SetAttribute("Side",s)
-  leaf(side,C(20*s,1.2,43)*A(0,s*.21,0),18,1.5,4,ink).Name="Lid"
-  side.Lid.Transparency=1
-  eye(side,C(20*s,1.2,42.5)*A(0,s*.21,0),8.3)
-  leaf(side,C(20*s,13,41.2)*A(0,.22*s,.19*s),14,2.6,3,azure)
-  leaf(side,C(7*s,-6,44.1)*A(0,.04*s,0),10,4,1.7,"ED8792")
-  for j=1,10 do
-   local x=-36+j*7
-   local y=23+4*sin(j*3.8)
-   local z=44*math.sqrt(1-((x-5)/63.5)^2-((y-6)/36)^2)
-   oval(head,x,y,s*z,5+j%3,3+j%2,3,spot)
+  eye(side,C(20*s,1,41.8)*A(0,s*.21,0),8.3)
+  local e=side.Eye
+  leaf(e,C(0,0,8),19,19,3,azure).Name="Lid"
+  leaf(e,C(0,0,9.5),17,1.45,1.8,ink).Name="Lash"
+  leaf(side,C(20*s,13,39.8)*A(0,.22*s,.19*s),14,2.6,3,azure)
+  leaf(side,C(7*s,-6,44.7)*A(0,.04*s,0),10,4,1.7,"ED8792")
+  for j=1,14 do
+   local x=-43+j*5.3
+   local y=23+5*sin(j*3.8)
+   local z=44*math.sqrt(1-(x/68)^2-(y/42)^2)
+   oval(head,x,y,s*z,4+j%3,2+j%2,2,spot,"Glint")
   end
   local last
   for i=0,32 do
-   local a=1.29*i/32
+   local a=1.27*i/32
    local y=-16+7*(i/32)^6
-   local k=math.sqrt(1-((y+6)/29)^2)
-   local pos=V(8+65*k*cos(a),y,45.4*k*s*sin(a))
+   local k=math.sqrt(1-((y+8)/35)^2)
+   local pos=V(67.7*k*cos(a),y,45.3*k*s*sin(a))
    if last then rod(head,last,pos,1.25,ink) end last=pos
   end
   bead(head,last,2.4,ink)
@@ -61,7 +71,7 @@ return function(root,group,part,box,oval,rod,fan)
   local prev
   for j=0,12 do
    local a,b=i*.186,j*.105
-   local v=V(6+62.3*cos(a)*cos(b),-21-25.25*sin(b),43.3*sin(a)*cos(b))
+   local v=V(65.7*cos(a)*cos(b),-22-24.25*sin(b),41.7*sin(a)*cos(b))
    if prev then rod(head,prev,v,.73,"DCAB7A") end prev=v
   end
  end
@@ -69,18 +79,21 @@ return function(root,group,part,box,oval,rod,fan)
   local m=group(whale,"Spine"..i,C(-31-i*22,0,0))
   local h=({74,62,49,36,25,17})[i]
   oval(m,0,0,0,if i==1 then 111 else 80,h,h,navy)
+  leaf(m,C(0,h*.49,0),if i==1 then 55 else 40,2.3,7,spot).Material=Enum.Material.Neon
   oval(m,0,-h*.21,0,72,h*.64,h*.93,azure)
   oval(m,0,-h*.34,0,69,h*.43,h*.78,cream)
   for _,s in {-1,1} do
-   for j=-1,1 do oval(m,j*7,h*.165+sin(i+j)*2,h*.46*s,5,3,2,spot) end
+   for j=-1,1 do oval(m,j*7,h*.165+sin(i+j)*2,h*.46*s,5,3,2,spot,"Glint") end
    if i==1 then
     local fin=group(m,"Flipper",C(21,-12,s*28))
     fin:SetAttribute("Side",s)
+    rim(fin,A(0,s*.58,.51)*C(-34,0,0),41,6.6)
     leaf(fin,A(0,s*.58,.51)*C(-34,0,0),82,13,26,azure)
     leaf(fin,A(0,s*.58,.51)*C(-35,-3,0),77,9,27,cream)
    elseif i==6 then
     local fluke=group(m,"Fluke",C(-10,0,0))
     fluke:SetAttribute("Side",s)
+    rim(fluke,A(0,s*.88,0)*C(-28,0,0),38,5.7)
     leaf(fluke,A(0,s*.88,0)*C(-28,0,0),76,11,30,azure)
     leaf(fluke,A(0,s*.88,0)*C(-31,-2,0),72,8,29,spot)
    end
@@ -114,9 +127,9 @@ return function(root,group,part,box,oval,rod,fan)
   arc(m,V(11.55,.68,-2),V(12.91,-.17,0),V(11.55,.68,2),.16,ink)
   return m
  end
- local mom=turtle(root,"Turtle",C(-92,32,-30)*A(.08,-.36,.08))
+ local mom=turtle(root,"Turtle",C(-92,-485,-30)*A(.08,-.36,.08))
  turtle(mom,"Baby",C(0,5.46,0)*A(0,-.18,0)):ScaleTo(.41)
- local oct=group(root,"Octopus",C(-246,37,-198))
+ local oct=group(root,"Octopus",C(-165,-510,-157))
  local red="EF4363"
  oval(oct,0,16,0,50,55,46,red)
  oval(oct,0,3,4,48,32,45,"FF765B")
@@ -132,7 +145,8 @@ return function(root,group,part,box,oval,rod,fan)
   for j=1,13 do
    local d=13-j*.79
    local joint=group(arm,tostring(j),C(0,0,j*5))
-   oval(joint,0,0,0,d,d,10,red)
+   rod(joint,V(0,0,-2.7),V(0,0,2.7),d,red)
+   oval(joint,0,0,-2.6,d+.24,d+.24,d+.24,red)
    for _,s in {-1,1} do
     local cf=C(s*d*.22,-d*.44,0)*A(0,0,.29*s)
     leaf(joint,cf,d*.44,d*.22,d*.44,"FFBE98")
@@ -140,7 +154,7 @@ return function(root,group,part,box,oval,rod,fan)
    end
   end
  end
- local diver=group(root,"Diver",C(86,24,-18)*A(0,-.44,.22))
+ local diver=group(root,"Diver",C(86,-496,-18)*A(0,-.44,.22))
  oval(diver,0,0,0,4,5.6,3.5,orange)
  oval(diver,0,4,0,7.25,7.1,7.1,gold)
  oval(diver,0,4,1.1,6.85,6.62,5.84,ink)
@@ -210,16 +224,8 @@ return function(root,group,part,box,oval,rod,fan)
   oval(crab,s*1.44,.61,.39,.76,.6,.54,"FB362A")
   for k=-1,1,2 do leaf(crab,C(s*1.44+k*.19,.89,.4)*A(0,0,-k*.4),.25,.54,.3,orange) end
  end
- for i=1,22 do
-  local x=if i<=12 then -84-i*3 else 85+(i-12)*2
-  local m=group(root,"Kelp",C(x,-12,-19-53*math.abs(sin(i*3.8))))
-  for j=1,9 do
-   local h=3+i%5
-   leaf(m,C(0,h*j,0)*A(0,.13*j,.27*(-1)^j),2.8,h*1.62,1.42,if j%2==0 then "61C15A" else "13A991").Name="Leaf"..j
-  end
- end
- for j=1,5 do
-  local pod=group(root,"Shoal",C((if j%2==0 then 1 else -1)*(87+15*j),29+16*j,-94-j*14))
+ for j=1,9 do
+  local pod=group(root,"Shoal",if j<=5 then C((if j%2==0 then 1 else -1)*(87+15*j),29+16*j,-94-j*14) else C(46*(j-7.5),-6-j,-79))
   for i=1,13 do
    local m=group(pod,"Fish",C((i%5)*7,7*sin(i*2),6*cos(i)+i))
    local col=if j%2==0 then "FFB621" else "FF7552"
@@ -243,5 +249,65 @@ return function(root,group,part,box,oval,rod,fan)
   local m=group(root,"Vent",C((i-2.5)*46,4,-36))
   local p=oval(m,0,0,0,1,1,1,sea)
   p.Transparency=1
+ end
+ -- Stage props are parked below the seabed until their cue.
+ local prop=group(root,"Stories",C(0,-440,0))
+ local chest=group(prop,"Chest")
+ for j=-1,1 do box(chest,0,1.6*j,0,13,1.49,8,if j==0 then "A04131" else "B85931") end
+ local lid=group(chest,"Lid",C(0,2,-4))
+ for j=1,7 do
+  local a=j*pi/8
+  part(lid,C(0,3.5*sin(a),4-4*cos(a))*A(-a,0,0),V(13.5,1.85,1),"A0402A")
+  for _,s in {-1,1} do part(lid,C(s*5,3.6*sin(a),4-4.2*cos(a))*A(-a,0,0),V(1.3,2,1.2),gold) end
+ end
+ for _,s in {-1,1} do box(chest,s*5,0,0,1.2,5.1,8.4,gold) end
+ box(chest,0,0,4.24,3,3,.6,gold)
+ box(chest,0,0,4.63,.7,1.5,.3,ink)
+ for j=1,23 do
+  local cf=C(4.9*cos(j),2.4+.82*sin(j*7),2.6*sin(j))*A(.1,j,1.42)
+  part(chest,cf,V(.48,2.15,2.15),if j%3==0 then "FFF27F" else gold,"c").Material=Enum.Material.Neon
+ end
+ local hermit=group(prop,"Hermit")
+ local friend=crab:Clone() friend.Parent=hermit friend:PivotTo(hermit:GetPivot()) friend:ScaleTo(4.2)
+ oval(hermit,0,4,-1.8,10,10,10,gold)
+ rod(hermit,V(0,4,2),V(0,4,3.1),7.9,"C66A2A")
+ rod(hermit,V(0,4,3.1),V(0,4,3.7),6.6,"206387")
+ for k=-1,1 do
+  rod(hermit,V(k*2,1.7,3.8),V(k*2,6.3,3.8),.49,gold)
+  rod(hermit,V(-3,4+k,3.8),V(3,4+k,3.8),.49,gold)
+  rod(hermit,V(k*4,4,-1),V(k*5.7,4,-1),4.9,"C86A36")
+ end
+ local puff=group(prop,"Puffer")
+ oval(puff,0,0,0,6.7,6.8,6.7,"FFB427")
+ oval(puff,0,-1,0,6.7,5.16,6.7,"FFEDBD")
+ for j=1,14 do
+  local cf=A(0,0,j*pi/7)*C(0,3.44,0)
+  part(puff,cf,V(.74,1.81,.73),orange,"o")
+ end
+ for _,s in {-1,1} do
+  eye(puff,C(s*1.25,.56,3)*A(0,.32*s,0),.88)
+  leaf(puff,C(s*3.31,-.31,0)*A(0,0,s*.52),2.41,1.5,1.8,orange)
+ end
+ bead(puff,V(0,-.65,3.41),1.18,"FA6656")
+ bead(puff,V(0,-.65,3.88),.61,ink)
+ local ray=group(prop,"Manta")
+ oval(ray,0,0,0,13,6,10,"26539C")
+ oval(ray,0,-1,0,13,4.45,10,cream)
+ arc(ray,V(-4,0,0),V(-14,-5,0),V(-21,2,0),.58,ink)
+ for _,s in {-1,1} do
+  eye(ray,C(4,.34,s*3.51)*A(0,if s==1 then .51 else pi-.51,0),1.22)
+  local wing=group(ray,"Wing",C(0,0,s*3))
+  wing:SetAttribute("Side",s)
+  for k=1,6 do
+   leaf(wing,C(-k*.8,0,s*k*1.62)*A(0,-s*.5,0),14-1.9*k,3-.32*k,4.7,"2169B3")
+   bead(wing,V(2-k*.96,1.53-k*.16,s*k*1.62),.99,sea)
+  end
+ end
+ for j=1,5 do
+  local lamp=group(prop,"Lamp"..j)
+  oval(lamp,0,0,0,6,5,6,"C06DED","Shade")
+  for k=-2,2 do leaf(lamp,C(k,-3,cos(k))*A(0,0,.14*k),.66,5+cos(k),.65,"FF9BAC") end
+  for _,k in {-1,1} do bead(lamp,V(k,0,2.91),.87,ink) end
+  local f=root.Shoal.Fish:Clone() f.Name="Follower"..j f.Parent=prop f:PivotTo(prop:GetPivot())
  end
 end

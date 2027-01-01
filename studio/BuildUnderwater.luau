@@ -93,109 +93,6 @@ local function arch(m,x,y,z,r,w,n)
   part(m,C(x+r*cos(a),y+r*sin(a),z)*A(0,0,a),V(w,r*.222,w*1.3),if i%4==0 then gold else light)
  end
 end
--- Stepped streets above the trench
-for i=-7,7 do for j=1,4 do
- local h=rng:NextNumber(75,133)
- local x,z=i*38+rng:NextNumber(-6,6),-64-(j-1)*49+rng:NextNumber(-7,7)
- if j==2 or j==3 then h=146+rng:NextNumber(-8,5) end
- local m=group(city,"House",C(x,h-153,z)*A(0,rng:NextNumber(-.18,.18),0))
- box(m,0,-h/2,0,29,h,32,if i%2==0 then "946583" else "6A68A0")
- wet(box(m,0,0,0,33,3,35,light),26,.28)
- box(m,0,2,0,29,1.4,31,blue)
- for k=-1,1 do
-  box(m,9*k,-10,16,5,12,1.3,deep)
-  box(m,9*k,-10,16.8,3,9,.5,if (k+i)%2==0 then sun else mint,"light")
- end
- if (i+j)%3==0 then
-  for k=-1,1,2 do pillar(m,k*10,2,7,19,3.5) end
-  arch(m,0,20,7,10,3.8,16)
- else
-  for k=1,5 do box(m,0,2+k*1.45,0,27-k*3,1.5,26-k*3,if k==5 then gold else rock) end
- end
-end end
-for i=-5,5 do
- for k=1,6 do box(city,i*14,3-k*1.36,-40-k*2.25,13.85,1.8,2.4,if k==1 then gold else light) end
-end
-for j=-5,5 do
- local x=j*42
- local z=if math.abs(j)>3 then 87 else 130
- for n=0,2 do
-  box(city,x,-31-n*27,z,37-n*2,4,33,"CF844F")
-  for k=-1,1,2 do pillar(city,x+k*13,-56-n*27,z,24,6) end
- end
-end
-for i=1,46 do
- local a=i*2*pi/46
- local x,z=405*cos(a),-120-295*sin(a)
- if z<36 then
-  local h=rng:NextNumber(140,320)
-  box(city,x,h/2-160,z,43,h,44,deep)
-  box(city,x,h-160,z,51,9,49,blue)
-  if i%2==0 then oval(city,x,h-153,z,39,47,39,blue) end
- end
-end
--- A second district below the front edge, visible looking back from the whale.
-for i=-10,10 do for j=1,4 do
- local z=49+j*46
- local h=rng:NextNumber(48,114)
- local m=group(city,"Canal",C(i*41,h-155,z)*A(0,rng:NextNumber(-.23,.23),0))
- box(m,0,-h/2,0,36,h,38,"7F598D")
- wet(box(m,0,0,0,38,3,40,light),28,.36)
- for _,k in {-1,1} do
-  for l=-1,1 do box(m,k*18,-12,l*11,1,13,4,if i%2==0 then mint else sun,"light") end
-  pillar(m,k*11,1,0,16,4)
- end
- if j%2==0 then arch(m,0,16,0,11,4,16) else oval(m,0,1,0,29,21,30,gold) end
-end end
-for j=-3,3 do
- do
-  box(city,j*21,-17,40,16,27,4,deep)
-  box(city,j*21,-19,42,9,23,1,sun,"light")
-  pillar(city,j*21+9,-120,41,115,4)
- end
-end
-local palace=group(root,"Temple",C(-270,-19,-175)*A(0,.52,0))
-box(palace,0,-49,0,148,208,114,rock)
-for k=0,10 do box(palace,0,46+k*2,62-k*2,118-k*2,3,42,if k%2==0 then gold else light) end
-box(palace,0,97,-10,115,69,66,deep)
-for i=-3,3 do
- pillar(palace,i*19,62,35,67,10)
- box(palace,i*19,94,24,6,48,3,sun,"light")
-end
-for k=0,5 do box(palace,0,129+k*5,0,152-k*14,6,108-k*9,({sun,blue,gold,light,gold,sun})[k+1]) end
-oval(palace,0,154,0,77,66,66,gold)
-for i=-2,2 do
- pillar(palace,i*29,147,0,if i==0 then 65 else 41-7*math.abs(i),10)
-end
-part(palace,C(0,140,56)*A(0,0,.785),V(25,25,6),gold)
-part(palace,C(0,140,60)*A(0,0,.785),V(16,16,4),mint,"light")
-for i=-3,3 do
- local a=i*.35
- part(palace,C(sin(a)*31,154+cos(a)*29,18)*A(0,0,-a),V(3,15,3),"FFD673","light")
- box(palace,i*18,124,42,13,3,3,"FFB646","light")
-end
-for i=0,3 do
- pillar(city,140+i*78,-145,-180,237-i*6,20)
- if i<3 then arch(city,179+i*78,89-i*6,-180,39,16,if i==0 then 6 else 16) end
-end
--- Two monumental pearl guardians
-for _,s in {-1,1} do
- local m=group(city,"Sentinel",C(s*184,0,-182)*A(0,-s*.65,0))
- box(m,0,-67,0,54,156,55,rock)
- for k=-2,2 do pillar(m,k*10,-62,28,72,5) end
- for k=-2,2 do box(m,k*6,43,14,3,49,1,gold) end
- box(m,0,12,0,65,10,60,sun)
- box(m,0,50,0,35,71,27,blue)
- for _,k in {-1,1} do
-  box(m,k*21,69,0,12,31,30,gold)
-  box(m,k*9,100,16,10,3,2,mint,"light")
-  rod(m,V(k*23,54,0),V(k*9,65,28),12,light)
- end
- box(m,0,98,0,34,36,31,light)
- box(m,0,115,0,43,7,38,gold)
- for k=-2,2 do box(m,k*8.5,121,0,6,13+12*(k%2),16,sun) end
- oval(m,0,73,29,15,15,15,mint).Material=Enum.Material.Neon
-end
 local function fan(m,cf,scale,col)
  local g=group(m,"Fan",cf)
  for j=-2,2 do
@@ -210,65 +107,313 @@ local function fan(m,cf,scale,col)
  end
 end
 local reef={"FD5C76","FF8530","AC60EF","FFC333","F23984"}
+-- Palace of the tide keepers. Leave the central channel clear for the whale.
+local palace=group(root,"Temple",C(-170,5,-190)*A(0,.67,0))
+local function gilt(m,x,y,z,w,h,d)
+ local p=box(m,x,y,z,w,h,d,"FFB326","light")
+ return p
+end
+local function split(m,x,y,z,size)
+ local a=V(x,y,z)
+ for i=1,5 do
+  local b=a+V(if i%2==0 then size else -.7*size,-1.2*size,.01)
+  rod(m,a,b,size*.22,deep) a=b
+ end
+end
+box(palace,0,-43,0,129,194,88,"815370")
+for i=-4,4 do
+ local x=i*14
+ box(palace,x,16,45,13.7,85,8,if i%2==0 then gold else rock)
+ gilt(palace,x,46,50,9,3,1)
+end
+for k=0,9 do box(palace,0,43+k*2,74-k*3,110-k*2,2.2,7,if k%2==0 then gold else light) end
+box(palace,0,87,-2,101,58,71,"654374")
+box(palace,0,86,34,77,52,2,gold)
+box(palace,0,81,36,32,42,2,deep)
+box(palace,0,80,38,24,41,2,mint,"light")
 for _,s in {-1,1} do
- for j=1,17 do
-  local x,z=s*rng:NextNumber(94,206),rng:NextNumber(-127,9)
-  local y=rng:NextNumber(-45,7)
-  oval(city,x,y-61,z,74,122,76,if j%2==0 then "585594" else "89659C")
-  if s<0 or j<6 then fan(city,C(x,y-5,z),rng:NextNumber(2.5,6.5),reef[j%5+1]) end
+ local door=group(palace,"Gate",C(s*16,81,39)*A(0,s*.58,0))
+ box(door,-s*6,0,0,12,40,3,"CC6B2D")
+ for j=-1,1 do
+  part(door,C(-s*6,j*12,2)*A(0,0,.785),V(7,7,1),sun)
+ end
+ for j=1,3 do
+  local x=s*(11+j*12)
+  local h=if s==1 and j==3 then 19 else 51
+  pillar(palace,x,60,41,h,8)
+  gilt(palace,x,60+h*.5,45.3,4.6,h*.72,1)
  end
 end
-oval(city,131,-55,-65,122,106,102,"624A8F")
-for j=-4,4 do
- local x=j*33
- local h=17+12*sin(2*j)
- pillar(city,x,-68,-160,68+h,9)
- if j%3~=0 then arch(city,x+16.5,h,-160,16.5,7,if j%2==0 then 16 else 6) end
+arch(palace,0,94,46,17,6,16)
+for j=1,4 do
+ box(palace,-4,110+j*3,3,119-j*6,3.2,94-j*4,if j%2==0 then gold else sun)
+ gilt(palace,-4,110+j*3,51-j*2,118-j*6,1.7,2)
 end
-local wreck=group(city,"Galleon",C(124,0,-60)*A(.13,-.5,-.23))
+for j=-5,4 do
+ part(palace,C(j*10,112,51)*A(0,0,.785),V(6.6,6.6,3),if j%2==0 then sun else blue)
+end
+for j=0,5 do
+ local w=84-j*10
+ box(palace,0,124+4*j,0,w,4.2,w*.77,"D78028")
+ gilt(palace,0,124+4*j,w*.39,w,2,1.4)
+end
+for i=-3,3 do
+ local a=i*.36
+ local h=if i==3 then 10 else 34-5*math.abs(i)
+ local cf=C(0,131,22)*A(0,0,-a)*C(0,h/2+7,0)
+ part(palace,cf,V(6,h,6),sun)
+ part(palace,cf*C(0,0,3.2),V(3,h,1),"FFCA36","light")
+ part(palace,cf*C(0,h/2,0)*A(0,0,.785),V(8,8,8),gold)
+end
+for j=0,2 do part(palace,C(0,127,44+j*3)*A(0,0,.785),V(24-6*j,24-6*j,4),({gold,sun,mint})[j+1],if j==1 then nil else "light") end
+for j=1,12 do
+ part(palace,C(37+j*1.55,57+8*sin(j),46+j%3*5)*A(j,.45,j*.3),V(8,6,9),if j%2==0 then gold else rock)
+ local x=-57+6*j
+ local len=4+j%4*2
+ for k=1,len do
+  local cf=C(x+1.6*sin(k*.63),123-k*2.7,52)*A(0,0,.6*(-1)^k)
+  part(palace,cf,V(2.9,5,2),if k%3==0 then "62C05A" else "139789","o")
+ end
+end
+split(palace,-35,54,49.2,4)
+for i=0,2 do
+ pillar(city,150+i*79,-145,-228,239-i*16,18)
+ if i<2 then arch(city,189+i*79,94-i*16,-228,39,15,if i==0 then 7 else 14) end
+end
 for _,s in {-1,1} do
- for i=-5,5 do
-  local h=20+math.abs(i)^1.6
-  if s==1 and math.abs(i)<2 then h=7 end
-  box(wreck,i*7,h/2-11,s*(16-i*i*.26),7.1,h,4,if i%2==0 then "8E473C" else "B56542")
-  box(wreck,i*7,h-10,s*(16-i*i*.26),7.4,2,5,gold)
+ local m=group(city,"Sentinel",C(if s<0 then -259 else 164,-12,if s<0 then -168 else -162)*A(0,-s*.86,0))
+ box(m,0,-51,0,56,140,49,rock)
+ for k=-2,2 do pillar(m,k*10,-62,25,82,5) end
+ for k=0,3 do box(m,0,18+k*4,0,65-5*k,4,60-k*4,if k%2==0 then gold else light) end
+ for k=0,6 do box(m,0,33+k*6,0,41-k*1.45,6,31-k,if k==3 then gold else blue) end
+ for _,k in {-1,1} do
+  part(m,C(k*15,63,11)*A(0,0,k*.65),V(6,37,6),sun)
+  box(m,k*22,76,0,18,16,31,gold)
+  rod(m,V(k*23,77,0),V(k*26,57,14),14,light)
+  rod(m,V(k*26,57,14),V(k*13,70,32),12,light)
+  rod(m,V(k*21,62,21),V(k*18,65,25),15,gold)
+  for i=1,4 do box(m,k*(9+i*2),69,34,1.8,8,8,light) end
+ end
+ box(m,0,95,0,33,32,28,light)
+ box(m,0,95,14,31,11,2,deep)
+ for _,k in {-1,1} do
+  box(m,k*8,95,15.5,9,3,2,mint,"light")
+  part(m,C(k*9,102,16)*A(0,0,-k*.23),V(16,5,6),gold)
+  rod(m,V(k*15,94,0),V(k*20,94,0),17,gold)
+  box(m,k*17,79,0,6,19,8,blue)
+ end
+ box(m,0,92,17,5,11,6,sun)
+ box(m,0,84,14,10,1,2,deep)
+ box(m,0,111,0,41,7,35,gold)
+ for k=-2,2 do box(m,k*8,116,0,6,if k==s*2 then 5 else 22-4*math.abs(k),16,sun) end
+ for k=1,4 do rod(m,V(0,67+2*k,31),V(0,69+2*k,31),12+5*k,if k%2==0 then gold else blue) end
+ oval(m,0,80,31,14,14,14,mint).Material=Enum.Material.Neon
+ split(m,-10,110,14.4,1.6) split(m,17,17,28,3)
+ fan(m,C(20*s,82,8),3.7,"FF5561") fan(m,C(-12*s,113,5),2.8,"FD8358")
+end
+for j=1,9 do fan(palace,C(-54+j*12,if j<5 then 123 else 59,if j<5 then 30 else 49),2+j%3,reef[j%5+1]) end
+-- Eight neighbourhood silhouettes, with exposed cutaways along the canal.
+local function district(x,y,z,yaw,kind,lean)
+ local m=group(city,({"Theatre","Bazaar","Watchtower","Baths","Bridge","Cutaway","Observatory","Aqueduct"})[kind],C(x,y,z)*A(0,yaw,lean))
+ local h=160+y
+ local c=({"C58356","986399","A47A88","9B5977"})[kind%4+1]
+ box(m,0,-h/2,0,30,h,32,c)
+ wet(box(m,0,0,0,33,3,35,light),26,.16)
+ for k=-1,1 do
+  box(m,9*k,-10,16,6,13,1.3,deep)
+  box(m,9*k,-10,16.8,3,9,.5,if k==0 then mint else sun,"light")
+ end
+ if kind==1 then
+  for j=1,6 do
+   for k=-2,2 do part(m,A(0,k*.5,0)*C(0,1+j*1.8,-5-j*2),V(3+j,2.2,2.6),if j%3==0 then gold else rock) end
+  end
+ elseif kind==2 then
+  for _,k in {-1,1} do
+   for _,s in {-1,1} do box(m,k*11,8,s*7,2,14,2,rock) end
+  end
+  for j=-3,3 do part(m,C(j*4,15,0)*A(.19,0,0),V(4,2,22),if j%2==0 then "E95253" else sun) end
+  box(m,0,4,1,21,6,7,blue)
+ elseif kind==3 then
+  rod(m,V(),V(0,25,0),21,c)
+  for k=1,3 do rod(m,V(0,k*8,0),V(0,k*8+2,0),26,gold) end
+  for k=1,8 do
+   box(m,10*cos(k*pi/4),28,10*sin(k*pi/4),4,6,4,light)
+   box(m,10*cos(k*pi/4),19,10*sin(k*pi/4),2,4,2,mint,"light")
+  end
+ elseif kind==4 then
+  for j=1,3 do box(m,0,2*j,0,29-j*3,2,30-j*3,if j==3 then blue else gold) end
+  box(m,0,7,0,16,.3,17,mint,"light")
+  for i=1,3 do pillar(m,12,0,10*i-20,6+i*4,4) end
+ elseif kind==5 then
+  for i=-3,3 do box(m,i*7,13-i*i*.75,0,7.2,4,14,if i%2==0 then rock else light) end
+  for _,s in {-1,1} do pillar(m,12*s,0,0,14,6) end
+ elseif kind==6 then
+  box(m,0,11,-12,28,21,4,c)
+  for j=-2,2 do box(m,-12,9,5*j,4,18+sin(j*4)*7,4.9,rock) end
+  box(m,0,11,-9,7,16,2,sun,"light")
+  part(m,C(-6,18,0)*A(0,0,-.46),V(18,3,29),gold)
+ elseif kind==7 then
+  rod(m,V(),V(0,9,0),25,blue)
+  oval(m,0,9,0,26,26,26,gold)
+  rod(m,V(0,21,0),V(0,28,0),2,sun)
+ else
+  for _,k in {-1,1} do pillar(m,k*11,0,0,16,4) end
+  arch(m,0,16,0,11,4,if x%2<1 then 16 else 9)
+ end
+ split(m,9,0,17.6,1.5)
+ for j=1,4 do
+  part(m,C(-11+j*2,1.7,13+sin(j))*A(.09,j,.27),V(4,1+j%2,3),"E2AD76")
+  rod(m,V(9+j,1,10),V(9+j,4+j%3*2,10+cos(j)*3),1.7,reef[kind%5+1])
  end
 end
-box(wreck,0,0,0,70,5,29,"593550")
-rod(wreck,V(-5,0,0),V(-14,53,0),3,rock)
-rod(wreck,V(-35,39,0),V(14,45,0),2,sun)
-local clam=group(city,"Pearl",C(-106,10,-22)*A(0,.6,0))
-for i=-5,5 do
- for _,s in {-1,1} do
-  part(clam,A(s*.46+.41,i*.173,0)*C(0,0,12),V(6,4,29),if i%2==0 then "FD83C2" else "D0469C","o")
+for j=1,4 do for i=-6,6 do
+ local x,z=i*43+rng:NextNumber(-7,7),-79-(j-1)*52+rng:NextNumber(-6,6)
+ local y=rng:NextNumber(-46,-14)+(if j==1 then -10 else 8)
+ district(x,y,z,rng:NextNumber(-.7,.7),(i*3+j*5)%8+1,if i%4==0 then .26 else 0)
+ if j==1 or j==2 then
+  for k=1,8 do box(city,x,y-k*1.5,z+16+k*2,14,2,2.4,if k==1 then gold else light) end
+ end
+end end
+for j=1,4 do for i=-8,8 do
+ local z=38+j*49+rng:NextNumber(-8,8)
+ district(i*46+rng:NextNumber(-6,6),rng:NextNumber(-79,-39),z,rng:NextNumber(-2,2),(i*5+j*3)%8+1,0)
+end end
+for j=1,67 do
+ local a=j*2*pi/67
+ local x,z=419*cos(a),384*sin(a)
+ local h=if z>8 then 147-rng:NextNumber(6,44) else rng:NextNumber(140,305)
+ local cliff=group(city,"Rift",C(x,-160,z)*A(0,a,0))
+ for k=0,2 do
+  box(cliff,k*7,(h-29*k)*.5,0,49+k*7,h-29*k,53+k*8,if k==0 then deep else "493D74")
+ end
+ if z<0 then
+  box(cliff,0,h,0,53,7,56,blue)
+  if j%4==0 then pillar(cliff,0,h,0,43,16) end
  end
 end
-oval(clam,0,7,16,10,10,10,"FFE7C0")
-for k=-3,3 do
- local x=113+k*6
- fan(city,C(x,-4,-25+6*cos(k)),2.3+cos(k),reef[k%5+1])
+for j=1,12 do
+ local cf=C(j*13-84,0,-41)
+ local m=group(city,"Landing",cf)
+ for i=1,8 do box(m,0,4-i*1.36,-i*2.1,12.89,1.8,2.3,if i%4==1 then gold else light) end
 end
-local anchor=group(wreck,"Anchor",C(14,3,20)*A(0,0,.45))
-rod(anchor,V(0,-9,0),V(0,10,0),2,deep)
-rod(anchor,V(-5,6,0),V(5,6,0),1.8,deep)
-for _,k in {-1,1} do
- rod(anchor,V(0,-9,0),V(7*k,-5,0),2,deep)
- rod(anchor,V(7*k,-5,0),V(8*k,0,0),2,deep)
+for k=0,3 do
+ local m=group(city,"Gallery",A(0,pi*k/2,0)*C(0,0,if k%2==0 then 40 else 81.5))
+ local n=if k%2==0 then 6 else 3
+ for j=-n,n do
+  local x=j*12
+  box(m,x,-11,1,11,23,2,deep)
+  box(m,x,-13,2.3,6,17,1,if j%3==0 then sun else mint,"light")
+  box(m,x,-2,3,10,2,3,gold)
+  pillar(m,x+6,-89,2,92,3)
+  for l=1,4 do box(m,x,-24-l*14,1,10,if j%3==0 then 5 else 8,2,if l==1 then gold else blue) end
+ end
 end
-local sub=group(root,"Sub",C(100,39,-34)*A(0,-.5,0))
-oval(sub,0,0,0,28,14,13,"FFB214")
-oval(sub,-9,0,0,13,12,12,deep)
-oval(sub,-10,1,0,12,9,11,"65E7F3")
-box(sub,1,7,0,9,4,7,gold)
-for i=0,2 do oval(sub,i*4,0,6-i*.4,3,3,1,mint) end
-box(sub,13,0,0,4,13,2,"FF7528")
-box(sub,-14,-3,0,2,2,3,sun,"light")
+local function ribbon(x,y,z,h)
+ local m=group(city,"Kelp",C(x,y,z))
+ for j=1,12 do
+  local u=j/12
+  local dx=2*sin(u*5+x)
+  local cf=C(dx,u*h,0)*A(0,.27*j,.24*cos(u*5+x))
+  part(m,cf,V(1.24,h*.129,.76),"17826F",nil,"Stem"..j)
+  if j>2 then
+   local leaf=cf*A(0,0,(-1)^j*.68)
+   for k=1,3 do
+    part(m,leaf*C(.44*k*k,1.55*k,0)*A(0,0,-.36*k),V(3.5-k*.55,3.9,.55),if j%2==0 then "65CA55" else "19BE98",nil,"Blade"..j)
+   end
+  end
+ end
+end
+for _,s in {-1,1} do
+ for j=1,18 do
+  local x,z=s*rng:NextNumber(105,202),rng:NextNumber(-129,4)
+  local y=rng:NextNumber(-45,if s<0 then 9 else -13)
+  local m=group(city,"Shelf",C(x,y,z)*A(0,j*1.46,0))
+  for k=0,3 do
+   local d=if k==1 then 22 else 39+7*cos(j+k)
+   part(m,C(4*cos(j+k),-8-17*k,0)*A(.1,k*.33,.08),V(d,20,d*.9),({"9C6F9B","424075","685894","483272"})[k+1])
+  end
+  wet(box(m,0,1,0,34,3,31,"C49891"),16,.27)
+  for k=-2,2 do
+   part(m,C(k*6,1,14)*A(.35,k,.14),V(8,4+k%2,8),"BA8191")
+   local v=V(k*2,2,9)
+   rod(m,v,v+V(k*.85,6+k%3,0),2.6,reef[j%5+1])
+   rod(m,v+V(k*.85,6+k%3,0),v+V(k*.85,6.23+k%3,0),1.72,deep)
+  end
+  if j%2==0 then fan(m,C(),rng:NextNumber(2.5,5.5),reef[j%5+1]) end
+  if j%3==0 then
+   for k=0,2 do ribbon(x+k*4,y,z,21+9*k+j%7) end
+  end
+ end
+end
+for j=1,12 do ribbon(-197+j*14,-46,63+j*1.6,21+j%4*6) end
+local clam=group(city,"Pearl",C(-107,5,-19)*A(0,.78,0))
+for _,s in {-1,1} do
+ local half=group(clam,"Mantle",A(if s<0 then .02 else -.94,0,0))
+ for j=-9,9 do
+  local angle=j*.149
+  local r=21-6*(j/9)^2
+  local cf=A(0,angle,0)
+  local c=if j%2==0 then "FF93B3" else "D55099"
+  part(half,cf*C(0,0,r*.49),V(5,4,r*1.18),c,"o")
+  part(half,cf*C(0,-s*1.4,r*.52),V(4.4,2,r*1.07),"FFE5BF","o")
+  part(half,cf*C(0,-s*1.74,r),V(4,2.5,3.8),if j%2==0 then "EE4292" else "FD87A8","o")
+ end
+end
+oval(clam,0,6,11,6.4,6.4,6.4,"FFF5D3")
+oval(clam,1,7,14,1.8,1.8,1,"FFFFFF")
+require(script.Parent.SeaGarden)(root,group,part,box,oval,rod,fan,wet)
+require(script.Parent.SeaHarbour)(root,group,part,box,oval,rod,fan,wet)
 for i=-6,6 do
  local x=i*12
  if math.abs(i)>3 or i%2==0 then fan(square,C(x,4,-33),1.2+math.abs(i)*.25,reef[i%5+1]) end
 end
+-- Tide charts set into the promenade, tide pools and buried ceramic salvage.
+for j=-5,5 do
+ local m=group(square,"TidePool",C(14*j,4.17,-23+cos(j)*3)*A(0,j*.83,0))
+ for k=-3,3 do
+  part(m,C(0,.06,k*.87)*A(0,.11*k,0),V(8.4-math.abs(k)*1.32,.14,.96),"ECC388","o")
+  part(m,C(.4*cos(k),.105,k*.87)*A(0,.11*k,0),V(6.8-math.abs(k)*1.4,.1,.42),"FFE2A6","o")
+  for _,s in {-1,1} do
+   oval(m,4+.18*k,.04,k*.86+.22*s,.36,.08,.24,"936044")
+  end
+ end
+ local x=if j%2==0 then 2 else -2
+ for k=1,8 do
+  part(m,C(x,.24,-.6)*A(0,k*.24-1,.26)*C(.73,0,0),V(1.87,.44,.34),if k%2==0 then "FF745E" else "FFE0BF","o")
+  local cf=C(-x+.7*sin(k*7),.22+k%3*.09,1+1.51*cos(k))*A(0,k,pi/2+.12*cos(k))
+  part(m,cf,V(.11,.78,.78),gold,"c")
+  part(m,cf*C(.07,0,0),V(.05,.55,.55),sun,"c")
+ end
+ if j%2==1 then
+  local pot=group(m,"Clay",C(0,1.4,0)*A(.1,.6,j*.37))
+  oval(pot,0,0,0,2.86,3.1,2.86,"C05944")
+  rod(pot,V(0,1,0),V(0,1.8,0),1.87,gold)
+  rod(pot,V(0,1.8,0),V(0,1.87,0),1.4,deep)
+  rod(pot,V(),V(0,.33,0),2.96,blue)
+ else
+  fan(m,C(),.72,reef[j%5+1])
+ end
+end
+for _,s in {-1,1} do
+ for i=1,4 do
+  local m=group(square,"FishTile",C(s*(37+i*9),4.19,30+2*cos(i))*A(0,s*.28,0))
+  for k=-3,3 do
+   for n=-2,2 do
+    if math.abs(k)+math.abs(n)<=3 or (k==-3 and n~=0) then
+     box(m,k,.03,n, .91,.11,.91,if k==2 and n==0 then deep elseif n==0 then sun elseif (i+k)%2==0 then blue else "DA633D")
+    end
+   end
+  end
+ end
+ for k=1,7 do
+  local cf=C(s*(72+2*sin(k)),4.25,-35+8*k)
+  fan(square,cf,.71+.21*(k%3),reef[k%5+1])
+  part(square,cf*C(2,0,1)*A(0,0,pi/2),V(.11,1.41,1.41),"955C58","c")
+  part(square,cf*C(2,.06,1)*A(0,0,pi/2),V(.1,.93,.93),"ECC388","c")
+ end
+end
 local cast=script.Parent:FindFirstChild("SeaCast")
-if cast then require(cast)(root,group,part,box,oval,rod,fan) end
+require(cast)(root,group,part,box,oval,rod,fan)
 for _,d in root:GetDescendants() do
  if d:IsA("BasePart") then assert(d.Position.Z<=38 or d.Position.Y<=4.3,d:GetFullName()) end
 end

@@ -38,36 +38,37 @@ local function clamp(t) return math.clamp(t,0,1) end
 local function smooth(t) t=clamp(t) return t*t*(3-2*t) end
 local function swim(w,t,calm)
  local amp=if calm then .32 else 1
- local dive=smooth((t-1.25)/1.45)
- local beat=sin(clamp((t-1.32)/1.2)*pi)
- local head=C(-114+119*t,55+3*sin(t*2)-25*dive,-98-9*t-145*dive-9*math.min(t,0)^2)
-  *A(0,.12+.74*dive,.07*cos(t*2)-.11*dive)
+ local dive=smooth((t-1.18)/1.52)
+ local beat=sin(clamp((t-1.12)/1.25)*pi)
+ local head=C(-109+110*t,65+3*sin(t*2)-137*dive,-108-10*t-103*dive-8*math.min(t,0)^2)
+  *A(0,.09+.29*dive,.055*cos(t*2)-.25*sin(dive*pi))
  w.Head:PivotTo(head)
  for _,m in w.Head:GetChildren() do
   if m.Name=="Cheek" then
-   local blink=1-.95*math.max(0,1-math.abs(t+1.06)*8)
-   local cf=m:GetPivot()*C(20*m:GetAttribute("Side"),1.2,42.5)*A(0,.21*m:GetAttribute("Side"),0)
+   local blink=smooth(1.35-math.abs(t+1.06)*8)
+   local cf=m:GetPivot()*C(20*m:GetAttribute("Side"),1,41.8)*A(0,.21*m:GetAttribute("Side"),0)
    local eye=m.Eye
-   cf*=A(0,-.84*m:GetAttribute("Side")*(1-smooth((t+.55)/.57)),0)
+   cf*=A(0,-.66*m:GetAttribute("Side")*(1-smooth((t+.55)/.57)),0)
    eye:PivotTo(cf)
    eye.Look:PivotTo(cf*C(1.7*cos(t*2.1),-1.25*sin(t*2),2.82))
-   for _,p in eye:GetDescendants() do
-    if p:IsA("BasePart") then p.LocalTransparencyModifier=1-blink end
-   end
-   m.Lid.Transparency=blink
+   eye.Lid.Size=V(19,math.max(.05,20*blink),3)
+   eye.Lid.CFrame=cf*C(0,10-10*blink,8)
+   eye.Lash.CFrame=cf*C(0,10-11*blink,9.6)
+   eye.Lid.Transparency=if blink>0 then 0 else 1
+   eye.Lash.Transparency=eye.Lid.Transparency
   end
  end
  local prev=head
  for i=1,6 do
   local m=w["Spine"..i]
   local theta=amp*(.082*sin(t*3.1-i*.65)-beat*.022)
-  local pose=prev*A(0,-.043*cos(t*2-i*.43)-.075*dive,theta)*C(if i==1 then -53 else -22,0,0)
+  local pose=prev*A(0,-.043*cos(t*2-i*.43)-.032*dive,theta)*C(if i==1 then -53 else -22,0,0)
   m:PivotTo(pose)
   for _,v in m:GetChildren() do
    if v.Name=="Flipper" or v.Name=="Fluke" then
     local sign=v:GetAttribute("Side")
     if i==1 then v:PivotTo(pose*C(21,-12,sign*28)*A(sign*.26*sin(t*2)*amp,0,-.1))
-    else v:PivotTo(pose*C(-10,0,0)*A(sign*.58*beat,0,-.48*beat)) end
+    else v:PivotTo(pose*C(-10,0,0)*A(sign*1.24*beat,0,-.55*beat)) end
    end
   end
   prev=pose
@@ -75,18 +76,142 @@ local function swim(w,t,calm)
  return head
 end
 -- Only a pose provider. The test shot ends on exactly the reveal pose.
+local lastRide=setmetatable({},{__mode="k"})
 Sea.cams={{name="Whale",frame=function(root,elapsed)
+ lastRide[root]=os.clock()
  local h=swim(root.Whale,math.clamp(elapsed-2,-2,0),false)
- local p=h:PointToWorldSpace(V(-10,7,72))
- return CFrame.lookAt(p,p+V(1,-.18,.06-elapsed*.055))
+ local p=h:PointToWorldSpace(V(-52,10,91))
+ return CFrame.lookAt(p,p+V(1,-.21,.016-elapsed*.065))
 end}}
+-- One seeded programme per server. A Studio preview uses the same poses as the live show.
+local function stories(root,mist,home)
+ local seed=131
+ for i=1,#game.JobId do seed=(seed*31+game.JobId:byte(i))%2147483647 end
+ local cast=root.Stories
+ local mom,diver,oct=root.Turtle,root.Diver,root.Octopus
+ local chest,puff,ray=cast.Chest,cast.Puffer,cast.Manta
+ local show,park={},{}
+ for _,m in cast:GetChildren() do park[m]=home(m) end
+ for _,m in {mom,diver,oct} do park[m]=home(m) end
+ local bubbles=mist(chest:FindFirstChildOfClass("Part"))
+ bubbles.Speed=NumberRange.new(14,25)
+ local flash=mist(diver:FindFirstChildOfClass("Part"))
+ flash.Texture="rbxasset://textures/particles/sparkles_main.dds"
+ flash.Lifetime=NumberRange.new(.24) flash.Size=NumberSequence.new(13)
+ local arms={}
+ for _,m in oct:GetChildren() do
+  if m.Name=="Arm" then table.insert(arms,{m,oct:GetPivot():ToObjectSpace(m:GetPivot())}) end
+ end
+ local function hide()
+  for m in show do m:PivotTo(park[m]) end
+  table.clear(show)
+  bubbles.Rate=0 bubbles:Clear() flash:Clear()
+ end
+ local function move(m,cf) show[m]=true m:PivotTo(cf) end
+ local function heist(t,amp)
+  local rise=smooth(t/1.25)
+  local steal=smooth((t-1.8)/.92)
+  local caught=smooth((t-2.8)/.26)
+  local dive=smooth((t-3.82)/1.18)
+  local look=math.min(t,3.05)
+  local pose=C(-133+17*rise-34*dive,-68+85*rise-109*dive,-67+22*rise-42*dive)*A(0,.94-.5*caught,.19*amp*cos(look*2))
+  move(oct,pose)
+  local stash=C(-84,11,-10):Lerp(pose*C(9,-3,31),steal)*A(.12,.52,.2*steal)
+  move(chest,stash)
+  for i,row in arms do
+   local arm,rel=unpack(row)
+   local cf=pose*rel
+   local reach=if i==1 then smooth((t-.53)/1.25) else 0
+   local start=cf.Position
+   local dest=stash.Position+V(1,4,0)
+   for j=1,13 do
+    local a=(if j<=4 then .17 else -.32)*rise+.091*amp*cos(look*1.9-j*.37+i)
+    cf=cf*A(a,.033*sin(look+i),0)*C(0,0,5)
+    local joint=arm[tostring(j)]
+    if reach>0 then
+     local function at(u)
+      return start:Lerp(dest,u)+V(4,11,7)*sin(pi*u)
+     end
+     local p,q=at((j-1)/13),at(j/13)
+     joint:PivotTo(cf:Lerp(CFrame.lookAt((p+q)/2,p)*A(0,0,pi),reach))
+    else joint:PivotTo(cf) end
+   end
+  end
+ end
+ local playing,stage,flashed
+ return function(s,age,calm)
+  local t=age-3
+  local round=s.round or 0
+  local choice=if (round+seed)%12==0 then 7 else (round+seed+math.floor((round+seed)/12))%6+1
+  if game.RunService:IsStudio() and root:GetAttribute("Preview") then
+   choice=root:GetAttribute("Preview")
+   t=workspace:GetServerTimeNow()-(root:GetAttribute("PreviewAt") or 0)
+  end
+  if s.phase~="BUILDING" or t<0 or t>=5 then
+   if playing then hide() playing=nil end
+   return
+  end
+  if choice~=playing then
+   hide() playing=choice flashed=false
+   local cam=workspace.CurrentCamera
+   local size=cam.ViewportSize
+   local rayToReef=cam:ViewportPointToRay(size.X*.124,size.Y*.48)
+   local focus=rayToReef.Origin+rayToReef.Direction*((cam.CFrame.Z-13)/-rayToReef.Direction.Z)
+   stage=CFrame.lookAt(focus,V(cam.CFrame.X,focus.Y,cam.CFrame.Z))
+  end
+  local amp=if calm then .22 else 1
+  local wave=amp*sin(t*4)
+  local enter=1-smooth(t/1.12)
+  local leave=smooth((t-3.85)/1.15)
+  local base=stage*C(0,-56*(enter+leave),0)
+  if choice==1 then
+   move(mom,base*C(amp*(t-2.5)*4,1.6*wave,0)*A(.11,-.59,.17*wave))
+   mom.Baby:PivotTo(mom:GetPivot()*C(0,5.46+amp*4*sin(pi*clamp((t-1.8)/.88)),0)*A(0,-.18-.6*smooth(t-2),0))
+  elseif choice==2 then
+   local open=smooth((t-1.3)*2.7)-smooth((t-3.32)*2.41)
+   move(chest,base*C(0,-2,0)*A(0,-.34,.05*wave))
+   chest.Lid:PivotTo(chest:GetPivot()*C(0,2,-4)*A(1.51*open,0,0))
+   bubbles.Rate=if open>.6 then (if calm then 9 else 57) else 0
+   move(cast.Follower1,base*C(5+32*smooth((t-1.62)*1.32),6+wave+8*open,0)*A(0,pi*(1-smooth((t-1.44)*4)),0))
+  elseif choice==3 then
+   move(cast.Hermit,base*C(5*amp*sin(t*1.77),-3+math.abs(wave),0)*A(0,.32*cos(t*2),.26*wave+.49*amp*sin(pi*clamp(t-2))))
+  elseif choice==4 then
+   local inflate=smooth((t-1.99)*3)-smooth((t-3.19)*1.78)
+   move(diver,base*C(-6-4*inflate,0,0)*A(0,.85,.12*wave+.45*amp*inflate))
+   if t>=2 and not flashed then flashed=true if not calm then flash:Emit(2) end end
+   puff:ScaleTo(.78+1.21*inflate)
+   move(puff,base*C(5+inflate,2+wave,1)*A(.09,-.45,.16*wave))
+  elseif choice==5 then
+   for i=1,5 do
+    local m=cast["Lamp"..i]
+    local lit=t>.55+i*.48 and t<3.9+.12*i
+    move(m,base*C((i-3)*5,3*cos(i+t)+wave+(if lit then 2 else 0),-i%2))
+    m.Shade.Color=if lit then Color3.fromHSV(i*.16,.71,1) else rgb(126,77,174)
+    m.Shade.Material=if lit then Enum.Material.Neon else Enum.Material.SmoothPlastic
+   end
+  elseif choice==6 then
+   local function loop(u)
+    local a=2*pi*smooth((u-.76)/2.65)*amp
+    return base*C(8*sin(a),-6*cos(a),0)*A(0,-.6,a)
+   end
+   move(ray,loop(t))
+   for _,wing in ray:GetChildren() do
+    if wing.Name=="Wing" then
+     local side=wing:GetAttribute("Side")
+     wing:PivotTo(ray:GetPivot()*C(0,0,3*side)*A(side*.48*wave,0,0))
+    end
+   end
+   for i=1,5 do move(cast["Follower"..i],loop(t-i*.22)*C(-i*1.88,i%2,1)) end
+  else heist(t,amp) end
+ end
+end
 local function animate(root,fx,emitters)
  local impact=require(script.Parent.Impact)
  local call=Instance.new("Sound")
  call.Name="WhaleCall" call.SoundId="rbxassetid://9126210261" -- Pro Sound Effects, Whale Vocal Underwater (Roblox)
  call.PlaybackSpeed=.76 call.Volume=0 call.Parent=fx
  local w=root.Whale
- local pods,plants,drifters,paddles,arms,springs={},{},{},{},{},{}
+ local pods,plants,drifters,paddles,springs={},{},{},{},{}
  local saved={}
  local function home(v) saved[v]=v:GetPivot() return saved[v] end
  local function mist(parent)
@@ -98,6 +223,21 @@ local function animate(root,fx,emitters)
   p.Size=NumberSequence.new(1.36) p.Rate=0 p.Parent=parent table.insert(emitters,p)
   return p
  end
+ local story=stories(root,mist,home)
+ local glints={}
+ for _,p in w:GetDescendants() do
+  if p.Name=="Glint" then table.insert(glints,{p,p.Position.X}) p.Material=Enum.Material.Neon end
+ end
+ local light=root.Sunlight.Stone
+ local a,b=Instance.new("Attachment",fx),Instance.new("Attachment",fx)
+ a.Parent=light b.Parent=light
+ a.Position=V(-52,-40,-243) b.Position=V(-52,-283,-243)
+ local glow=Instance.new("Beam",fx)
+ glow.Attachment0=a glow.Attachment1=b glow.Width0=550 glow.Width1=400
+ glow.FaceCamera=true glow.Texture="rbxassetid://120190224188296"
+ glow.TextureMode=Enum.TextureMode.Stretch glow.TextureSpeed=0
+ glow.Color=ColorSequence.new(rgb(66,236,255)) glow.LightEmission=1
+ glow.Enabled=false
  local tail=mist(w.Spine6:FindFirstChildOfClass("Part"))
  tail.Size=NumberSequence.new(7) tail.Speed=NumberRange.new(22,44) tail.SpreadAngle=Vector2.new(68,68)
  local gaze=mist(root.Treasure.Crab:FindFirstChildOfClass("Part"))
@@ -118,13 +258,25 @@ local function animate(root,fx,emitters)
     table.insert(pieces,{p,rel,j})
    end
    table.insert(plants,{m:GetPivot(),pieces})
-  elseif m.Name=="Jelly" or m.Name=="Diver" or m.Name=="Sub" or m.Name=="Turtle" then
+  elseif m.Name=="Jelly" or m.Name=="Sub" then
    table.insert(drifters,m) home(m)
   elseif m.Name=="Paddle" then
    table.insert(paddles,{m,root.Turtle:GetPivot():ToObjectSpace(m:GetPivot())})
-  elseif m.Name=="Arm" then
-   table.insert(arms,{m,root.Octopus:GetPivot():ToObjectSpace(home(m))})
+
   elseif m.Name=="Vent" then table.insert(springs,mist(m:FindFirstChildOfClass("Part"))) end
+ end
+ local dust=mist(root.Plaza.Stone)
+ dust.Texture="rbxassetid://128583031024175"
+ dust.Size=NumberSequence.new(.65) dust.Speed=NumberRange.new(1.8,6)
+ dust.Lifetime=NumberRange.new(4,7)
+ local glitter={}
+ for i=-2,2 do
+  local point=Instance.new("Attachment",light)
+  point.Position=V(i*32,-194,-30)
+  local e=mist(point)
+  e.Color=gaze.Color e.Texture=gaze.Texture e.Size=NumberSequence.new(2.3)
+  e.EmissionDirection=Enum.NormalId.Bottom e.Speed=NumberRange.new(11,17)
+  table.insert(glitter,e)
  end
  local active,played,burst=false,nil,false
  local drift=0
@@ -133,8 +285,12 @@ local function animate(root,fx,emitters)
   local quiet=phase=="COUNTDOWN" or phase=="DROP" or phase=="RESOLUTION"
   if not quiet then drift+=dt*(if calm then .24 else 1) end
   local age=workspace:GetServerTimeNow()-(s.start or 0)
+  story(s,age,calm)
   local reveal=phase=="OBJECT_REVEAL" and age>=0 and age<2.7
+  glow.Enabled=reveal
   if reveal then
+   glow.Transparency=NumberSequence.new(.26+.74*smooth((age-1.86)/.76))
+   for _,g in glints do g[1].Transparency=.32+.31*sin(g[2]*.16+age*5) end
    if played~=s.round then
     played=s.round burst=false
     call.TimePosition=age*.76 call:Play()
@@ -143,17 +299,19 @@ local function animate(root,fx,emitters)
    swim(w,age,calm)
    call.Volume=.69*impact.volume*clamp((2.65-age)*2)
    if age>=1.8 and not burst then tail:Emit(if calm then 9 else 77) burst=true end
-   local fade=smooth((age-2.12)/.55)
-   if fade>0 then for _,p in w:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier=fade end end end
-  elseif active then
+  elseif active or (lastRide[root] and os.clock()-lastRide[root]>.12) then
+   lastRide[root]=nil
    active=false call:Stop()
    swim(w,0,true)
    for _,v in w:GetChildren() do v:PivotTo(v:GetPivot()+V(0,-650,0)) end
-   for _,p in w:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier=0 end end
+ 
   end
+  dust.Rate=if quiet then 0 else 22
   if quiet then tail:Clear() end
+  for _,spark in glitter do spark.Rate=if phase=="RESULTS" then (if calm then 2 else 9) else 0 end
   gaze.Rate=if phase=="RESULTS" then 17 else 0
   for _,e in springs do e.Rate=if quiet then 0 elseif calm then 1 else 4 end
+  if quiet then return end
   local swell=if reveal and not calm then .24*sin(clamp((age-1.72)*1.2)*pi) else 0
   for _,plant in plants do
    local cf,parts=unpack(plant)
@@ -163,20 +321,12 @@ local function animate(root,fx,emitters)
    end
   end
   for i,m in drifters do
-   m:PivotTo(saved[m]*C(2*sin(t*.58+i),1.52*sin(t*.94+i),0)*A(.05*sin(t+i),.14*cos(.53*t+i),.07*sin(t+i)))
+   local standOff=if m.Name=="Sub" and phase=="RESULTS" then 70*smooth(age*.85) else 0
+   m:PivotTo(saved[m]*C(standOff+2*sin(t*.58+i),1.52*sin(t*.94+i),0)*A(.05*sin(t+i),.14*cos(.53*t+i),.07*sin(t+i)))
   end
   for i,row in paddles do
    local m,cf=unpack(row)
    m:PivotTo(root.Turtle:GetPivot()*cf*A(.5*sin(t*3.5+i)*math.sign(cf.Z),.24*sin(t*3+i),0))
-  end
-  for i,row in arms do
-   local arm,localStart=unpack(row)
-   local cf=root.Octopus:GetPivot()*localStart
-   for j=1,13 do
-    local a=(if j<=4 then .17 else -.32)+.078*cos(t*1.3-j*.37+i)
-    cf=cf*A(a,.033*sin(t+i),0)*C(0,0,5)
-    arm[tostring(j)]:PivotTo(cf)
-   end
   end
   for i,row in pods do
    local cf,fish=unpack(row)
@@ -190,8 +340,10 @@ local function animate(root,fx,emitters)
   end
  end
  return tickScene,function()
+  for _,p in glitter do p.Parent:Destroy() end
+  a:Destroy() b:Destroy() lastRide[root]=nil
   for _,v in w:GetChildren() do v:PivotTo(C(0,-580,-220)*C(v:GetAttribute("Rest"))) end
-  for _,p in w:GetDescendants() do if p:IsA("BasePart") then p.LocalTransparencyModifier=0 end end
+
   for m,cf in saved do if m.Parent then m:PivotTo(cf) end end
  end
 end

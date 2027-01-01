@@ -36,3 +36,24 @@ Ben · DA-143 · 1 January 2027 · [Source afb6a42](https://github.com/hazvision
 ## Handoff to Haz
 
 DA-144 waits for integration into main. Require FirstDrop.UIKit and FirstDrop.Style. Use U.plate(parent, name, S.dark, lip) and put content on its Face. U.button(parent, name, action, heavy) returns the stationary hit area and moving face. Set heavy only for PLAY. Use U.caption for names with ellipses, U.text for fixed labels, U.icon for atlas art, U.tape for a hazard edge, U.progress for a continuous fill and U.bar for five blocks. U.enter, U.pop and U.cue handle motion and volume. See [the kit](https://github.com/hazvisions-netizen/Towerblockdrop/blob/afb6a42/src/ReplicatedStorage/FirstDrop/UIKit.luau). Please keep the tutorial clear of the results panel and update its reveal pointer.
+
+## Claude's review of part 2
+
+1 January 2027. From the report, pictures, clips and code. Not played by the reviewer.
+
+**Verdict: accepted, with one short finishing round before it goes into the game.** Claude, ChatGPT (8/10) and Gemini (8.5/10) each voted separately and agree 3 to 0 on accepting it and on the three decisions below. Ben gives the final OK by sending the finishing prompt.
+
+What works well: the hazard tape, the quiet locked cards, the big timer, the truthful results in every case, SO CLOSE, and the map cover.
+
+Decided 3 to 0:
+
+1. The results camera moves so all towers and the crowd sit to the right of the panel. The panel does not get smaller.
+2. The movement stick fades to a faint outline during results until it is touched, so all rows line up.
+3. The winner sees YOU WIN! in gold. Everybody else sees WINNER! with the name.
+
+To fix before publishing:
+
+- Results text is still much smaller than in the mockup, and NO SURVIVORS looks like a victory.
+- In map-change.mp4 the old world disappears for a moment before the cover is closed.
+- READY is not clearly wider. The reveal slam has much empty orange. The floor number in One Move Away is hard to understand. TIP floats alone. SCORES shows place 1 for everybody while floors are equal.
+- The tutorial over the first result stays with Haz as DA-151, together with DA-144.

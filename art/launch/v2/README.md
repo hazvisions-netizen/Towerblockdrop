@@ -1,9 +1,10 @@
 # New launch icon (DA-147)
 
-- `icon-sofa-b.png`: Ben's pick, 1 January 2027. Tilted red sofa, screaming player, planks flying. 512x512.
+- `icon-sofa-c.png`: for upload. Ben's pick B remade with the red jacket hero from the thumbnails. 512x512.
+- `icon-sofa-b.png`: Ben's first pick, 1 January 2027. Tilted red sofa, screaming player, planks flying. 512x512.
 - `icon-sofa-a.png`: challenger for a real A/B test later. Flat sofa, biggest face. 512x512.
 
-Nothing is uploaded to Roblox. Both are generated images made by ChatGPT from our brief, saved from screen captures. The larger originals are in Ben's ChatGPT chat.
+Nothing is uploaded to Roblox. All are generated images made by ChatGPT from our brief. Full-size originals of C and the thumbnails are in `originals/`.
 
 ## Blind vote
 
@@ -24,11 +25,13 @@ Limits: AI voters are not real players. ChatGPT's voters favoured ChatGPT's own 
 
 ## Before launch
 
-1. Consider a different skin tone so the yellow builder does not look like an existing toy brand.
+1. Done in version C: the yellow builder is gone.
 2. Ben picks the wide thumbnails.
 3. New art shows no player names.
 4. Upload with approval, then compare A and B with real players.
 
 ## Thumbnails for upload
 
-Four 1920x1080 pictures in the same style as the icon, handed to Ben on 1 January 2027, who uploads them. Order: `1-thumbnail-sofas.png`, `2-thumbnail-winner.png`, `3-thumbnail-moon.png`, `4-thumbnail-anvils.png`. Made by ChatGPT from our brief and enlarged from 854x480 captures, so they are slightly soft at full size. No names, text or brands in them.
+Four 1920x1080 pictures with one fixed cast, asked for by Ben. Order: `1-thumbnail-sofas.png`, `2-thumbnail-winner.png`, `3-thumbnail-moon.png`, `4-thumbnail-anvils.png`. Enlarged from the 1672x941 originals in `originals/`. No names, text or brands.
+
+The cast, left to right: green cap and hoodie, pink ponytail, blue spiky hair and jacket, the hero with brown spiky hair, red jacket and white shirt, yellow cap with goggles, purple spiky hair and jacket. Use the same six in all new launch art. The new versions have not been through the blind vote.

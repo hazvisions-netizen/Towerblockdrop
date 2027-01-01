@@ -66,7 +66,9 @@ Thick black outline, flat colours, one light side, same angle. Material icons ar
 
 **Watching, tips, one-move, impact words, map names.** Same plates and fonts, small and out of the way.
 
-**Menu, shop, spin, party, tutorial.** Black slanted side with logo and an orange PLAY, live world on the other side, small black buttons for the rest.
+**Menu, shop, spin, party, settings.** Approved by Ben 2027-01-01: [menu mockup](../art/reference/ui-styles/menu-approved.jpg). Black slanted side with hazard tape edge, logo and a giant orange PLAY. PARTY, SPIN, SHOP and ME in one row below it. Wins and the settings gear at the top right, level and next unlock at the bottom right. The live world shows on the other side: a tower being wrecked behind the player's own Roblox character.
+
+**Tutorial.** Approved by Ben 2027-01-01: [tutorial mockup](../art/reference/ui-styles/tutorial-approved.jpg). One slanted black tip with a hazard tape edge, one short line in Bangers with the key word in yellow (the three-word limit does not count here), a chunky orange arrow and a yellow glow on the real control. SKIP stays at the top right. No text during the drop. The result tip sits at the bottom right, never on the result list.
 
 ## How it is built
 

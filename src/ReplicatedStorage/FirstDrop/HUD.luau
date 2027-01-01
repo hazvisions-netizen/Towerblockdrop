@@ -288,18 +288,18 @@ return function(send,move)
    build.Size=offset(bw*factor,Z.card*factor)
    deck.Size=offset(bw,Z.card)
    local tools=math.max(48,bw*.068)
-   local main=math.max(118,bw*.191)
+   local main=math.max(138,bw*.231)
    local width=(bw-tools*2-main)/6
    local x=0
    for j,key in {"Undo","Reset",table.unpack(M.Order)} do
     local item=buttons[key]
     local unit=if j<=2 then tools else width
-    if j>2 then item.hit.Cap.Face.NameTag.TextSize=if width<76 then 16 else Z.label end
+    if j>2 then item.hit.Cap.Face.NameTag.TextSize=if width<69 then 16 elseif width<79 then 18 else 20 end
     local hit=at(item.hit,x,if j<=2 then Z.card-Z.tool else 0,unit-3,if j<=2 then Z.tool else Z.card)
     if entering then U.enter(hit.Cap.Face,j*T.stagger) end
     x+=unit
    end
-   local r=at(buttons.Ready.hit,x,5,main-2,Z.card-5)
+   local r=at(buttons.Ready.hit,x,0,main-2,Z.card)
    if entering then U.enter(r.Cap.Face,9*T.stagger) end
    return
   end

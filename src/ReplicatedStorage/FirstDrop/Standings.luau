@@ -6,23 +6,25 @@ local offset,scale=UDim2.fromOffset,UDim2.fromScale
 local function row(p,i,small)
  local bar=U.plate(p,"Place"..i,S.dark,2)
  local f=bar.Face
- local rank=U.text(f,"Rank","",.105,.46,.16,1,if small then 16 else 21,S.yellow)
+ local rank=U.text(f,"Rank","",.105,.46,.16,1,if small then 16 else 26,S.yellow)
  local crown=U.icon(f,S.icon.crown,.108,.46,24)
- local name=U.caption(f,"Player","",.43,.46,.46,1,if small then 16 else 20)
+ local name=U.caption(f,"Player","",.405,.46,.43,1,if small then 16 else 20)
  name.TextXAlignment=Enum.TextXAlignment.Left
- local floors=U.text(f,"Floors","",.802,.46,.36,1,if small then 16 else 19)
+ local floors=U.text(f,"Floors","",.797,.46,.39,1,if small then 16 else 19)
  if small then rank.Position=scale(.16,.46) name.Position=scale(.49,.46) floors.Position=scale(.85,.46) end
  return bar,function(r,mine,place)
+  local out=not small and r.hit.alive==0
   local leader=not small and r.rank==1 and r.hit.alive>0
-  U.paint(bar,if mine then S.selected elseif leader then S.hot else S.dark)
-  rank.Visible=not leader
+  U.paint(bar,if mine and not out then S.selected elseif leader then S.hot else S.dark)
+  rank.Visible=not leader and place~=nil
+  if small then name.Position=scale(if place then .49 else .38,.46) name.Size=scale(if place then .46 else .64,1) end
   crown.Visible=leader
-  rank.Text=if small then "#"..place elseif r.hit.alive==0 then "–" else place
-  name.Text=if mine then "YOU" else r.name
+  rank.Text=if small then "#"..(place or "") elseif r.hit.alive==0 then "–" else place
+  name.Text=if mine and out then "YOU • OUT" elseif mine then "YOU" else r.name
   local n=if small then #r.stack else r.hit.alive
   floors.Text=if small then tostring(n) else n..(if n==1 then " FLOOR" else " FLOORS")
-  rank.TextColor3=if mine then S.black else S.yellow
-  name.TextColor3=if mine or leader then S.black else S.white
+  rank.TextColor3=if out then S.white elseif mine then S.black else S.yellow
+  name.TextColor3=if (mine and not out) or leader then S.black else S.white
   floors.TextColor3=name.TextColor3
  end
 end
@@ -37,15 +39,15 @@ local function results(gui)
  U.tape(f,true,4)
  local headline=U.text(f,"Verdict","",.51,.34,.9,.6,44,S.white,true)
  headline.UIStroke.Thickness=3
- local badge=U.icon(f,S.icon.crown,.171,.36,39)
- local winner=U.caption(f,"Names","",.49,.731,.86,.353,23,S.black)
+ local badge=U.icon(f,S.icon.crown,.153,.36,47)
+ local winner=U.caption(f,"Names","",.49,.741,.85,.353,24,S.black)
  local lines={}
  for i=1,4 do lines[i]={row(body,i,false)} end
  local close=U.plate(body,"Close",S.dark,1)
  local note=U.text(close.Face,"Reason","",.5,.46,1,1,15,S.yellow)
  local xp=U.plate(body,"Progress",S.dark,2)
- local level=U.text(xp.Face,"Level","",.255,.32,.48,.6,17)
- local gain=U.text(xp.Face,"Gain","",.76,.32,.45,.6,18,S.green)
+ local level=U.text(xp.Face,"Level","",.255,.32,.48,.6,22)
+ local gain=U.text(xp.Face,"Gain","",.76,.32,.45,.6,23,S.green)
  local fill=U.progress(xp.Face,.06,.65,.86,.21)
  local nextUp=U.plate(body,"Next",S.dark,2)
  local nextText=U.text(nextUp.Face,"Timer","",.52,.46,1,1,17,S.yellow)
@@ -68,10 +70,25 @@ local function results(gui)
    local won=first and first.hit.alive>0
    local names={}
    for _,r in ordered do if r.rank==1 and won then table.insert(names,r.name) end end
-   headline.Text=if not won then "NO SURVIVORS" elseif #names>1 then #names.." WAY TIE!" else "WINNER!"
-   badge.Visible=won and #names==1
-   headline.Position=scale(if badge.Visible then .565 else .505,.346)
+   local personal=won and mine and mine.rank==1
+   U.paint(hero,if personal then S.selected elseif won then S.hot else S.dark)
+   headline.Text=if not won then "NO SURVIVORS" elseif personal then (if #names>1 then "YOU TIED!" else "YOU WIN!") elseif #names>1 then #names.." WAY TIE!" else "WINNER!"
+   badge.Visible=won and (personal or #names==1) or false
+   headline.Position=scale(if badge.Visible then .58 else .505,.36)
+   winner.TextColor3=if won then S.black else S.white
    winner.Text=if won then table.concat(names," + ") else "ALL TOWERS DOWN"
+   if personal and age<.5 and not impact.reduced then
+    U.pop(badge,1.65)
+    for i=1,16 do
+     local bit=U.new("Frame",f,"Confetti")
+     bit.BackgroundColor3=({S.yellow,S.white,S.hot[1]})[1+i%3]
+     bit.BackgroundTransparency=0
+     bit.Size=offset(5,10)
+     bit.Position=scale(.15,.35)
+     U.tween(bit,.55,{Position=scale(i/14,(i%5)*.32-.18),Rotation=i*75,BackgroundTransparency=1})
+     game.Debris:AddItem(bit,.56)
+    end
+   end
    why=""
    if mine and mine.rank>1 and won and #mine.stack>0 then
     local a,b=first.hit,mine.hit
@@ -90,37 +107,35 @@ local function results(gui)
   local w,h=math.min(310,screen.X*.392/k),math.min(310,(screen.Y-9)/k)
   body.Position=offset(4,1)
   body.Size=offset(w,h)
-  local stick=gui:FindFirstChild("Stick")
   local function place(p,y,height)
-   local left=if stick and stick.Visible and y+height>(screen.Y-165)/k and y<(screen.Y-70)/k then 101/k else 0
-   p.Position=offset(left,y)
-   p.Size=offset(w-left,height)
-   return w-left
+   p.Position=offset(0,y)
+   p.Size=offset(w,height)
   end
   local head=math.floor(h*.269)
   place(hero,0,head)
-  headline.TextSize=math.floor(math.min(head*.6,if headline.Text=="NO SURVIVORS" then w*.158 else 49))
+  headline.TextSize=math.floor(math.min(head*.65,w*(if headline.Text=="NO SURVIVORS" then .163 elseif badge.Visible then .209 else .215)))
   local y=head+7
   local count=if ordered[4] then 4 else math.min(3,#ordered)
   close.Visible=why~="" and age>=.82
   if why~="" then
-   place(close,y,22)
-   note.TextSize=if w<275 then 14 else 16
-   y+=26
+   place(close,y,24)
+   note.TextSize=if #why>27 then 17 else 21
+   y+=28
   end
-  local rh=math.min(41,math.floor((h-y-73)/math.max(count,1))-4)
+  local rh=math.min(46,math.floor((h-y-78)/math.max(count,1))-4)
   for i,line in lines do
    local bar,paint=line[1],line[2]
    local r=ordered[i]
    if not r or age<.52+.055*i then continue end
-   local span=place(bar,y,rh)
+   place(bar,y,rh)
    if not bar.Visible then
     paint(r,r==mine,tostring(r.rank))
     bar.Visible=true
     U.enter(bar.Face,0,12)
    end
-   bar.Face.Player.TextSize=if span<184 or rh<27 then 16 else 20
-   bar.Face.Floors.TextSize=if span<184 or rh<27 then 14 else 17
+   bar.Face.Player.TextSize=math.min(26,rh)
+   bar.Face.Floors.TextSize=math.min(23,rh)
+   bar.Face.Rank.TextSize=math.min(27,rh)
    y+=rh+4
   end
   local profile=s.profile
@@ -148,9 +163,9 @@ local function results(gui)
   xp.Visible=show
   nextUp.Visible=age>=.96
   if nextUp.Visible then
-   local span=place(nextUp,y,24)
-   nextText.TextSize=if span<189 then 14 else 17
-   best.TextSize=if span<189 then 13 else 16
+   place(nextUp,y,30)
+   nextText.TextSize=22
+   best.TextSize=19
    best.Visible=reward and reward.record or false
    nextText.Position=scale(if best.Visible then .713 else .5,.46)
    nextText.Text="NEXT ROUND  "..secs
@@ -198,7 +213,7 @@ return function(gui)
    if i>1 and #list[i-1].stack~=#r.stack then place=i end
    bar.Position=scale((i-1)/#list,0)
    bar.Size=UDim2.new(1/#list,-1,1,0)
-   paint(r,r==mine,tostring(place))
+   paint(r,r==mine,if #list[1].stack==#list[#list].stack then nil else tostring(place))
   end
  end
 end

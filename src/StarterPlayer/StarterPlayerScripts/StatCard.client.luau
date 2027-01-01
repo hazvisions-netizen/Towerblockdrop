@@ -45,16 +45,16 @@ local function layout(animate)
  local k=math.clamp(math.min(w/760,(h+top)/390),1,1.6)
  rowScale.Scale=k
  bar.Size=UDim2.fromOffset(math.min((w-206)/k,430),Z.stats)
- local H=math.min((h+top)*.22,(if large then Z.band else Z.settled)*k)
- local W=if large then w*.965 else math.min(w*.45,342*k)
+ local H=math.min((h+top)*.247,(if large then Z.band else Z.settled)*k)
+ local W=if large then math.min(w*.965,H*6.9) else math.min(w*.45,342*k)
  local size=UDim2.fromOffset(W,H)
  local pos=UDim2.new(.5,0,0,3-top)
  local function measure(px)
   return game.TextService:GetTextSize(title.Text,px,Enum.Font.Bangers,Vector2.new(2000,200)).X
  end
- local font=math.max(Z.compact,math.floor(math.min(H*.83,W*.648*100/measure(100))))
- local iconX=.5-(measure(font)+H*.92)/(2*W)
- title.Position=UDim2.fromScale(.5+H*.48/W,.5)
+ local font=math.max(Z.compact,math.floor(math.min(H*(if large then 1.01 else .83),W*.666*100/measure(100))))
+ local iconX=.5-(measure(font)+H*1.08)/(2*W)
+ title.Position=UDim2.fromScale(.5+H*.54/W,.5)
  if animate and not impact.reduced then
   if large then
    band.Position=pos-UDim2.fromOffset(0,H)
@@ -71,7 +71,7 @@ local function layout(animate)
   band.Size=size
   title.TextSize=font
  end
- pic.Size=UDim2.fromScale(.22,.80)
+ pic.Size=UDim2.fromScale(.245,.96)
  pic.ScaleType=Enum.ScaleType.Fit
  pic.Position=UDim2.fromScale(iconX,.5)
 

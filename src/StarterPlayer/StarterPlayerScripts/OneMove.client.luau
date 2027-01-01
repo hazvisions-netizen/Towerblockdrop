@@ -25,12 +25,13 @@ for _,b in {card,pill} do
  b.Visible=false
 end
 pill.Size=UDim2.fromOffset(66,44)
-card.Size=UDim2.fromOffset(324,44)
-local object=U.caption(f,"Against","",.718,.234,.492,.52,15,S.yellow)
-local before=U.icon(f,S.material[1],.087,.5,34)
-local after=U.icon(f,S.material[2],.362,.5,34)
-local move=U.text(f,"Move","",.22,.46,.18,.75,17)
-local kept=U.text(f,"Kept","",.70,.706,.49,.53,16,S.green)
+card.Size=UDim2.fromOffset(380,51)
+local object=U.caption(f,"Against","",.723,.234,.50,.52,18,S.yellow)
+local before=U.icon(f,S.material[1],.105,.51,40)
+local after=U.icon(f,S.material[2],.39,.51,40)
+local move=U.text(f,"Move","",.25,.257,.25,.5,18)
+local arrow=U.text(f,"Swap","→",.24,.665,.18,.5,26,S.yellow)
+local kept=U.text(f,"Kept","",.71,.706,.50,.53,19,S.green)
 local function blocked()
  local hud=root:FindFirstChild("FirstDrop")
  return player:GetAttribute("MenuOpen") or player:GetAttribute("TutorialActive") or root:FindFirstChild("FirstDropHints")~=nil
@@ -40,7 +41,7 @@ local function visibility()
  local hud=root:FindFirstChild("FirstDrop")
  if not hud or not hud:FindFirstChild("Standings") then gui.Enabled=false return end
  card.Position=UDim2.new(.5,0,1,-hud.Build.AbsoluteSize.Y-17)
- pill.Position=card.Position
+ pill.Position=UDim2.new(.5,44-hud.Build.AbsoluteSize.X*.5,1,-hud.Build.AbsoluteSize.Y-6)
  gui.Enabled=not blocked()
 end
 local function asset(key) return "rbxassetid://"..S.material[table.find(order,key) or 1] end
@@ -50,7 +51,8 @@ function show(open)
  before.Visible=not tip.add
  before.Image=asset(tip.from)
  after.Image=asset(tip.to)
- move.Text=if tip.add then "+ TOP" else "#"..tip.floor.." →"
+ move.Text=if tip.add then "+ TOP" else "FLOOR "..tip.floor
+ arrow.Visible=not tip.add
  kept.Text=tip.alive.." WOULD SURVIVE"
  pill.Visible=not open
  if open and not card.Visible then

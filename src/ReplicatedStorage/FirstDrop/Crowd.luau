@@ -89,7 +89,16 @@ return function(hud)
  local jump=require(script.Parent.UIKit).roundButton(hud,"Jump",68)
  stick.Visible=false
  jump.Visible=false
- local finger,walking
+ local finger,walking,faint
+ local function outline(dim)
+  if faint==dim then return end
+  faint=dim
+  stick.ZIndex=if dim then 2 else 4
+  for _,part in {stick,knob} do
+   part.BackgroundTransparency=if dim then 1 else .28
+   part.UIStroke.Transparency=if dim then .79 else 0
+  end
+ end
  local function begin(touch)
   if touch.UserInputType==Enum.UserInputType.Touch and not finger then finger=touch end
  end
@@ -118,6 +127,7 @@ return function(hud)
    jump.Position=UDim2.new(1,-inset,1,if portrait then y else -48)
   end
   if finger and (not show or finger.UserInputState==Enum.UserInputState.End or finger.UserInputState==Enum.UserInputState.Cancel) then finger=nil end
+  outline(show and state.phase=="RESULTS" and not finger)
   if finger then
    local d=(Vector2.new(finger.Position.X,finger.Position.Y)-stick.AbsolutePosition-stick.AbsoluteSize*.5)/32
    d/=math.max(1,d.Magnitude)

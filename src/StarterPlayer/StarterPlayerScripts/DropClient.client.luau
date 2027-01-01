@@ -3,7 +3,9 @@ local screen=game.Players.LocalPlayer:WaitForChild("PlayerGui")
 local camera=workspace.CurrentCamera
 if game:GetService("UserInputService").TouchEnabled then
  while math.min(camera.ViewportSize.X,camera.ViewportSize.Y)<2 do camera:GetPropertyChangedSignal("ViewportSize"):Wait() end
- if math.min(camera.ViewportSize.X,camera.ViewportSize.Y)<600 then
+ if math.min(camera.ViewportSize.X,camera.ViewportSize.Y)>=600 then
+  screen.ScreenOrientation=Enum.ScreenOrientation.Sensor
+ else
   local function landscape()
    screen.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor
   end

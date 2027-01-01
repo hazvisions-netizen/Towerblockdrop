@@ -68,7 +68,7 @@ return function(gui)
    remote:FireServer(key,not profile.equipped[key])
   end)
   U.gearIcon(face,i)
-  U.text(face,"NameTag",({"Nameplate","Mint bay","Candy burst"})[i],.355,.455,.46,1,21)
+  U.text(face,"NameTag",({"Nameplate","Mint bay","Candy burst"})[i],.426,.455,.46,1,21).TextXAlignment=Enum.TextXAlignment.Left
   buttons[key]={level=i+1,lock=U.icon(face,S.icon.lock,.726,.5,20),status=U.text(face,"State","",.836,.46,.24,1,18)}
  end
  local open,face=U.button(gui,"GEAR",function()

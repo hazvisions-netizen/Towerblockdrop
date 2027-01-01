@@ -268,6 +268,7 @@ local function round()
  state.drop,state.object,state.winners,state.confirmed=nil,nil,nil,nil
  state.chaos,current=nil,nil
  phase("RESET",0)
+ maps.preview()
  task.wait(.4)
  -- DA-118: every fourth finished round the map changes here, between rounds; the next BUILDING waits for the cover
  if maps.roundDone() then task.wait(1.2) end

@@ -64,6 +64,28 @@ local function arrived(set,seq)
  end
 end
 
+local function close(name)
+ if gui.Enabled and title.Text==name then return end
+  title.Text=name or ""
+  local size=workspace.CurrentCamera.ViewportSize
+  title.TextSize=math.floor(math.min(size.Y*.27,size.X*.815*100/game.TextService:GetTextSize(title.Text,100,Enum.Font.Bangers,Vector2.new(3000,300)).X))
+  label.TextSize=math.clamp(math.floor(size.Y*.069),23,68)
+ label.Visible=true
+ veil.GroupTransparency=0
+ gui.Enabled=true
+ U.pop(banner,1.18)
+end
+local function preview()
+ local name=F:GetAttribute("MapPreview")
+ if not name then return end
+ local seq=F:GetAttribute("MapSeq")
+ close(name)
+ task.delay(2.65,function()
+  if current(seq) and title.Text==name then gui.Enabled=false end
+ end)
+end
+F:GetAttributeChangedSignal("MapPreview"):Connect(preview)
+preview()
 local function startMap(cover)
  local seq=F:GetAttribute("MapSeq")
  if seq==nil or seq==shownSeq then return end
@@ -71,22 +93,16 @@ local function startMap(cover)
  local set,name,module=F:GetAttribute("MapSet"),F:GetAttribute("MapName"),F:GetAttribute("MapClient")
  local ready=false
  if cover then
-  title.Text=name or ""
-  local size=workspace.CurrentCamera.ViewportSize
-  title.TextSize=math.floor(math.min(size.Y*.27,size.X*.815*100/game.TextService:GetTextSize(title.Text,100,Enum.Font.Bangers,Vector2.new(3000,300)).X))
-  label.TextSize=math.clamp(math.floor(size.Y*.069),23,68)
-  veil.GroupTransparency=1
-  U.pop(banner,1.18)
-  gui.Enabled=true
+  close(name)
   local began=os.clock()
   task.spawn(function()
    task.wait(1)
    while not ready and current(seq) and os.clock()-began<2.65 do task.wait() end
    if not current(seq) then return end
+   label.Visible=false
    fade(1,.3).Completed:Wait()
    if current(seq) then gui.Enabled=false end
   end)
-  fade(0,.25).Completed:Wait()
   if not current(seq) then return end
  end
  if running then pcall(running.stop) running=nil end
@@ -126,6 +142,8 @@ local function startMap(cover)
    warn("MapClient: start failed: "..tostring(obj))
   end
  end
+ game.RunService.PreRender:Wait()
+ game.RunService.PreRender:Wait()
  ready=true
 end
 -- Map modules can follow the round through update(state)

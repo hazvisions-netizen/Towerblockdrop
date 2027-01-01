@@ -38,9 +38,9 @@ local function ensure(gui)
  local face
  card,face=U.button(screen,"Hint",finish)
  card.Position=UDim2.fromOffset(9,60)
- card.Size=UDim2.fromOffset(176,44)
+ card.Size=UDim2.fromOffset(206,48)
  for j,id in {S.material[1],S.icon.coin,S.icon.tick} do U.icon(face,id,.145,.5,26).Name="Pic"..j end
- U.text(face,"Line","",.578,.47,.75,1,16)
+ U.text(face,"Line","",.578,.47,.75,1,21)
 end
 function Hints.show(state,gui)
  if user:GetAttribute('MenuOpen') then return end

@@ -2,7 +2,8 @@
 
 | Version | Gameplay baseline | Evidence | Review status |
 | --- | --- | --- | --- |
-| [V0.10 · Demolition Show part 2](v0.10/demolition-show/part2/README.md) | afb6a42 | [Win](v0.10/demolition-show/part2/winner.mp4) · [Narrow loss](v0.10/demolition-show/part2/narrow-loss.mp4) · [Testing](v0.10/demolition-show/part2/testing.md) | Ben · DA-143 · local approval pending |
+| [V0.10 · Demolition Show release](v0.10/demolition-show/release/README.md) | b4842f0 | [Comparison](v0.10/demolition-show/release/comparison.jpg) · [Test results](v0.10/demolition-show/release/testing.md) | Ben · DA-143 / DA-137 · saved v80 |
+| [V0.10 · Demolition Show part 2](v0.10/demolition-show/part2/README.md) | afb6a42 | [Win](v0.10/demolition-show/part2/winner.mp4) · [Narrow loss](v0.10/demolition-show/part2/narrow-loss.mp4) · [Testing](v0.10/demolition-show/part2/testing.md) | Ben · DA-143 · approved |
 | [V0.10 · Demolition Show part 1](v0.10/demolition-show/part1/README.md) | 9552d2e | [Build with sound](v0.10/demolition-show/part1/build-reveal.mp4) · [Button detail](v0.10/demolition-show/part1/press-slow.mp4) · [Tests](v0.10/demolition-show/part1/testing.md) | Ben · DA-143 / DA-137 · local review |
 | [V0.10 · Sunken Kingdom release](v0.10/underwater/release/README.md) | 8d3938b | [Round with sound](v0.10/underwater/release/round.mp4) · [Testing](v0.10/underwater/release/testing.md) | Ben · DA-131 · Team Create |
 | [V0.10 · Sunken Kingdom part 2](v0.10/underwater/part2/README.md) | e6fb297 | [Round](v0.10/underwater/part2/round.mp4) · [Whale cam](v0.10/underwater/part2/whale-cam.mp4) · [Octopus](v0.10/underwater/part2/octopus.mp4) | Ben · DA-131 · Local review only |

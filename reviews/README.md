@@ -2,6 +2,7 @@
 
 | Version | Gameplay baseline | Evidence | Review status |
 | --- | --- | --- | --- |
+| [V0.10 · Sunken Kingdom part 2](v0.10/underwater/part2/README.md) | e6fb297 | [Round](v0.10/underwater/part2/round.mp4) · [Whale cam](v0.10/underwater/part2/whale-cam.mp4) · [Octopus](v0.10/underwater/part2/octopus.mp4) | Ben · DA-131 · Local review only |
 | [V0.10 · Sunken Kingdom part 1](v0.10/underwater/part1/README.md) | 96cbe29 | [Whale cam](v0.10/underwater/part1/whale-cam.mp4) · [Round](v0.10/underwater/part1/round.mp4) · [Comparison](v0.10/underwater/part1/compare.jpg) | Ben · DA-131 · Local visual review |
 | [V0.10 · Everest release](v0.10/everest/release/README.md) | cdc42da | [Traffic before](v0.10/everest/release/traffic-before.mp4) · [After](v0.10/everest/release/traffic-after.mp4) | Ben · DA-130 and DA-145 · Team Create v76 |
 | [V0.10 · Everest Summit part 2](v0.10/everest/part2/README.md) | 8d3d8bf | [Round](v0.10/everest/part2/round.mp4) · [Yeti](v0.10/everest/part2/yeti.mp4) · [Comparison](v0.10/everest/part2/compare.jpg) | Ben · DA-130 · Local review, approved |

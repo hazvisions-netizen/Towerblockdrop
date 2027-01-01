@@ -1,4 +1,16 @@
-# Map switcher: brief for DA-118
+# Map switcher
+
+## DA-150 · Edit layout and startup
+
+Ben approved this layout on 1 January 2027. It takes effect in Team Create only after v80 publication is confirmed, with a separate migration lock, a restore copy and passing CheckYard checks. [Editing and camera buttons](MAP_VIEWER.md).
+
+- Harbour stays in `Workspace.DropYard.Scenery`. The other real models sit under `Workspace.MapDisplay`. The display builder measures each oriented part along X and leaves at least 180 studs between worlds. Only the yard fittings and five signs are disposable.
+- `Rounds` loads MapSwitcher first. Its first operation detaches the display from Workspace before any yield. Only the detached originals are pivoted. Each has a saved `MapHome` CFrame and `DisplayX` offset. The model must match the staged transform, return within 0.01 studs of the home position declared in Maps and match the exact part count. Valid sets go to SceneryStore. Existing stored sets work without staging. A bad set is warned about and excluded, including from forced picks. Remaining edit props are discarded in the running server only.
+- In Edit, install the three matching scripts first. Run [SetupMapViewer](../../studio/SetupMapViewer.luau) once after preflight. Rerunning it refreshes signs and display yards, leaving existing originals in place. CheckYard accepts staged, stored and active sets. Stop on MISSING. Never save a partial layout.
+- BackupYard records the permanent yard and staged offsets only. RestoreYard and RebuildYard leave other worlds alone. Keep a separate whole-place restore point for real scenery. If an original is lost, stop and use the approved recovery procedure. Never substitute a display yard for a missing map. Build replacements in an isolated copy without that set staged.
+- For a new map, add a unique set, exact part count and home pivot position to Maps. Verify the offset and update the camera toolbar. Retest startup, a late join, switching, Edit after Stop and the failed-set fallback before saving.
+
+## Historical DA-118 brief
 
 Written 2026-12-31 by Claude for whoever claims DA-118 (suggested: Haz), from the code on main. Facts below were read in the code. Names marked "suggested" may change if you find something better: write the final names here.
 
@@ -90,4 +102,4 @@ The vote (DA-120), Robux map choice, weather, new scenery, moving the rooftop in
 - **Rounds:** waits 1.2 s after a change before the next BUILDING. Failed rounds do not count.
 - **DevMode:** `map(id)` forces the next change (also disabled maps), `mapnow(id)` swaps at once (testing), `testmap()` adds a throwaway `TestBlocks` set and `TestMapClient` for this Play session only.
 
-**What each new map must bring:** a Model named as its `set` (built by a studio script, parts Locked), stored in `ServerStorage.SceneryStore` when the place is saved, plus an entry in `Maps`. Optionally a client ModuleScript in `FirstDrop` named in `client` with `day`, `dusk` and `start(root)` returning `{update(state), stop()}`. Never read `Harbor`, `Baseplate` or another map's set. Keep the Harbour in `DropYard.Scenery` in Edit mode.
+**What each new map must bring:** a Model named as its `set` (built by a studio script, parts Locked), initially built in `ServerStorage.SceneryStore` and staged as described above, plus an entry in `Maps`. Optionally a client ModuleScript in `FirstDrop` named in `client` with `day`, `dusk` and `start(root)` returning `{update(state), stop()}`. Never read `Harbor`, `Baseplate` or another map's set. Keep the Harbour in `DropYard.Scenery` in Edit mode.

@@ -55,10 +55,28 @@ do
 end
 set("Crowd",40)
 local store=game.ServerStorage:FindFirstChild("SceneryStore")
+local display=workspace:FindFirstChild("MapDisplay")
+if display and game.RunService:IsRunning() then table.insert(bad,"MapDisplay still in Play") end
 local maps=game.ReplicatedStorage.FirstDrop.Maps
 local source=if game.RunService:IsRunning() then maps else maps:Clone()
 for _,def in require(source) do
- local root=(store and store:FindFirstChild(def.set)) or (y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild(def.set))
+ local staged=display and display:FindFirstChild(def.set)
+ local stored=store and store:FindFirstChild(def.set)
+ local live=y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild(def.set)
+ local root=staged or stored or live
+ if (staged and (stored or live)) or (stored and live) then table.insert(bad,def.set.." duplicate") end
+ if root and def.home then
+  local home,x=root:GetAttribute("MapHome"),root:GetAttribute("DisplayX")
+  if not root:IsA("Model") or (staged and (typeof(home)~="CFrame" or typeof(x)~="number"
+    or (home.Position-def.home).Magnitude>=.01 or not root:GetPivot():FuzzyEq(home+Vector3.new(x,0,0),.000001)))
+    or (not staged and (root:GetPivot().Position-def.home).Magnitude>=.01) then
+   table.insert(bad,def.set.." wrong pivot")
+  end
+ end
+ if display and (not display:FindFirstChild("DisplaySigns") or not display.DisplaySigns:FindFirstChild(def.id)
+  or (staged and (not display:FindFirstChild("DisplayYards") or not display.DisplayYards:FindFirstChild(def.set)))) then
+  table.insert(bad,def.set.." display fixtures")
+ end
  if def.parts and (root or def.enabled) then
   local n=if root then count(root) else 0
   local line=("%s %d/%d"):format(def.set,n,def.parts)

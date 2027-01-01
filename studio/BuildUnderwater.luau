@@ -1,5 +1,7 @@
 -- Run as a Studio ModuleScript beside SeaCast. Replaces only this local build.
 assert(game.PlaceId==0 and not game.RunService:IsRunning())
+local display=workspace:FindFirstChild("MapDisplay")
+assert(not (display and display:FindFirstChild("Underwater")),"Underwater already staged. Build in a clean local copy first.")
 local store=game.ServerStorage.SceneryStore
 local prior=store:FindFirstChild("Underwater")
 assert(not prior or prior:GetAttribute("Builder")=="DA-131")

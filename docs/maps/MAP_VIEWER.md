@@ -1,26 +1,11 @@
-# Map Viewer
+# DA-150 · Map display
 
-Open **DropAnything MAP VIEWER - DO NOT PUBLISH.rbxl** from the local backups folder. Stay in Edit. Never publish this file. The DA-143 release is separate.
+[Startup and recovery](MAP_SWITCHER.md) · [Local Play checks](../../reviews/v0.10/map-viewer/README.md)
 
-Open **Plugins → Map Viewer**. Check the date and version at the top.
+In Edit, Harbour stays at the origin. The four other **original** models live directly under `Workspace.MapDisplay`. Edit the children of the claimed model in place. Never move its root or adjust its pivot, `MapHome` or `DisplayX`. A point at game X is at X + DisplayX in Edit. Do not bake the offset into builder source. Make corresponding edits to the builder and update `Maps.parts` if needed. Run CheckYard before and after edits. Leave DisplayYards and DisplaySigns alone. They are regenerated from the yard and map list.
 
-- **ALL MAPS** frames the whole row. The rooftop sky walls disappear here so you can see the city from above.
-- Pick a name to see its building view. Fly normally in Studio. The other worlds are temporarily in ServerStorage.
-- **BUILD** frames bay four. **CROWD** looks over the rail. **WIDE** takes in the full yard.
-- **REBUILD** replaces the display copies using this file’s stored sets. It cannot download an update. Save the viewer on ALL MAPS.
-- **BEFORE / AFTER** swaps the original harbour and its replacement without moving your camera. Only use a newer baseline version when the harbour has actually changed.
+## Camera toolbar
 
-The two stacks use Models.floor. The time of day comes from each client module. The sky setup is static. No round, character, nameplate, surprise or animation runs. Play is unnecessary.
+DropAnythingMaps is local to each editor. **ALL MAPS** looks down the row. Use **Harbour**, **Rooftop**, **Moon**, **Everest** or **Underwater** to inspect the corresponding yard from inside its backdrop. Only your own camera changes. The existing atmospheric haze and map walls limit what you can see from far away. Use Play to see the real sky, lighting and actors.
 
-## First setup on another computer
-
-1. Download a copy of the saved game through Studio’s File menu. Give it the exact filename above. Close the cloud tab or keep it separate. Open the downloaded file and confirm it is an offline file.
-2. In the local copy only, set the source version and date on line 2 of [SetupMapViewer](../../studio/SetupMapViewer.luau). Run that file once in the Command Bar. This disables game scripts, keeps originals and marks the viewer.
-3. For manual plugin installation, create a temporary Folder named DropAnythingViewer in a blank local Studio file. Inside it, put a ModuleScript named MapViewer with [the viewer source](../../studio/MapViewer.luau) and a Script named Panel with [the panel source](../../studio/MapViewer.plugin.luau). Right-click the folder and choose **Save as Local Plugin**. Reopen the viewing copy. The plugin loads in each Studio session and shows **Viewer file only** elsewhere.
-4. Press **REBUILD**, then save locally. Keep the file off GitHub.
-
-## Refresh
-
-Download a fresh copy under the same filename in a new folder. Keep the old viewer. Run setup with the new date and version. For a changed harbour, export the old viewer’s **ServerStorage → MapViewer → HARBOUR BEFORE** as a local model. In the new viewer replace only the new baseline with that saved model, retaining its original Baseline attribute. Press **REBUILD**. Reopen if you changed module sources. Map names, counts and sets come from FirstDrop.Maps. Future custom sky effects need a still equivalent in the plugin.
-
-Never run setup or move any models in Team Create.
+To install manually, make a temporary model in a disposable local file. Put [MapViewer](../../studio/MapViewer.luau) in a ModuleScript named `MapViewer` and [the toolbar](../../studio/MapViewer.plugin.luau) in a sibling Script named `Main`. Right-click the model in Explorer, select **Save as Local Plugin**, name it **DropAnythingMaps**, then reopen Studio. Do not insert these scripts into the shared game or publish a plugin.

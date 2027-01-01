@@ -1,5 +1,7 @@
 -- Require beside RooftopKit and the Moon builders. Shared install is add-only.
 assert((game.PlaceId==0 or game.PlaceId==133893526452208) and not game.RunService:IsRunning(),"Wrong target")
+local display=workspace:FindFirstChild("MapDisplay")
+assert(not (display and display:FindFirstChild("Moon")),"Moon already staged. Build in a clean local copy first.")
 local store=game.ServerStorage.SceneryStore
 local old=store:FindFirstChild("Moon")
 assert(not old or (game.PlaceId==0 and old:GetAttribute("Builder")=="DA-129"),"Existing set")

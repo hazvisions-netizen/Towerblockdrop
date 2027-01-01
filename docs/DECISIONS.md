@@ -41,4 +41,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2027-01-01 | Show real maps in Workspace.MapDisplay for editing, with camera-only local plugin. At startup isolate the display immediately, restore validated maps to storage and skip invalid ones. Harbour stays in place. | Ben approved DA-150 in place of the offline viewer. Test locally first, wait for Ben to confirm v80, then use a separate migration lock and restore point. No publish. | Separate viewer file | DA-150 | Ben |
 
+| 2027-01-01 | Clear daylight only in Edit. Restore the original lighting and effects before gameplay, including a code fallback. Hide sky shells locally in the overview only. | Ben approved this narrow exception for five readable maps. No publication. | Hazy overview | DA-150 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -221,11 +221,12 @@ for j=1,9 do fan(palace,C(-54+j*12,if j<5 then 123 else 59,if j<5 then 30 else 4
 for i=-1,1 do
  local p=gilt(palace,i*34,82,43,20,1,2)
  local lamp=Instance.new("PointLight",p)
- lamp.Range=54 lamp.Brightness=3 lamp.Color=Color3.fromHex("FFBF59")
+ lamp.Range=54 lamp.Brightness=1.1 lamp.Color=Color3.fromHex("FFBF59")
 end
 for _,p in palace:GetDescendants() do
  if p:IsA("BasePart") and (p.Color==Color3.fromHex(gold) or p.Color==Color3.fromHex(sun)) then
-  p.Material=Enum.Material.Neon p.Color=Color3.fromHex(if p.Size.Y>10 then "FF982B" else "FFC348")
+  p.Material=if p.Size.Y<4 then Enum.Material.Neon else Enum.Material.SmoothPlastic
+  p.Color=Color3.fromHex(if p.Size.Y>10 then "FFB23D" else "DC8120")
  end
 end
 local function district(x,y,z,yaw,kind,lean)
@@ -396,7 +397,19 @@ for i=1,16 do
  local x,z=-138-i*8,17+32*cos(i*3.81)
  local h=if z>10 then -28+i%4*3 else 6+i%4*7
  local m=group(city,"Promontory",C(x,h,z)*A(0,i*.94,0))
- box(m,0,-75,0,33,146,31,"744F89")
+ box(m,0,-75,0,33,146,31,"554C84")
+ for k=0,3 do
+  local wall=group(m,"Arcade",A(0,k*pi/2,0)*C(0,0,16))
+  part(wall,C(-13,-20,0)*A(.14,.35,.16),V(12,44,12),"7A618E")
+  part(wall,C(14,-29,0)*A(-.12,-.19,-.1),V(13,57,13),"43416D")
+  box(wall,0,-18,0,21,3,7,rock)
+  arch(wall,0,-14,3,8,2.5,16)
+  for _,d in {-1,1} do
+   box(wall,d*8,-26,3,2.4,25,3,light)
+   for j=0,5 do oval(wall,d*11+sin(j),-j*2.5,6,3.2,4,3,"28A990") end
+  end
+  if k%2==0 then fan(wall,C(3,-17,4),1.55,"FF6329") end
+ end
  wet(box(m,0,0,0,38,5,34,"CB785A"),27,.17)
  for j=-1,1 do
   box(m,10*j,-11,16,5,9,2,mint,"light")
@@ -413,6 +426,16 @@ for i=1,12 do
  box(city,x,41-i*3,-128+7*i,52,4,9,if i%3==0 then gold else rock)
 end
 for i=1,9 do district(-216-i*9,2+i%4*7,-169+i*15,.75,if i%2==0 then 7 else 3,0) end
+for i=1,10 do
+ local x=-76-14*i
+ local m=group(city,"ReefCourt",C(x,-33-i%3*7,-8+4*cos(i))*A(0,.75,0))
+ box(m,0,-65,0,28,130,25,"52649A")
+ for _,d in {-1,1} do
+  pillar(m,d*8,0,9,17,4)
+  box(m,d*5,-8,13,3,10,1,sun,"light")
+ end
+ arch(m,0,17,9,8,4,16)
+end
 local clam=group(city,"Pearl",C(-107,5,-19)*A(0,.78,0))
 for _,s in {-1,1} do
  local half=group(clam,if s>0 then "Crown" else "Bowl",C(0,s*1.2,0)*A(if s<0 then .15 else -1.15,0,0))
@@ -431,11 +454,11 @@ for _,s in {-1,1} do
  oval(half,0,-s*.16,10,19,2,17,"B06BD4")
 end
 local pearl=oval(clam,0,5,13,9,9,9,"FFFADB")
-pearl.Material=Enum.Material.Glass pearl.Reflectance=.23
+pearl.Material=Enum.Material.Glass pearl.Reflectance=.16 pearl.Transparency=.56
 oval(clam,0,5,13,8.72,8.72,8.72,"FFDDC5").Material=Enum.Material.Neon
 oval(clam,1,7,17,1.9,1.9,1,"FFFFFF").Material=Enum.Material.Neon
 local glow=Instance.new("PointLight",pearl)
-glow.Color=Color3.fromHex("FFB481") glow.Range=21 glow.Brightness=4
+glow.Color=Color3.fromHex("FFB481") glow.Range=16 glow.Brightness=.75
 require(script.Parent.SeaGarden)(root,group,part,box,oval,rod,fan,wet)
 require(script.Parent.SeaHarbour)(root,group,part,box,oval,rod,fan,wet)
 for i=-6,6 do
@@ -489,6 +512,10 @@ for _,s in {-1,1} do
 end
 local cast=script.Parent:FindFirstChild("SeaCast")
 require(cast)(root,group,part,box,oval,rod,fan)
+-- Keep the actors close enough that foreground reefs cannot hide them.
+root.Stories:SetAttribute("StageScale",.29)
+for _,m in root.Stories:GetChildren() do m:ScaleTo(m:GetScale()*.29) end
+for _,m in {root.Turtle,root.Diver,root.Octopus} do m:ScaleTo(m:GetScale()*.29) end
 count=0 -- Include cloned actors in the MapClient load threshold.
 for _,d in root:GetDescendants() do
  if d:IsA("BasePart") then count+=1 assert(d.Position.Z<=38 or d.Position.Y<=4.3,d:GetFullName()) end

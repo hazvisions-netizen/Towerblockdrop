@@ -26,7 +26,7 @@ return function(root,group,part,box,oval,rod,fan)
   return part(m,cf,V(w,h,d),col,"o")
  end
  local whale=group(root,"Whale",C(0,-580,-220))
- local navy,azure,spot="257BC1","338FD0","59FFF8"
+ local navy,azure,spot="39ACE4","4CBAE5","59FFF8"
  local function rim(m,cf,w,h)
   local prev
   for j=0,22 do
@@ -154,7 +154,7 @@ return function(root,group,part,box,oval,rod,fan)
    end
   end
  end
- oct:ScaleTo(.81)
+ oct:ScaleTo(.43)
  local diver=group(root,"Diver",C(86,-496,-18)*A(0,-.44,.22))
  oval(diver,0,0,0,4,5.6,3.5,orange)
  oval(diver,0,4,0,7.25,7.1,7.1,gold)

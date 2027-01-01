@@ -38,6 +38,8 @@ local function clamp(t) return math.clamp(t,0,1) end
 local function smooth(t) t=clamp(t) return t*t*(3-2*t) end
 local function swim(w,t,calm)
  local amp=if calm then .32 else 1
+ -- Ease through the central crane gap before the dive, without raising the eye.
+ if t>0 then t=t+.052*sin(2*pi*t/1.66)*math.max(0,1-t/2.7)*2.4 end
  local dive=smooth((t-1.18)/1.52)
  local beat=sin(clamp((t-1.03)/1.2)*pi)
  local head=C(-109+110*t,65+3*sin(t*2)-137*dive,-108-10*t-103*dive-8*math.min(t,0)^2)
@@ -62,7 +64,7 @@ local function swim(w,t,calm)
  for i=1,6 do
   local m=w["Spine"..i]
   local theta=amp*(.082*sin(t*3.1-i*.65)-beat*.022)
-  local pose=prev*A(0,-.043*cos(t*2-i*.43)-.005*dive,theta)*C(if i==1 then -53 else -22,0,0)
+  local pose=prev*A(0,-.043*cos(t*2-i*.43)-.005*dive,theta+(if i<=2 then -.082 else .045))*C(if i==1 then -53 else -22,0,0)
   m:PivotTo(pose)
   for _,v in m:GetChildren() do
    if v.Name=="Flipper" or v.Name=="Fluke" then
@@ -89,6 +91,8 @@ local function stories(root,mist,home)
  local cast=root.Stories
  local mom,diver,oct=root.Turtle,root.Diver,root.Octopus
  local chest,puff,ray=cast.Chest,cast.Puffer,cast.Manta
+ local scale=cast:GetAttribute("StageScale")
+ local function C(x,y,z) return CFrame.new(x*scale,y*scale,z*scale) end
  local show,park={},{}
  for _,m in cast:GetChildren() do park[m]=home(m) end
  for _,m in {mom,diver,oct} do park[m]=home(m) end
@@ -115,21 +119,21 @@ local function stories(root,mist,home)
   local look=math.min(t,3.05)
   local pose=offset*C(-157+39*rise-43*dive,-78+83*rise-94*dive,-87+90*rise-101*dive)*A(0,1.49-.48*caught,.19*amp*cos(look*2))
   move(oct,pose)
-  local stash=(offset*C(-85,12,14)):Lerp(pose*C(9,-3,31),steal)*A(.12,.52,.2*steal)
+  local stash=(offset*C(-101,5,12)):Lerp(pose*C(6,-7,17),steal)*A(.12,.52,.2*steal)
   move(chest,stash)
   for i,row in arms do
    local arm,rel=unpack(row)
    local cf=pose*rel
    local reach=if i==1 then smooth((t-.53)/1.25) else 0
    local start=cf.Position
-   local dest=stash.Position+V(1,4,0)
+   local dest=stash.Position+V(1,4,0)*scale
    for j=1,13 do
     local a=(if j<=4 then .27 else -.23)*rise+.091*amp*cos(look*1.9-j*.37+i)
-    cf=cf*A(a,.033*sin(look+i),0)*C(0,0,4.05)
+    cf=cf*A(a,.033*sin(look+i),0)*C(0,0,2.15)
     local joint=arm[tostring(j)]
     if reach>0 then
      local function at(u)
-      return start:Lerp(dest,u)+V(4,-9,7)*sin(pi*u)
+      return start:Lerp(dest,u)+V(4,-9,7)*scale*sin(pi*u)
      end
      local p,q=at((j-1)/13),at(j/13)
      joint:PivotTo(cf:Lerp(CFrame.lookAt((p+q)/2,p)*A(0,0,pi),reach))
@@ -138,7 +142,6 @@ local function stories(root,mist,home)
   end
  end
  local playing,stage,flashed,offset,crowd,started,programme
- local view=require(script.Parent.View)
  local gui=game.Players.LocalPlayer.PlayerGui
  return function(s,age,calm)
   local t=age-3
@@ -171,20 +174,21 @@ local function stories(root,mist,home)
   end
   local cam=workspace.CurrentCamera
   local size=cam.ViewportSize
-  local wide=view.target==0
+  local hud=gui:FindFirstChild("FirstDrop")
+  local wide=not (hud and hud.Build.Visible)
   if not stage or wide~=crowd then
    crowd=wide
-   local x=if wide then .073 elseif small then .212 else .132
-   local rayToReef=cam:ViewportPointToRay(size.X*x,size.Y*(if wide then .42 else .478))
-   local focus=rayToReef.Origin+rayToReef.Direction*(size.Y/math.max(1,size.X)*178)
+   local x=if wide then .061 elseif small then .211 else .115
+   local rayToReef=cam:ViewportPointToRay(size.X*x,size.Y*(if wide then .445 else .475))
+   local focus=rayToReef.Origin+rayToReef.Direction*((if wide then 176 elseif small then 155 else 99)*scale*.75/math.tan(math.rad(cam.FieldOfView*.5)))
    stage=CFrame.lookAt(focus,V(cam.CFrame.X,focus.Y,cam.CFrame.Z))*A(0,pi,0)
-   offset=stage*C(0,-5,-58)*A(0,-1.49,0)*C(118,-5,-3)
+   offset=stage*C(0,-9,if wide or small then -49 else -24)*A(0,-1.49,0)*C(118,-5,-3)
   end
   -- The actor stays in world space. Suppress it when the player pans into the HUD or a bay.
   local screen,visible=cam:WorldToViewportPoint(stage.Position)
   local u,v=screen.X/size.X,screen.Y/size.Y
   if not visible or u>(if wide then .112 else .225) or v<.31 or v>.565
-   or (small and screen.X-49<pill.AbsolutePosition.X+pill.AbsoluteSize.X) then
+   or (small and screen.X-48<pill.AbsolutePosition.X+pill.AbsoluteSize.X) then
    if playing then hide() playing=nil end
    return
   end
@@ -195,7 +199,7 @@ local function stories(root,mist,home)
   local wave=amp*sin(t*4)
   local enter=1-smooth(t/1.12)
   local leave=smooth((t-3.85)/1.15)
-  local base=stage*C(0,-56*(enter+leave),0)
+  local base=stage*C(-75*(enter+leave),-4*(enter+leave),0)
   if choice==1 then
    move(mom,base*C(amp*(t-2.5)*4,1.6*wave,0)*A(.11,-.59,.17*wave))
    mom.Baby:PivotTo(mom:GetPivot()*C(0,5.46+amp*4*sin(pi*clamp((t-1.8)/.88)),0)*A(0,-.18-.6*smooth(t-2),0))
@@ -211,7 +215,7 @@ local function stories(root,mist,home)
    local inflate=smooth((t-1.99)*3)-smooth((t-3.19)*1.78)
    move(diver,base*C(-6-4*inflate,0,0)*A(0,.85,.12*wave+.45*amp*inflate))
    if t>=2 and not flashed then flashed=true if not calm then flash:Emit(2) end end
-   puff:ScaleTo(.78+1.21*inflate)
+   puff:ScaleTo(scale*(.78+1.21*inflate))
    move(puff,base*C(5+inflate,2+wave,1)*A(.09,-.45,.16*wave))
   elseif choice==5 then
    for i=1,5 do
@@ -333,7 +337,7 @@ local function animate(root,fx,emitters)
   local quiet=phase=="COUNTDOWN" or phase=="DROP" or phase=="RESOLUTION"
   if not quiet then drift+=dt*(if calm then .24 else 1) end
   local age=workspace:GetServerTimeNow()-(s.start or 0)
-  crown:PivotTo(hinge*A(.34+.33*cos(.91*drift),0,0))
+  crown:PivotTo(hinge*A(.25+.24*cos(.91*drift),0,0))
   story(s,age,calm)
   local reveal=phase=="OBJECT_REVEAL" and age>=0 and age<2.7
   glow.Enabled=reveal

@@ -93,3 +93,34 @@ Set name `Scenery.Everest`, original in `ServerStorage.SceneryStore.Everest`. Ot
 ## Rules
 
 Only original or properly licensed models, signs and pictures. No real brands or expedition names. Flags carry plain colours, no religious texts or pictures. Nothing about accidents or lost climbers. Pads, tower heights, damage, crowd platform and cameras stay exactly the same.
+
+## Part 1 review (Claude, 2026-12-31)
+
+Checked from the pictures, the round clip and the code on the branch. Not played by Claude.
+
+**Passed, keep this style:** yak, climber, tent, yeti model, tea corner, flags, ice wall, deep blue sky and drop light. All travelling things move every frame. Towers in all materials stay readable.
+
+**Fix first in part 2:**
+
+1. The avalanche is far too small on a phone: a short crack behind a flag line, tiny blocks, and powder that looks like ordinary clouds. At least three times as big on screen.
+2. No mountain stands out. Several similar cones, and the tallest hides behind the object name. One giant summit, as in the mockup.
+3. Six full towers hide nearly all of the icefall in the building view. Show the height in the gaps and at the sides.
+4. Flat white shards at both ledge ends, plain concrete front, straight dark wall under the ledge.
+5. Sunlit snow is more grey than gold.
+
+## Part 2 review (Claude, 2026-12-31)
+
+Checked from the pictures, both clips and the code on the branch. Not played by Claude. **Passed: finish the list below, then put it in the game.** The summit, avalanche size, camp, ice wall, icefall, six surprises and yeti are in and work.
+
+**Looks:**
+
+1. The powder wall is big enough but reads as smooth blue balloons. Lumpier, whiter, ragged front.
+2. The rumble ends before the snow does.
+3. Summit and rock faces are cut into too many small triangles. Larger, calmer areas.
+4. Orange tent, yellow sled rider and climbers get lost against the orange camp. Contrasting colours.
+5. Bare concrete at bottom left in the building view.
+
+**Code:**
+
+6. Surprises use only the round number. With four maps of four rounds the yeti first shows in round 48, and every server has the same order. Mix in JobId.
+7. The set has 10,264 parts. MapClient starts the map script after about 3 seconds even if parts are missing. Everest.start then fails on a missing model after it has changed the sky. Wait for the full count, and restore the sky when a start fails.

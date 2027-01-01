@@ -1,4 +1,4 @@
-# Live cameras: heli cam, rocket cam, fish cam
+# Live cameras: heli cam, rocket cam, climber cam, whale cam
 
 Ben's idea from 2026-12-31. Claude and ChatGPT both think it is worth adding: it shows off the living worlds and makes the game feel like a live TV show about demolition.
 
@@ -21,6 +21,8 @@ The cameras only show the world. They never hint at the winner.
 | Harbour | Fish cam: under water, looking up at the platforms, a fish swims right past the lens | Seagull cam, cargo ship cam |
 | Skyscraper | Heli cam: from SKY 88 NEWS, banking round the towers | Pigeon cam, window cleaner cam |
 | Moon base | Rocket cam: on the side of the rocket, the ground falling away | Rover cam, astronaut helmet cam |
+| Everest | Climber cam: from a climber's helmet on the ice wall, looking back over the towers and clouds | Eagle cam, yeti cam |
+| Underwater | Whale cam (Ben, 2026-12-31): beside the whale's eye, gliding over the sunken streets to the towers. After the cut back, the same whale passes behind the towers ([plan](UNDERWATER.md)) | Turtle cam, submarine cam |
 | Volcano, Candy | To be planned with the map | |
 
 ## Rules for building it

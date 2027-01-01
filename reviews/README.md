@@ -2,6 +2,8 @@
 
 | Version | Gameplay baseline | Evidence | Review status |
 | --- | --- | --- | --- |
+| [V0.10 · Everest Summit part 2](v0.10/everest/part2/README.md) | 8d3d8bf | [Round](v0.10/everest/part2/round.mp4) · [Yeti](v0.10/everest/part2/yeti.mp4) · [Comparison](v0.10/everest/part2/compare.jpg) | Ben · DA-130 · Local review, approval pending |
+| [V0.10 · Everest Summit part 1](v0.10/everest/part1/README.md) | 66299f6 | [Round](v0.10/everest/part1/round.mp4) · [Comparison](v0.10/everest/part1/comparison.jpg) | Ben · DA-130 · Local preview for Ben |
 | [V0.10 · Moon Base release](v0.10/moon/release/README.md) | 7fca993 | [Launch](v0.10/moon/release/shared-reveal.jpg) · [Rotation](v0.10/moon/release/final.csv) | Ben · DA-129 · Team Create v73, phone check open |
 | [V0.10 · Moon base part 2](v0.10/moon/part2/README.md) | a155a30 | [Round](v0.10/moon/part2/round.mp4) · [Comparison](v0.10/moon/part2/comparison.jpg) | Ben · DA-129 · part 2 approved |
 | [V0.10 · Moon base part 1](v0.10/moon/part1/README.md) | 456e379 | [Round](v0.10/moon/part1/round.mp4) · [Comparison](v0.10/moon/part1/comparison.jpg) | Ben · DA-129 · part 1 approved |

@@ -126,3 +126,23 @@ Reviewed by Claude from the pictures, both clips and the code on 96cbe29. Not pl
 **Not followed:** Gemini's wish for a jagged, more threatening whale and sharper mascots. Ben chose a friendly whale. Crane spacing and the results screen are shared by all maps and not part of this job.
 
 **Still unproven:** a real phone, a second real player, and the map next to the exact current Moon scripts.
+
+## Part 2 review (2027-01-01)
+
+Claude checked every picture, all three clips as frames and the code at e6fb297. Not played. ChatGPT and Gemini looked at the pictures separately. All three voted to put the map in the game with a short fix list. ChatGPT 7.5/10, Gemini 7.5/10.
+
+**Good:** the whale's light rim and cream belly make it readable, and its eye sits in the gap between the towers. The octopus with the stolen chest is the best show so far. Wreck, guardian, golden temple and turtle are strong. Restoring sky and light is sound.
+
+**Fix before release**
+
+1. The giant clam looks like a mirror with a ring of balls, and it is in almost every view.
+2. Left side of the building view: bare purple walls, slabs that seem to float, empty blue.
+3. Plain blocks with flat tops in the background.
+4. The temple is gold close up but dull purple from the crowd platform.
+5. Whale: back still dark behind the towers, loose smile line, stepped colour edge. It stays at this height, because higher puts the eye behind the name banner.
+6. One octopus arm covers its right eye. The hermit crab is hard to read.
+7. Shows are placed from the camera on every frame, so they stick to the screen when a player turns around on the crowd platform.
+8. With the One Move Away card open, shows swim in front of the last towers.
+9. 17,389 parts: add a console warning if a map never becomes complete, and let CheckYard compare part counts with Maps. Measure loading on a slow connection.
+
+**Still open:** real phone, second real player.

@@ -109,3 +109,40 @@ Set name `Scenery.Underwater`, original in `ServerStorage.SceneryStore.Underwate
 ## Rules
 
 Only original or properly licensed models, sounds, signs and pictures. No characters, names or buildings from films or games. No real religious symbols on temples and statues. Nothing about drowning, and no bones. Pads, tower heights, damage, crowd platform and cameras stay exactly the same.
+
+## Part 1 review (1 January 2027)
+
+Reviewed by Claude from the pictures, both clips and the code on 96cbe29. Not played by Claude. ChatGPT: pass, 6.5 out of 10. Gemini: pass only after fixing the whale first. Result: good base, go on to part 2, whale first.
+
+**Keep:** the colours, the water surface, the size of the whale, the turtle, diver, octopus face and crab, and how clear the materials are.
+
+**Fix first in part 2, in this order:**
+1. The whale is navy on royal blue and melts away behind six towers. It needs a rim of light, brighter water behind it, a slightly higher route and a tail beat beside the object's name. It fades to see-through at the end instead of swimming out of sight. Up close its colour borders are jagged.
+2. Whale cam: when it blinks, the whole eye turns see-through. The eye fills too much of the picture, and at the right the city ends in a straight edge.
+3. The temple does not read as golden or great. In the crowd view it is a purple wall and MENU covers its crown.
+4. Smooth purple balls instead of reef, a clam that looks like spikes around an egg, kelp made of ovals, bead-like octopus arms.
+5. The same houses, arches and domes again and again. Large plain walls around the square.
+
+**Not followed:** Gemini's wish for a jagged, more threatening whale and sharper mascots. Ben chose a friendly whale. Crane spacing and the results screen are shared by all maps and not part of this job.
+
+**Still unproven:** a real phone, a second real player, and the map next to the exact current Moon scripts.
+
+## Part 2 review (2027-01-01)
+
+Claude checked every picture, all three clips as frames and the code at e6fb297. Not played. ChatGPT and Gemini looked at the pictures separately. All three voted to put the map in the game with a short fix list. ChatGPT 7.5/10, Gemini 7.5/10.
+
+**Good:** the whale's light rim and cream belly make it readable, and its eye sits in the gap between the towers. The octopus with the stolen chest is the best show so far. Wreck, guardian, golden temple and turtle are strong. Restoring sky and light is sound.
+
+**Fix before release**
+
+1. The giant clam looks like a mirror with a ring of balls, and it is in almost every view.
+2. Left side of the building view: bare purple walls, slabs that seem to float, empty blue.
+3. Plain blocks with flat tops in the background.
+4. The temple is gold close up but dull purple from the crowd platform.
+5. Whale: back still dark behind the towers, loose smile line, stepped colour edge. It stays at this height, because higher puts the eye behind the name banner.
+6. One octopus arm covers its right eye. The hermit crab is hard to read.
+7. Shows are placed from the camera on every frame, so they stick to the screen when a player turns around on the crowd platform.
+8. With the One Move Away card open, shows swim in front of the last towers.
+9. 17,389 parts: add a console warning if a map never becomes complete, and let CheckYard compare part counts with Maps. Measure loading on a slow connection.
+
+**Still open:** real phone, second real player.

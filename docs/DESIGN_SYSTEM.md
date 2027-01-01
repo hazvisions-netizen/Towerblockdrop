@@ -58,7 +58,7 @@ Thick black outline, flat colours, one light side, same angle. Material icons ar
 
 **Building.** Top centre, one joined strip: floors, big orange timer, credits. Bottom, one single row: undo, reset, six material cards, READY. The whole row takes at most a quarter of the screen height. The player's own tower and its top floor stay visible the entire time. Can't-afford cards stay solid and dark with a lock, never see-through. READY is the only orange button.
 
-**Reveal.** The orange band with object picture and name slams across the middle for about 0.8 s, then snaps up into the top quarter so towers and object can be seen. Weight, power, size and bounce sit in one row at the bottom as five blocks each. The countdown number has its own space and touches nothing.
+**Reveal.** The orange band with object picture and name slams straight into the top quarter with a big punch and never covers the middle, because the map's big moment plays behind the towers from the first second. After about 0.5 s it settles to a plate of at most 45 percent of the screen width. Weight, power, size and bounce sit in one slim row at the bottom, between the movement stick and the jump button, as five blocks each. PREV, ARENA and NEXT are hidden. The countdown number has its own space and touches nothing. (Changed 2027-01-01, agreed by Claude, ChatGPT and Gemini.)
 
 **Drop.** Almost no interface. The world is the show.
 

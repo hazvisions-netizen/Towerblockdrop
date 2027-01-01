@@ -1,3 +1,17 @@
+-- Touch phones can rotate between both landscape orientations. Leave tablets on Sensor.
+local screen=game.Players.LocalPlayer:WaitForChild("PlayerGui")
+local camera=workspace.CurrentCamera
+if game:GetService("UserInputService").TouchEnabled then
+ while math.min(camera.ViewportSize.X,camera.ViewportSize.Y)<2 do camera:GetPropertyChangedSignal("ViewportSize"):Wait() end
+ if math.min(camera.ViewportSize.X,camera.ViewportSize.Y)<600 then
+  local function landscape()
+   screen.ScreenOrientation=Enum.ScreenOrientation.LandscapeSensor
+  end
+  -- StarterGui can reapply its default when the character first spawns.
+  screen:GetPropertyChangedSignal("ScreenOrientation"):Connect(landscape)
+  landscape()
+ end
+end
 local F=game.ReplicatedStorage:WaitForChild("FirstDrop")
 local signal=F:WaitForChild("Signal")
 local me=game.Players.LocalPlayer

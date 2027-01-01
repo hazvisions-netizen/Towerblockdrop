@@ -23,7 +23,7 @@ local UNLOCKS={
  {key="Trim",name="Plot Trim",level=3},
  {key="Burst",name="Victory Burst",level=4},
 }
-local PLACEHOLDERS={"Tower skin pack","Floor trim set","Payload trail"}
+local PLACEHOLDERS={"Tower skin pack","Floor trim set","Object trail"}
 
 local function new(class,props,parent)
  local o=Instance.new(class)

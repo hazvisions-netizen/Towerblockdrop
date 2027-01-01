@@ -35,6 +35,7 @@ for _,s in {-1,1} do
   box(V(x,3.5,s*41.6),V(3.1,.52,1.7),gold)
  end
 end
+local S,U=require(script.Parent.Style),require(script.Parent.UIKit)
 local bays={}
 for i,o in plots do
  local trim=box(o+V(0,.13,9),V(18,.18,.53),navy)
@@ -54,13 +55,10 @@ for i,o in plots do
  tag.Size=UDim2.fromScale(12,1.9)
  tag.MaxDistance=240
  tag.LightInfluence=0
- local label=Instance.new("TextLabel",tag)
- label.Size=UDim2.fromScale(1,1)
+ local plate=U.plate(tag,"Sign",S.dark,1)
+ local label=U.text(plate.Face,"NameTag","",.5,.47,.91,.92,20)
  label.TextScaled=true
- label.Font=Enum.Font.FredokaOne
- label.BorderSizePixel=0
- Instance.new("UICorner",label).CornerRadius=UDim.new(.28,0)
- bays[i]={tag=tag,label=label,trim=trim,anchor=anchor}
+ bays[i]={tag=tag,label=label,plate=plate,trim=trim,anchor=anchor}
 end
 local impact=require(script.Parent.Impact)
 local previous
@@ -87,8 +85,8 @@ return function(state,uid)
   b.tag.Enabled=r~=nil
   if not r then continue end
   b.label.Text=(if gear.Badge then "◆ " else "")..(if won then "★ " else "")..(if mine then "YOU" elseif #r.name>13 then r.name:sub(1,12).."…" else r.name)
-  b.label.TextColor3=Color3.fromHex(if won or mine or gear.Trim then navy else white)
-  b.label.BackgroundColor3=b.trim.Color
+  b.label.TextColor3=if won or mine then S.black else S.white
+  U.paint(b.plate,if won or mine then S.selected else S.dark)
   if won and previous~="RESULTS" and not impact.reduced then
    for _,side in {-1,1} do
     for k=1,math.min(12,math.floor(24/winners)) do

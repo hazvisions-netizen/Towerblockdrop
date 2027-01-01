@@ -86,7 +86,7 @@ return function(hud)
  local knob=disc(stick,"Knob",40,"")
  knob.BackgroundColor3=style.yellow
  knob.Active=false
- local jump=disc(hud,"Jump",68,"JUMP")
+ local jump=require(script.Parent.UIKit).roundButton(hud,"Jump",68)
  stick.Visible=false
  jump.Visible=false
  local finger,walking

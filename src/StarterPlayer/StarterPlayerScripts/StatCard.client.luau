@@ -34,18 +34,8 @@ band.AnchorPoint=Vector2.new(.5,0)
 local face=band.Face
 local title=U.text(face,"Object","",.58,.47,.62,1,Z.ready,S.white,true)
 local pic=U.icon(face,I.firstObject,.23,.5,1)
-local stripes={}
-for i,x in {.1,.9} do
- local rail=U.new("ImageLabel",face,"Warning")
- rail.AnchorPoint=Vector2.one*.5
- rail.Image=S.mask
- rail.ImageColor3=S.yellow
- local mark=U.icon(rail,I.stripes,.5,.5,1)
- mark.ImageColor3=S.black
- mark.Size=UDim2.fromScale(.81,.94)
- mark.Rotation=7
- stripes[i]=rail
-end
+U.tape(face,false,6)
+U.tape(face,true,6)
 local count=U.text(gui,"Countdown","",.5,0,1,1,Z.count,S.yellow,true)
 count.UIStroke.Thickness=4
 local state,shown,large,last
@@ -56,15 +46,15 @@ local function layout(animate)
  rowScale.Scale=k
  bar.Size=UDim2.fromOffset(math.min((w-206)/k,430),Z.stats)
  local H=math.min((h+top)*.22,(if large then Z.band else Z.settled)*k)
- local W=math.min(w*(if large then .68 else .43),(if large then 490 else 306)*k,math.max(270,w-2*game.GuiService.TopbarInset.Min.X-10))
+ local W=if large then w*.965 else math.min(w*.45,342*k)
  local size=UDim2.fromOffset(W,H)
- local pos=UDim2.new(.5,0,0,6-top)
+ local pos=UDim2.new(.5,0,0,3-top)
  local function measure(px)
   return game.TextService:GetTextSize(title.Text,px,Enum.Font.Bangers,Vector2.new(2000,200)).X
  end
- local font=math.max(Z.compact,math.floor(math.min(H*.86,W*.455*100/measure(100))))
- local iconX=.5-(measure(font)+W*.18)/(2*W)+.08
- title.Position=UDim2.fromScale(.59,.47)
+ local font=math.max(Z.compact,math.floor(math.min(H*.83,W*.648*100/measure(100))))
+ local iconX=.5-(measure(font)+H*.92)/(2*W)
+ title.Position=UDim2.fromScale(.5+H*.48/W,.5)
  if animate and not impact.reduced then
   if large then
    band.Position=pos-UDim2.fromOffset(0,H)
@@ -81,13 +71,10 @@ local function layout(animate)
   band.Size=size
   title.TextSize=font
  end
- pic.Size=UDim2.fromScale(.18,1.04)
+ pic.Size=UDim2.fromScale(.22,.80)
  pic.ScaleType=Enum.ScaleType.Fit
  pic.Position=UDim2.fromScale(iconX,.5)
- for i,mark in stripes do
-  mark.Size=UDim2.fromScale(.128,.72)
-  mark.Position=UDim2.fromScale(if i==1 then .108 else .892,.5)
- end
+
  count.TextSize=math.floor(math.min(Z.count*k,(h+top)*.19))
  count.Size=UDim2.fromOffset(72*k,76*k)
  count.Position=UDim2.new(.5,W*.5+47*k,0,42*k-top)

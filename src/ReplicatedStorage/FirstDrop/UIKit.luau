@@ -1,5 +1,5 @@
 local S=require(script.Parent.Style)
-local impact=require(script.Parent.Impact)
+local function motion() return require(script.Parent.Impact) end
 local Tween=game:GetService("TweenService")
 local U,I,T,Z={},S.icon,S.time,S.size
 local offset,scale=UDim2.fromOffset,UDim2.fromScale
@@ -29,10 +29,10 @@ local cues={press={"volume_slider.ogg",1.6,.39},arrive={"action_jump_land.mp3",1
 function U.cue(key)
  local cue=cues[key]
  voice:Stop()
- if impact.volume<=0 then return end
+ if motion().volume<=0 then return end
  voice.SoundId="rbxasset://sounds/"..cue[1]
  voice.PlaybackSpeed=cue[2]
- voice.Volume=cue[3]*impact.volume
+ voice.Volume=cue[3]*motion().volume
  voice:Play()
 end
 
@@ -108,7 +108,7 @@ function U.number(p,name,x,size,c)
  return U.text(p,name,"0",x,.5,.72,1,size,c)
 end
 function U.pop(o,by)
- if impact.reduced then return end
+ if motion().reduced then return end
  local u=o:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",o)
  u.Scale=by
  U.tween(u,T.back,{Scale=1},Enum.EasingStyle.Back)
@@ -138,7 +138,7 @@ function U.button(p,name,action,heavy)
   down=true
   stamp=os.clock()
   U.cue("press")
-  if impact.reduced then
+  if motion().reduced then
    face.Shine.ImageTransparency=.66
    U.tween(face.Shine,T.fade,{ImageTransparency=.32})
   else
@@ -160,11 +160,11 @@ end
 
 function U.card(p,key,index,m,action)
  local hit,face=U.button(p,key,action)
- local pic=U.icon(face,S.material[index],.57,.044,Z.picture)
- local title=U.text(face,"NameTag",key:upper(),.51,.438,1,.32,Z.label)
- local price=U.text(face,"Price",tostring(m.cost),.578,.735,.5,.32,Z.price,S.yellow)
- local coin=U.icon(face,I.coin,.32,.74,Z.price)
- local lock=U.icon(face,I.lock,.32,.74,Z.label)
+ local pic=U.icon(face,S.material[index],.57,.174,Z.picture)
+ local title=U.text(face,"NameTag",key:upper(),.51,.504,1,.32,Z.label)
+ local price=U.text(face,"Price",tostring(m.cost),.578,.768,.5,.32,Z.price,S.yellow)
+ local coin=U.icon(face,I.coin,.32,.77,Z.price)
+ local lock=U.icon(face,I.lock,.32,.77,Z.label)
  local stripe=layer(face,"Material",0)
  stripe.ImageColor3=Color3.fromHex(m.color)
  stripe.Position=UDim2.new(0,1,1,-4)
@@ -172,8 +172,10 @@ function U.card(p,key,index,m,action)
  return function(selected,locked)
   local active=selected and not locked
   U.paint(hit.Cap,if active then S.selected else S.dark)
-  title.TextColor3=if active then S.black else S.white
-  price.TextColor3=if locked then S.white elseif active then S.black else S.yellow
+  stripe.Visible=not locked
+  pic.ImageColor3=if locked then S.grey:Lerp(S.black,.32) else S.white
+  title.TextColor3=if locked then S.grey elseif active then S.black else S.white
+  price.TextColor3=if locked then S.grey elseif active then S.black else S.yellow
   lock.Visible=locked
   coin.Visible=not locked
   hit.Cap.Position=offset(-4,if active then -4 else 0)
@@ -181,12 +183,12 @@ function U.card(p,key,index,m,action)
 end
 function U.bar(p,label)
  local b=U.plate(p,label,S.dark,3)
- U.text(b.Face,"Label",label,.51,.28,1,.5,Z.small)
+ U.text(b.Face,"Label",label,.51,.275,1,.5,Z.small)
  local blocks={}
  for i=1,5 do
   local f=U.new("Frame",b.Face,"Block")
-  f.Size=scale(.138,.18)
-  f.Position=scale(.095+(i-1)*.155,.64)
+  f.Size=scale(.138,.28)
+  f.Position=scale(.095+(i-1)*.155,.565)
   blocks[i]=f
  end
  return b,function(n)
@@ -197,9 +199,9 @@ function U.bar(p,label)
  end
 end
 -- Animate only the artwork. Input stays on the stationary hit area.
-function U.enter(o,delay)
+function U.enter(o,delay,distance)
  local pos=o:GetAttribute("Rest") or o.Position
- if impact.reduced then
+ if motion().reduced then
   for _,v in o:GetDescendants() do
    local prop=if v:IsA("ImageLabel") then "ImageTransparency" elseif v:IsA("TextLabel") then "TextTransparency" else nil
    if prop then
@@ -211,12 +213,12 @@ function U.enter(o,delay)
   end
  else
   o:SetAttribute("Rest",pos)
-  o.Position=pos+offset(10,48)
+  o.Position=pos+offset(10,distance or 48)
   Tween:Create(o,TweenInfo.new(T.arrive,Enum.EasingStyle.Quart,Enum.EasingDirection.Out,0,false,delay or 0),{Position=pos}):Play()
  end
 end
 function U.burst(face)
- if impact.reduced then U.enter(face) return end
+ if motion().reduced then U.enter(face) return end
  face.Shine.ImageTransparency=0
  U.tween(face.Shine,T.back,{ImageTransparency=.32})
  for i=-2,2 do
@@ -229,5 +231,112 @@ function U.burst(face)
   U.tween(ray,T.back,{Position=UDim2.new(.5+i*.22,0,0,-22+math.abs(i)*4),BackgroundTransparency=1})
   game.Debris:AddItem(ray,T.back)
  end
+end
+-- Vector stripes stay sharp even on a five pixel rail.
+function U.tape(p,bottom,n)
+ local tape=U.new("Frame",p,"Tape")
+ tape.BackgroundColor3=S.yellow
+ tape.BackgroundTransparency=0
+ tape.Size=scale(.96,.104)
+ tape.Position=scale(if bottom then .002 else .038,if bottom then .896 else 0)
+ tape.ClipsDescendants=true
+ for i=1,n*4 do
+  local stripe=U.new("Frame",tape,"Stripe")
+  stripe.AnchorPoint=mid
+  stripe.BackgroundTransparency=0
+  stripe.BackgroundColor3=S.black
+  stripe.Position=scale((i-.5)/(n*4),.5)
+  stripe.Size=scale(.106/n,3.4)
+  stripe.Rotation=29
+ end
+end
+
+function U.gearIcon(p,i)
+ local sprite=U.new("Frame",p,"Picture")
+ sprite.AnchorPoint=mid
+ sprite.Position=scale(.1,.5)
+ sprite.Size=offset(30,30)
+ if i==1 then
+  local badge=layer(sprite,"Tag",6)
+  badge.Size=scale(1,.62)
+  badge.ImageColor3=S.yellow
+  U.text(badge,"Tag","ID",.5,.44,1,1,15,S.black)
+ elseif i==2 then
+  for j=0,2 do
+   local trim=layer(sprite,"Trim",4+j*8)
+   trim.Size=scale(.9,.17)
+   trim.ImageColor3=if j==1 then S.white else S.green
+  end
+ else
+  for j=1,8 do
+   local ray=U.new("Frame",sprite,"Ray")
+   local a=j*math.pi/4
+   ray.Position=scale(.5+.34*math.sin(a),.5-.34*math.cos(a))
+   ray.AnchorPoint=mid
+   ray.Size=offset(4,8)
+   ray.Rotation=j*45
+   ray.BackgroundTransparency=0
+   ray.BackgroundColor3=if j%2==1 then S.yellow else S.hot[1]
+  end
+ end
+end
+
+function U.tower(p,x,y,size)
+ local pic=U.new("Frame",p,"Tower")
+ pic.AnchorPoint=mid
+ pic.Size=offset(size,size)
+ pic.Position=scale(x,y)
+ for j=0,2 do
+  for i=0,1 do
+   local post=U.new("Frame",pic,"Post")
+   post.Position=scale(.22+i*.45,.13+j*.28)
+   post.Size=scale(.11,.22)
+   post.BackgroundColor3=S.white
+   post.BackgroundTransparency=0
+  end
+  local deck=layer(pic,"Floor",0)
+  deck.Size=scale(.8,.135)
+  deck.Position=scale(.1,j*.28)
+  deck.ImageColor3=S.yellow
+ end
+ local base=layer(pic,"Base",0)
+ base.Position=scale(0,.84)
+ base.Size=scale(1,.16)
+ base.ImageColor3=S.yellow
+end
+function U.caption(...)
+ local label=U.text(...)
+ label.TextTruncate=Enum.TextTruncate.AtEnd
+ return label
+end
+
+function U.progress(p,x,y,w,h)
+ local track=layer(p,"Track",0)
+ track.Position=scale(x,y)
+ track.Size=scale(w,h)
+ track.ImageColor3=S.grey:Lerp(S.black,.52)
+ local fill=layer(track,"Fill",0)
+ fill.ImageColor3=S.green
+ fill.Size=scale(0,1)
+ return fill
+end
+
+function U.roundButton(p,name,size)
+ local b,face=U.button(p,name,function() end)
+ b.AnchorPoint=mid
+ b.Size=offset(size,size)
+ b.Selectable=false
+ b.Cap.Size=UDim2.new(1,0,1,-Z.lip)
+ b.Cap.Position=offset(0,0)
+ for _,v in b.Cap:GetDescendants() do
+  if v:IsA("ImageLabel") then
+   v.Image=""
+   v.BackgroundColor3=v.ImageColor3
+   v.BackgroundTransparency=v.ImageTransparency
+   Instance.new("UICorner",v).CornerRadius=UDim.new(1,0)
+  end
+ end
+ U.text(face,"Title",name:upper(),.5,.5,1,1,Z.label,S.yellow)
+ return b
 end
 return U

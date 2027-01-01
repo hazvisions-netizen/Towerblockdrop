@@ -1,7 +1,6 @@
 local F=script.Parent
 local M=require(F.Materials)
 local impact=require(F.Impact)
-local sounds=require(F.UISounds)
 local U=require(F.UIKit)
 local tower=require(F.Tower)
 local user=game.Players.LocalPlayer
@@ -13,95 +12,26 @@ gui.ResetOnSpawn=false
 gui.DisplayOrder=5
 gui.Parent=user:WaitForChild("PlayerGui")
 local style=require(F.Style)
-local navy,gold,cream=style.ink,style.signal,style.paper
-local color=Color3.fromHex
 local Tween=game:GetService("TweenService")
-local function pop(b,scale)
- if impact.reduced then return end
- local u=b:FindFirstChildOfClass("UIScale") or Instance.new("UIScale",b)
- if b:IsA("TextButton") then
-  local side=math.min(b.AbsoluteSize.X,b.AbsoluteSize.Y)
-  scale=math.clamp(scale,math.min(1,44*u.Scale/math.max(side,1)),1)
- end
- u.Scale=scale
- Tween:Create(u,TweenInfo.new(.24,Enum.EasingStyle.Back),{Scale=1}):Play()
-end
-local function edge(b,c)
- local stroke=Instance.new("UIStroke",b)
- stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
- stroke.Color=color(c)
- stroke.Thickness=3
- return stroke
-end
 local function at(b,x,y,w,h)
  b.Position=UDim2.fromOffset(x,y)
  b.Size=UDim2.fromOffset(w,h)
  return b
 end
-local function tile(parent,name,bg,fg,cap,action)
- local p=Instance.new(if action then "TextButton" else "TextLabel")
- p.Name=name
- p.Text=name
- p.Font=style.font
- p.TextScaled=true
- p.TextWrapped=true
- p.BorderSizePixel=0
- p.BackgroundColor3=color(bg)
- p.TextColor3=color(fg)
- p.Parent=parent
- Instance.new("UICorner",p).CornerRadius=UDim.new(0,style.radius)
- Instance.new("UITextSizeConstraint",p).MaxTextSize=cap
- local pad=Instance.new("UIPadding",p)
- pad.PaddingLeft=UDim.new(0,4)
- pad.PaddingRight=UDim.new(0,4)
- if action then
-  local scale=Instance.new("UIScale",p)
-  local pressed
-  local function release()
-   if pressed then pop(p,pressed) pressed=nil end
-  end
-  p.MouseButton1Down:Connect(function()
-   if impact.reduced then return end
-   local side=math.min(p.AbsoluteSize.X,p.AbsoluteSize.Y)
-   pressed=math.clamp(44*scale.Scale/math.max(side,1),.86,1)
-   Tween:Create(scale,TweenInfo.new(.03),{Scale=pressed}):Play()
-  end)
-  p.MouseLeave:Connect(release)
-  p.MouseButton1Up:Connect(release)
-  p.Activated:Connect(function()
-   release()
-   sounds.click()
-   action()
-  end)
- end
- return p
-end
-local function bar(name,width,height,top)
+local function bar(name,width,height)
  local f=Instance.new("Frame",gui)
  f.Name=name
  f.BackgroundTransparency=1
- f.AnchorPoint=Vector2.new(.5,if top then 0 else 1)
- f.Position=UDim2.new(.5,0,if top then 0 else 1,if top then 4 else -6)
+ f.AnchorPoint=Vector2.new(.5,1)
+ f.Position=UDim2.new(.5,0,1,-6)
  f.Size=UDim2.new(1,-12,0,height)
  Instance.new("UISizeConstraint",f).MaxSize=Vector2.new(width,height)
  return f
 end
-local head=bar("Header",680,110,true)
-local title=tile(head,"Timer",navy,cream,52)
-edge(title,cream)
-local sub=tile(head,"Info",gold,navy,19)
-local build=bar("Build",style.size.deck*1.6,style.size.card*1.6,false)
-local nav=bar("Watch",338,44,false)
-local watching=tile(nav,"Target",navy,cream,16)
-local summary=tile(nav,"Summary",navy,cream,17)
-summary.TextScaled=false
-summary.TextSize=16
-summary.TextWrapped=false
-local function compact(n)
- return if n>=1000000 then math.floor(n/1000000).."M" elseif n>=10000 then math.floor(n/1000).."k" else tostring(n)
-end
-local collection=require(F.Collection)(gui,tile,style)
-local scores=require(F.Standings)(gui,tile,style)
+local build=bar("Build",style.size.deck*1.6,style.size.card*1.6)
+local nav=bar("Watch",404,46)
+local collection=require(F.Collection)(gui)
+local scores=require(F.Standings)(gui)
 local S=style
 local I,Z,T=S.icon,S.size,S.time
 local offset,scale=UDim2.fromOffset,UDim2.fromScale
@@ -122,7 +52,7 @@ for _,p in {floors,cash} do
  band.Size=UDim2.new(1,-11,0,3)
  band.Position=UDim2.new(0,1,1,-3)
 end
-U.icon(floors.Face,I.floors,.24,.5,25)
+U.tower(floors.Face,.224,.5,30)
 local count=U.number(floors.Face,"Count",.58,Z.number,S.white)
 U.icon(cash.Face,I.coin,.36,.5,28)
 local credits=U.number(cash.Face,"Amount",.68,Z.number,S.yellow)
@@ -136,7 +66,7 @@ for _,x in {.185,.815} do
  mark.ImageColor3=S.black
  table.insert(warning,mark)
 end
-local mode=at(U.plate(strip,"Mode",S.dark,2),8,Z.strip+3,104,20)
+local mode=at(U.plate(strip,"Mode",S.dark,2),8,Z.strip+3,109,20)
 local rules=U.text(mode.Face,"Round","",.5,.48,1,1,Z.small,S.yellow)
 local money=Instance.new("NumberValue")
 money.Changed:Connect(function(v) credits.Text=tostring(math.round(v)) end)
@@ -150,11 +80,13 @@ U.icon(badge.Face,I.tick,.21,.5,28)
 local done=U.text(badge.Face,"State","READY!",.6,.47,.8,1,Z.ready,S.white,true)
 
 -- Keep the existing MENU shortcut and its handlers. Only dress the in-game button.
+local shortcut
 local function dressMenu(o)
  if not o:IsA("TextButton") or o.Text~="☰ MENU" or o:FindFirstChild("Shortcut") then return end
  local w=o.Parent
  if not (w:FindFirstChild("Base") and w:FindFirstChild("Shadow") and o:FindFirstChild("Sheen")
   and o:FindFirstChild("UIStroke") and o:FindFirstChild("UIPadding")) then return end
+ shortcut=w
  w.Size=offset(80,50)
  w.Position=offset(5,4)
  w.Base.Visible=false
@@ -180,14 +112,14 @@ local function deny(item)
  U.cue("deny")
  if impact.reduced then
   U.tween(item.price,T.fade,{TextColor3=S.red})
-  task.delay(T.warn,function() if item.locked then U.tween(item.price,T.fade,{TextColor3=S.white}) end end)
+  task.delay(T.warn,function() if item.locked then U.tween(item.price,T.fade,{TextColor3=S.grey}) end end)
   return
  end
  U.pop(credits,1.24)
  local price=item.price
  price.TextColor3=S.red
  U.pop(price,1.35)
- task.delay(T.warn,function() if item.locked then price.TextColor3=S.white end end)
+ task.delay(T.warn,function() if item.locked then price.TextColor3=S.grey end end)
  local cap=item.hit.Cap
  cap.Rotation=-5
  Tween:Create(cap,TweenInfo.new(T.shake,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,1,true),{Rotation=5}):Play()
@@ -196,10 +128,30 @@ end
 
 return function(send,move)
  local buttons={}
+ -- Ordered requests can reach the server before the refund snapshot. Never render this input buffer.
+ local confirmed,refund,ruleset,untilTime,refundAt
+ local function sendEdit(key)
+  -- Reset and the following tap can otherwise hit the server's 45 ms input limit together.
+  local waitFor=(refundAt or 0)-os.clock()
+  if waitFor>0 then
+   local id=round
+   task.delay(waitFor,function() if id==round and build.Visible then send(key) end end)
+  else send(key) end
+ end
+ local function edit(key)
+  if key~="Ready" and confirmed then
+   if not refund or os.clock()>untilTime then refund=table.clone(confirmed) end
+   tower.edit(refund,key,ruleset)
+   untilTime=os.clock()+1
+  end
+  send(key)
+  if key~="Ready" then refundAt=os.clock()+.065 end
+ end
  local function place(key)
   local item=buttons[key]
-  if item.locked then deny(item) return end
-  send(key)
+  if item.locked and not (refund and os.clock()<=untilTime and tower.edit(refund,key,ruleset)) then deny(item) return end
+  if not item.locked and refund and os.clock()<=untilTime then tower.edit(refund,key,ruleset) end
+  sendEdit(key)
   if not impact.reduced then
    item.pic.Rotation=-16
    U.tween(item.pic,T.back,{Rotation=0},Enum.EasingStyle.Back)
@@ -212,7 +164,7 @@ return function(send,move)
   buttons[key]={hit=hit,paint=paint,pic=pic,price=price}
  end
  for i,key in {"Undo","Reset","Ready"} do
-  local b,face=U.button(deck,key,function() send(key) end,i==3)
+  local b,face=U.button(deck,key,function() edit(key) end,i==3)
   buttons[key]={hit=b}
   if i==3 then
    local label=U.text(face,"Label","READY!",.5,.47,1,1,Z.ready,S.white,true)
@@ -221,20 +173,31 @@ return function(send,move)
    U.icon(face,if i==1 then I.undo else I.bin,.5,.5,31)
   end
  end
- for i,label in {"‹ PREV","ARENA","NEXT ›"} do
-  local b=tile(nav,label,if i==2 then gold else navy,if i==2 then navy else cream,17,function() move(i-2) end)
-  b.Position=UDim2.fromScale((i-1)/3,0)
-  b.Size=UDim2.new(1/3,-5,0,49)
+ local names={"PREV","ARENA","NEXT"}
+ local centre
+ for i,label in names do
+  local b,face=U.button(nav,label,function() move(i-2) end)
+  b.Position=scale((i-1)*.25+(if i==3 then .25 else 0),0)
+  b.Size=scale(if i==2 then .5 else .25,1)
+  if i==2 then
+   U.text(face,"Action",label,.5,.26,1,.5,15,S.yellow)
+   centre=U.caption(face,"Target","",.5,.72,.85,.5,16)
+  else
+   U.text(face,"Title",label,.5,.48,1,1,Z.label)
+  end
  end
+ local opening=U.plate(gui,"Opening",S.dark,4)
+ opening.AnchorPoint=Vector2.new(.5,0)
+ at(opening,0,2,208,45)
+ opening.Position=UDim2.new(.5,0,0,2)
+ local nextUp=U.text(opening.Face,"Title","GET READY",.5,.47,1,1,30,S.yellow,true)
  build.Visible=false
  local function draw(s,target)
   local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
   if w<1 or h<1 then return end
-  local narrow,short=w<640,h<510
 
   local phase=s.phase
-  local fall=phase=="DROP" or phase=="RESOLUTION"
-  local reveal=phase=="OBJECT_REVEAL" or phase=="COUNTDOWN"
+  if shortcut and gui.Enabled and not user:GetAttribute("MenuOpen") then shortcut.Visible=phase=="BUILDING" and not gui.Collection.Visible end
   local mine,watch
   for _,r in s.rows do
    if r.id==user.UserId then mine=r end
@@ -272,30 +235,29 @@ return function(send,move)
    confirm.Size=offset(200,46)
    confirm.Position=UDim2.new(.5,0,0,2)
    done.TextSize=Z.ready
-   done.Text="READY!  "..math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
+   done.Text="REVEAL  "..math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
   end
   strip.Visible=building
-  collection(s,short)
-  head.Visible=not fall and not reveal and not building and not ready and not gui.Collection.Visible
-  nav.Visible=not building and not reveal and #s.rows>0 and not gui.Collection.Visible
-  nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,49)
+  local secs=math.max(0,math.ceil((s.deadline or 0)-workspace:GetServerTimeNow()))
+  collection(s,mine)
+  local waiting=phase=="BUILDING" and not mine
+  opening.Visible=waiting or phase=="WAITING" or phase=="RESET"
+  nextUp.Text=(if waiting then "REVEAL" else "GET READY")..(if secs>0 then "   "..secs else "")
+  nav.Visible=(waiting or ready==true) and #s.rows>0
+  nav.Size=offset(math.min(w-220,388),46)
   nav.Position=UDim2.new(.5,0,1,-8)
-  nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
-  summary.Visible=false
-  watching.TextScaled=true
-  watching.TextWrapped=true
-  watching.Visible=not fall and not reveal
-  watching.Size=UDim2.new(1,-5,0,24)
-  watching.Position=UDim2.fromOffset(0,-28)
-  watching.Text=if not watch then "Arena overview" elseif watch==mine then "Your tower" else "Watching "..watch.name
-  scores(s,short,reveal)
-  if fall or reveal or ready then return end
-  local secs=math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
+  centre.Text=if not watch then "Arena overview" elseif watch==mine then "Your tower" else watch.name
+  nav.ARENA.Cap.Face.Action.Text=if not watch and mine then "MY BAY" else "ARENA"
+  scores(s,mine,secs)
+  if gui.Collection.Visible then return end
   if building then
    local stack=mine.stack
+   if entering or (confirmed and #stack<#confirmed) then refund=nil end
+   confirmed,ruleset=stack,s.rules
    local left=s.rules.budget-tower.cost(stack)
    zoom.Scale=math.min(factor,math.max(.9,(w-2*game.GuiService.TopbarInset.Min.X-8)/334))
    strip.Position=UDim2.new(.5,0,0,3-game.GuiService:GetGuiInset().Y)
+   mode.Visible=s.rules.id~="standard"
    rules.Text=s.rules.name
    count.Text=#stack.." / "..s.rules.limit
    timer.Text=tostring(secs)
@@ -322,16 +284,17 @@ return function(send,move)
     amount,round=left,s.round
    end
    deckZoom.Scale=factor
-   local bw=math.min(w/factor-18,Z.deck)
+   local bw=math.min(w/factor-10,Z.deck)
    build.Size=offset(bw*factor,Z.card*factor)
    deck.Size=offset(bw,Z.card)
-   local tools=math.max(48,bw*.073)
-   local main=math.max(104,bw*.155)
+   local tools=math.max(48,bw*.068)
+   local main=math.max(118,bw*.191)
    local width=(bw-tools*2-main)/6
    local x=0
    for j,key in {"Undo","Reset",table.unpack(M.Order)} do
     local item=buttons[key]
     local unit=if j<=2 then tools else width
+    if j>2 then item.hit.Cap.Face.NameTag.TextSize=if width<76 then 16 else Z.label end
     local hit=at(item.hit,x,if j<=2 then Z.card-Z.tool else 0,unit-3,if j<=2 then Z.tool else Z.card)
     if entering then U.enter(hit.Cap.Face,j*T.stagger) end
     x+=unit
@@ -340,53 +303,6 @@ return function(send,move)
    if entering then U.enter(r.Cap.Face,9*T.stagger) end
    return
   end
-  local cx=math.min(w-12,680)/2
-  title.TextColor3=color(cream)
-  title.BackgroundColor3=color(navy)
-  sub.Visible=true
-  sub.BackgroundColor3=color(gold)
-  sub.TextColor3=color(navy)
-  local wide=math.min(w-318,if short then 254 else 420)
-  if narrow then wide=w-26 end
-  at(title,cx-wide/2,if narrow then 74 else 4,wide,if short then 38 else 46)
-  at(sub,cx-wide/2,if narrow then 124 elseif short then 46 else 54,wide,28)
-  if phase=="BUILDING" then
-   title.Text=(if mine then "READY" else "NEXT ROUND").."  •  "..secs.."s"
-   sub.Text=s.rules.name
-  elseif phase=="RESULTS" then
-   title.Text,sub.Text=impact.result(s,mine,secs)
-   local p=s.profile
-   if p then
-    local reward=if p.lastRound==s.round then p.lastResult else nil
-    local status=if reward and reward.levelUp then "LEVEL UP! " else "LV "
-    if narrow then
-     local width=w-24
-     at(summary,(232-width)/2,-58,width,26)
-     at(watching,(232-width)/2,-30,width,26)
-     summary.Visible=true
-     summary.Text=(if reward and reward.levelUp then "LV UP " else "LV ")..compact(p.level).." • "..compact(p.into).."/"..compact(p.needed).." XP"..(if reward then "   +"..compact(p.lastXP).." XP" else "")
-     watching.TextScaled=false
-     watching.TextSize=16
-     watching.TextWrapped=false
-     watching.Text=(if reward and reward.record then "New best " else "Best ")..compact(p.best).."  Wins "..compact(p.wins).."  Streak "..compact(p.streak)
-    else
-     watching.Text=status..p.level.." • "..p.into.."/"..p.needed.." XP  •  "..(if reward and reward.record then "NEW BEST " else "Best ")..p.best.."  Wins "..p.wins.."  Streak "..p.streak
-     if reward then
-      watching.Size=UDim2.new(1,-6,0,46)
-      watching.Position=UDim2.new(0,3,0,-50)
-      watching.Text="Played +"..reward.participation.." • Floors +"..reward.survival..(if reward.victory>0 then " • Win +"..reward.victory else "").." = "..p.lastXP.." XP\n"..watching.Text
-     end
-    end
-   end
-   if s.winners~="" then
-    title.Text=(if s.winners:find(" + ",1,true) then "TIE" else "WIN").."  •  "..title.Text
-    title.BackgroundColor3=color(gold)
-    title.TextColor3=color(navy)
-    sub.BackgroundColor3=color(navy)
-    sub.TextColor3=color(cream)
-    if mine and mine.rank==1 and mine.hit.alive>0 then sub.TextColor3=color(gold) end
-   end
-  else title.Text="FIRST DROP" sub.Text="Preparing bays…" end
  end
  return draw,gui
 end

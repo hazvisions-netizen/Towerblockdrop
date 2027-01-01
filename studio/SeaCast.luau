@@ -114,9 +114,9 @@ return function(root,group,part,box,oval,rod,fan)
   arc(m,V(11.55,.68,-2),V(12.91,-.17,0),V(11.55,.68,2),.16,ink)
   return m
  end
- local mom=turtle(root,"Turtle",C(-93,32,-36)*A(.08,-.36,.08))
+ local mom=turtle(root,"Turtle",C(-92,32,-30)*A(.08,-.36,.08))
  turtle(mom,"Baby",C(0,5.46,0)*A(0,-.18,0)):ScaleTo(.41)
- local oct=group(root,"Octopus",C(-235,39,-260))
+ local oct=group(root,"Octopus",C(-246,37,-198))
  local red="EF4363"
  oval(oct,0,16,0,50,55,46,red)
  oval(oct,0,3,4,48,32,45,"FF765B")
@@ -140,7 +140,7 @@ return function(root,group,part,box,oval,rod,fan)
    end
   end
  end
- local diver=group(root,"Diver",C(86,24,-20)*A(0,-.44,.22))
+ local diver=group(root,"Diver",C(86,24,-18)*A(0,-.44,.22))
  oval(diver,0,0,0,4,5.6,3.5,orange)
  oval(diver,0,4,0,7.25,7.1,7.1,gold)
  oval(diver,0,4,1.1,6.85,6.62,5.84,ink)
@@ -166,7 +166,7 @@ return function(root,group,part,box,oval,rod,fan)
  rod(diver,V(0,0,4.28),V(0,0,4.4),1.33,ink)
  bead(diver,V(.23,.21,4.41),.46,sea)
  -- Pearl divers' broken amphora by the western border
- local beach=group(root,"Treasure",C(-76,4.2,10))
+ local beach=group(root,"Treasure",C(-72,4.2,21))
  for x=-2,2 do for z=-2,2 do
   part(beach,C(x*1.86,.04,z*1.86)*A(0,pi/4,0),V(1.27,.12,1.27),if (x+z)%2==0 then "249AA8" else "FFB539")
  end end
@@ -232,7 +232,7 @@ return function(root,group,part,box,oval,rod,fan)
   end
  end
  for i=1,10 do
-  local m=group(root,"Jelly",C(327*sin(i*6.9),43+64*cos(i*2),-248))
+  local m=group(root,"Jelly",C(327*sin(i*6.9),66+53*cos(i*2),-248))
   oval(m,0,0,0,15,10,15,"FD9AFF").Transparency=.23
   oval(m,0,-2,0,13,4,13,"FAA3FC").Material=Enum.Material.Neon
   for j=-2,2 do

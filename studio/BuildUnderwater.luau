@@ -47,7 +47,8 @@ end
 local rays=group(root,"Sunlight")
 local lid=box(rays,0,256,0,920,1,920,"88FFFF")
 lid.Transparency=1
-wet(lid,221,.42,true) wet(lid,347,.65,true)
+wet(lid,221,.61,true) wet(lid,347,.71,true)
+for _,tex in lid:GetChildren() do tex.Color3=Color3.fromRGB(220,255,255) end
 for i=1,34 do
  local x,z=rng:NextNumber(-350,340),rng:NextNumber(-219,-89)
  local a,b=Instance.new("Attachment",lid),Instance.new("Attachment",lid)
@@ -70,6 +71,11 @@ for i=-10,10 do
    if j==2 or j==-5 then part(square,C(x,4.15,z)*A(0,.785,0),V(3,.06,3),gold) end
   end
  end
+end
+wet(box(square,0,4.07,46,164,.13,10,"F4C98D"),21,.32)
+for i=-20,20 do
+ local x=i*4
+ oval(square,x,4.14,45+sin(i)*2,6,.28,3+cos(i),"FFDE9C")
 end
 local wash=box(square,0,4.24,0,164,.04,82,light)
 wash.Transparency=1 wet(wash,22,.36)
@@ -110,6 +116,14 @@ end end
 for i=-5,5 do
  for k=1,6 do box(city,i*14,3-k*1.36,-40-k*2.25,13.85,1.8,2.4,if k==1 then gold else light) end
 end
+for j=-5,5 do
+ local x=j*42
+ local z=if math.abs(j)>3 then 87 else 130
+ for n=0,2 do
+  box(city,x,-31-n*27,z,37-n*2,4,33,"CF844F")
+  for k=-1,1,2 do pillar(city,x+k*13,-56-n*27,z,24,6) end
+ end
+end
 for i=1,46 do
  local a=i*2*pi/46
  local x,z=405*cos(a),-120-295*sin(a)
@@ -140,7 +154,7 @@ for j=-3,3 do
   pillar(city,j*21+9,-120,41,115,4)
  end
 end
-local palace=group(root,"Temple",C(-225,0,-252)*A(0,.52,0))
+local palace=group(root,"Temple",C(-270,-19,-175)*A(0,.52,0))
 box(palace,0,-49,0,148,208,114,rock)
 for k=0,10 do box(palace,0,46+k*2,62-k*2,118-k*2,3,42,if k%2==0 then gold else light) end
 box(palace,0,97,-10,115,69,66,deep)
@@ -155,13 +169,18 @@ for i=-2,2 do
 end
 part(palace,C(0,140,56)*A(0,0,.785),V(25,25,6),gold)
 part(palace,C(0,140,60)*A(0,0,.785),V(16,16,4),mint,"light")
+for i=-3,3 do
+ local a=i*.35
+ part(palace,C(sin(a)*31,154+cos(a)*29,18)*A(0,0,-a),V(3,15,3),"FFD673","light")
+ box(palace,i*18,124,42,13,3,3,"FFB646","light")
+end
 for i=0,3 do
  pillar(city,140+i*78,-145,-180,237-i*6,20)
  if i<3 then arch(city,179+i*78,89-i*6,-180,39,16,if i==0 then 6 else 16) end
 end
 -- Two monumental pearl guardians
 for _,s in {-1,1} do
- local m=group(city,"Sentinel",C(s*207,0,-194)*A(0,-s*.65,0))
+ local m=group(city,"Sentinel",C(s*184,0,-182)*A(0,-s*.65,0))
  box(m,0,-67,0,54,156,55,rock)
  for k=-2,2 do pillar(m,k*10,-62,28,72,5) end
  for k=-2,2 do box(m,k*6,43,14,3,49,1,gold) end
@@ -218,6 +237,24 @@ end
 box(wreck,0,0,0,70,5,29,"593550")
 rod(wreck,V(-5,0,0),V(-14,53,0),3,rock)
 rod(wreck,V(-35,39,0),V(14,45,0),2,sun)
+local clam=group(city,"Pearl",C(-106,10,-22)*A(0,.6,0))
+for i=-5,5 do
+ for _,s in {-1,1} do
+  part(clam,A(s*.46+.41,i*.173,0)*C(0,0,12),V(6,4,29),if i%2==0 then "FD83C2" else "D0469C","o")
+ end
+end
+oval(clam,0,7,16,10,10,10,"FFE7C0")
+for k=-3,3 do
+ local x=113+k*6
+ fan(city,C(x,-4,-25+6*cos(k)),2.3+cos(k),reef[k%5+1])
+end
+local anchor=group(wreck,"Anchor",C(14,3,20)*A(0,0,.45))
+rod(anchor,V(0,-9,0),V(0,10,0),2,deep)
+rod(anchor,V(-5,6,0),V(5,6,0),1.8,deep)
+for _,k in {-1,1} do
+ rod(anchor,V(0,-9,0),V(7*k,-5,0),2,deep)
+ rod(anchor,V(7*k,-5,0),V(8*k,0,0),2,deep)
+end
 local sub=group(root,"Sub",C(100,39,-34)*A(0,-.5,0))
 oval(sub,0,0,0,28,14,13,"FFB214")
 oval(sub,-9,0,0,13,12,12,deep)

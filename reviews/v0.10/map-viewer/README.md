@@ -2,7 +2,11 @@
 
 Ben · 1 January 2027 · [Editing guide](../../../docs/maps/MAP_VIEWER.md) · [Startup](../../../docs/maps/MAP_SWITCHER.md)
 
-Local Studio copy of the Demolition Show test build. The initial Rounds, MapSwitcher and Maps matched main. Team Create remains unchanged pending Ben's v80 confirmation.
+[Lighting checks](lighting.md) · v80 is published. Local Studio test of the shared layout, using the original maps and Style signs. The sky walls hide only in the overview on this editor's camera.
+
+![Clear daylight overview in local Studio](clear.jpg)
+
+### Earlier view before the Edit light change
 
 ![Overview and five camera views](display.jpg)
 

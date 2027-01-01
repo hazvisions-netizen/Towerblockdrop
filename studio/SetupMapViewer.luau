@@ -18,17 +18,22 @@ local function measure(model)
  end
  return lo,hi,count
 end
+local style=require(game.ReplicatedStorage.FirstDrop.Style:Clone())
 local colors={Harbour={"033154","73d9ff"},Rooftop={"542136","ff9847"},Moon={"22265f","bc9afe"},Everest={"123354","ddfaff"},Underwater={"034340","57efad"}}
-local function sign(parent,m,x)
+local function sign(parent,m,x,near)
  local colors=colors[m.id] or colors.Harbour
  local p=Instance.new("Part")
- p.Name=m.id p.Anchored=true p.Locked=true p.CanQuery=false p.CanTouch=false p.CanCollide=false p.Transparency=1
- p.Size=V(1130,197,1) p.CFrame=C(x,3100,1370)*CFrame.Angles(-math.pi/2,0,0) p.Parent=parent
+ p.Name=if near then m.id.."Yard" else m.id p.Anchored=true p.Locked=true p.CanQuery=false p.CanTouch=false p.CanCollide=false p.Transparency=1
+ p.Size=if near then V(42,8,1) else V(1620,310,1)
+ p.CFrame=C(x,if near then 5 else 0,if near then 49 else 1660)*CFrame.Angles(-.79,0,0)
+ p.Parent=parent
  local tag=Instance.new("SurfaceGui",p)
- tag.Face=Enum.NormalId.Back tag.CanvasSize=Vector2.new(830,154) tag.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize tag.MaxDistance=50000 tag.AlwaysOnTop=false tag.LightInfluence=0 tag.Brightness=16
+ tag.Face=Enum.NormalId.Back tag.CanvasSize=Vector2.new(860,165)
+ tag.SizingMode=Enum.SurfaceGuiSizingMode.FixedSize tag.MaxDistance=if near then 500 else 50000
+ tag.LightInfluence=0
  local label=Instance.new("TextLabel",tag)
  label.Size=UDim2.fromScale(1,1) label.BackgroundColor3=Color3.fromHex(colors[1])
- label.TextColor3=Color3.fromHex(colors[2]) label.Font=Enum.Font.FredokaOne label.TextSize=78
+ label.TextColor3=Color3.fromHex(colors[2]) label.FontFace=style.big label.TextSize=96
  label.Text=string.upper(m.name)
  Instance.new("UICorner",label)
 end
@@ -62,10 +67,11 @@ for _,m in maps do
   assert(root==yard.Scenery.Harbour and select(3,measure(root))==m.parts)
   hi=math.max(hi,workspace.Baseplate.Position.X+workspace.Baseplate.Size.X/2)
  end
+ sign(signs,m,x)
+ sign(signs,m,x,true)
  edge=x+hi
 end
-local center=(edge-1100)/2
-for i,m in maps do sign(signs,m,center+(i-(#maps+1)/2)*1210) end
+require(game.ServerScriptService.GameLighting:Clone()).stage()
 local ch=game:GetService("ChangeHistoryService")
 local rec=ch:TryBeginRecording("Stage real maps")
 local ok,err=pcall(function()

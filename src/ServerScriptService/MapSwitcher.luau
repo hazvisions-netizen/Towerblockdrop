@@ -8,6 +8,7 @@ if display then display.Parent=nil end
 -- If anything is missing or fails, the old map stays and the rounds continue.
 local SS=game:GetService("ServerStorage")
 local F=game.ReplicatedStorage.FirstDrop
+require(script.Parent.GameLighting).restore()
 local list=require(F.Maps)
 local M={every=4}
 local byId={}

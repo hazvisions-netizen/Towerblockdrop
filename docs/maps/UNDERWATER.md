@@ -109,3 +109,20 @@ Set name `Scenery.Underwater`, original in `ServerStorage.SceneryStore.Underwate
 ## Rules
 
 Only original or properly licensed models, sounds, signs and pictures. No characters, names or buildings from films or games. No real religious symbols on temples and statues. Nothing about drowning, and no bones. Pads, tower heights, damage, crowd platform and cameras stay exactly the same.
+
+## Part 1 review (1 January 2027)
+
+Reviewed by Claude from the pictures, both clips and the code on 96cbe29. Not played by Claude. ChatGPT: pass, 6.5 out of 10. Gemini: pass only after fixing the whale first. Result: good base, go on to part 2, whale first.
+
+**Keep:** the colours, the water surface, the size of the whale, the turtle, diver, octopus face and crab, and how clear the materials are.
+
+**Fix first in part 2, in this order:**
+1. The whale is navy on royal blue and melts away behind six towers. It needs a rim of light, brighter water behind it, a slightly higher route and a tail beat beside the object's name. It fades to see-through at the end instead of swimming out of sight. Up close its colour borders are jagged.
+2. Whale cam: when it blinks, the whole eye turns see-through. The eye fills too much of the picture, and at the right the city ends in a straight edge.
+3. The temple does not read as golden or great. In the crowd view it is a purple wall and MENU covers its crown.
+4. Smooth purple balls instead of reef, a clam that looks like spikes around an egg, kelp made of ovals, bead-like octopus arms.
+5. The same houses, arches and domes again and again. Large plain walls around the square.
+
+**Not followed:** Gemini's wish for a jagged, more threatening whale and sharper mascots. Ben chose a friendly whale. Crane spacing and the results screen are shared by all maps and not part of this job.
+
+**Still unproven:** a real phone, a second real player, and the map next to the exact current Moon scripts.

@@ -577,3 +577,4 @@ Record dated releases, handovers, blockers and place locks here with the task ID
 - 2027-01-01 · Ben to Haz, DA-131. Testing local six-tower views, whale pass, two rounds and map restoration. Underwater disabled.
 - 2027-01-01 · Ben to Haz, DA-131. Part 1 review ready on main. Code only on ben/DA-131-underwater at 96cbe29. No shared edits. Ben reviews before part 2. DA-141 player remains separate.
 - 2027-01-01 · Ben to Haz, DA-147. New task: Ben picked a new game icon, the tilted red sofa, saved in art/launch/v2 with the blind vote results. Nothing is uploaded and Haz has nothing to do.
+- 2027-01-01 · Ben to Haz, DA-131. Part 1 reviewed, good base. Part 2 starts when Ben sends it: clearer whale, golden temple, real reef, full detail, six surprises and the octopus. Review at the bottom of docs/maps/UNDERWATER.md. Branch and local file only, nothing for Haz to do.

@@ -11,14 +11,13 @@ local FONT=Enum.Font.FredokaOne
 local function new(c,p,parent) local o=Instance.new(c) for k,v in p do o[k]=v end o.Parent=parent return o end
 
 local gui=new("ScreenGui",{Name="OneMove",ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,DisplayOrder=8},player:WaitForChild("PlayerGui"))
-local card=new("Frame",{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,12,.5,0),Size=UDim2.fromOffset(240,150),BackgroundColor3=INK,BorderSizePixel=0,Visible=false},gui)
+local card=new("Frame",{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,12,.5,0),Size=UDim2.fromOffset(240,130),BackgroundColor3=INK,BorderSizePixel=0,Visible=false},gui)
 new("UICorner",{CornerRadius=UDim.new(0,16)},card)
 new("UIStroke",{Color=MINT,Thickness=3},card)
 local scale=new("UIScale",{},card)
 new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,8),Size=UDim2.new(1,-50,0,26),Font=FONT,TextScaled=true,TextColor3=MINT,TextXAlignment=Enum.TextXAlignment.Left,Text="ONE MOVE AWAY"},card)
 local body=new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,38),Size=UDim2.new(1,-24,0,84),Font=FONT,TextScaled=true,TextWrapped=true,TextColor3=PAPER,TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,Text=""},card)
 new("UITextSizeConstraint",{MaxTextSize=20},body)
-new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(12,124),Size=UDim2.new(1,-24,0,18),Font=FONT,TextScaled=true,TextColor3=Color3.fromHex("AEB8C0"),TextXAlignment=Enum.TextXAlignment.Left,Text="True for that payload only"},card)
 local close=new("TextButton",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,8),Size=UDim2.fromOffset(28,28),BackgroundColor3=Color3.fromHex("E45C42"),Font=FONT,Text="X",TextScaled=true,TextColor3=PAPER},card)
 new("UICorner",{CornerRadius=UDim.new(1,0)},close)
 local pill=new("TextButton",{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,12,.5,0),Size=UDim2.fromOffset(84,40),BackgroundColor3=MINT,Font=FONT,Text="Tip",TextScaled=true,TextColor3=INK,Visible=false},gui)
@@ -27,7 +26,7 @@ new("UIStroke",{Color=INK,Thickness=3},pill)
 
 local function fit()
  local s=gui.AbsoluteSize
- if s.X>0 then scale.Scale=math.clamp(math.min(s.X*.34/240,s.Y*.4/150),.62,1) end
+ if s.X>0 then scale.Scale=math.clamp(math.min(s.X*.34/240,s.Y*.4/130),.62,1) end
 end
 gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 task.defer(fit)

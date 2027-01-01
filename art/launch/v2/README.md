@@ -28,3 +28,7 @@ Limits: AI voters are not real players. ChatGPT's voters favoured ChatGPT's own 
 2. Ben picks the wide thumbnails.
 3. New art shows no player names.
 4. Upload with approval, then compare A and B with real players.
+
+## Thumbnails for upload
+
+Four 1920x1080 pictures in the same style as the icon, handed to Ben on 1 January 2027, who uploads them. Order: `1-thumbnail-sofas.png`, `2-thumbnail-winner.png`, `3-thumbnail-moon.png`, `4-thumbnail-anvils.png`. Made by ChatGPT from our brief and enlarged from 854x480 captures, so they are slightly soft at full size. No names, text or brands in them.

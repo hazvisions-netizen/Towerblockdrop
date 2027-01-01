@@ -50,7 +50,7 @@ Left is the previous startup, right is DA-150. Both use the same build framing o
 | Everest already stored | Accept the legacy location | Pass. Both Everest and Underwater selected successfully. |
 | Six camera actions | Local focus moves only | Installed DropAnythingMaps locally in Ben's Studio. Exercised the plugin module for all five destinations and ALL MAPS. Each focus X, local sky visibility and unchanged Edit time and fog passed. No plugin errors on reopen. Studio's default plugin API permission and its inherited game value were verified off again. |
 
-The first automatic overview opened wider than pressing ALL MAPS after the viewport settled. All five worlds were visible. The Studio background tool can run the camera code but cannot click native local toolbar buttons.
+Ben clicked Harbour, Rooftop, Moon, Everest, Underwater and ALL MAPS in the installed toolbar and confirmed all six worked. The first automatic overview opened wider than pressing ALL MAPS after the viewport settled. All five worlds were visible. DA-156 tracks this framing difference.
 
 Test scripts, fault injections, position samples and DevMode overrides removed. Studio stopped in Edit. No live client, phone or destructive whole-place restore tested. No publication.
 

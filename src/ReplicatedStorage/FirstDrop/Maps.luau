@@ -3,7 +3,8 @@
 -- optional FirstDrop ModuleScript with {day, dusk, start(root)} (docs/maps/MAP_SWITCHER.md). Only enabled maps are
 -- picked; disabled ones can still be forced with DevMode map(id). With one enabled map nothing ever changes.
 return {
- {id="Harbour",name="The Harbour",set="Harbour",sea=true,enabled=true},
- {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,client="Sunset",enabled=true},
- {id="Moon",name="Moon Base",set="Moon",sea=false,client="Moon",enabled=true},
+ {id="Harbour",name="The Harbour",set="Harbour",parts=249,sea=true,enabled=true},
+ {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,parts=1964,client="Sunset",enabled=true},
+ {id="Moon",name="Moon Base",set="Moon",sea=false,parts=4895,client="Moon",enabled=true},
+ {id="Everest",name="Everest Summit",set="Everest",parts=10446,sea=false,client="Everest",enabled=true},
 }

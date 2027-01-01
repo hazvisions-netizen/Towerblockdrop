@@ -213,8 +213,8 @@ return function(root,atmosphere)
   end
   state=s
  end
- local t,elapsed,avg,nextWindow=0,0,1/60,0
- connection=run.Heartbeat:Connect(function(dt)
+ local t,avg,nextWindow=0,1/60,0
+ connection=run.RenderStepped:Connect(function(dt)
   local now=workspace:GetServerTimeNow()
   local phase=state and state.phase
   local quiet=phase=="COUNTDOWN" or phase=="DROP" or phase=="RESOLUTION"
@@ -232,10 +232,7 @@ return function(root,atmosphere)
    end
   end
   if fly then fly(phase,u,dt,calm,quiet) end
-  elapsed+=dt
-  if elapsed<(if slow then .10 else .055) then return end
-  t+=elapsed*(if calm then .18 else 1)
-  elapsed=0
+  t+=dt*(if calm then .18 else 1)
   dim(if quiet then 1 elseif phase=="OBJECT_REVEAL" then ease((u-.64)/.32)
    elseif phase=="RESULTS" then 1-ease(u*4) else 0)
   if calm and event then endEvent() end
@@ -255,8 +252,7 @@ return function(root,atmosphere)
    end
   end
   for _,e in steam do e.Rate=if slow then 1 else 3 end
-  -- Streets are below the crowd sightline. Resume from the clock after the cut.
-  if not wide then
+  do
    for i,v in poses do
     local x=(v.cf.X+t*v.speed+v.range)%(2*v.range)-v.range
     frames[i]=v.cf+V(x-v.cf.X,0,0)

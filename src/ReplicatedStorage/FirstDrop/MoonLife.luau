@@ -74,7 +74,7 @@ return function(root)
    return cf
   end
  end
- local time,farTime=0,0
+ local time=0
 
  local visible={}
  local function show(m,on)
@@ -102,11 +102,9 @@ return function(root)
   local boost=if event==1 then sin(u*pi)^2 else 0
   local buggy=paths[1](delta,boost)
   local tanker=paths[2](delta,boost)
-  farTime+=delta
-  if not slow or farTime>=.08 or dt==0 then
-   paths[3](farTime,boost)
-   paths[4](farTime,boost)
-   farTime=0
+  do
+   paths[3](delta,boost)
+   paths[4](delta,boost)
    root.Tram:PivotTo(rest[root.Tram]+V(125*sin(t*.145),0,0))
    for j,m in {root.Lift1,root.Lift2} do m:PivotTo(rest[m]+V(0,(3-j*2)*125*sin(t*.25),0)) end
    for j,m in {root.Cart1,root.Cart2} do m:PivotTo(rest[m]+V((3-j*2)*24*sin(t*.55),0,0)) end

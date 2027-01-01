@@ -2,14 +2,9 @@
 local Hints={}
 local user=game.Players.LocalPlayer
 local Budget=require(script.Parent.Materials).Budget
-local TEXT={
- "Tap a material to stack floors • Tap here to skip",
- "Stronger floors cost more. You have "..Budget.." credits",
- "READY locks your tower • Survive for extra XP",
-}
+local TEXT={"Tap to build","", "READY locks it in"}
+local S,U=require(script.Parent.Style),require(script.Parent.UIKit)
 local DELAY=4
-local style=require(script.Parent.Style)
-local navy,gold,cream=Color3.fromHex(style.ink),Color3.fromHex(style.signal),Color3.fromHex(style.paper)
 local replay=false
 local seen,started=false,false
 local screen,card,index,token
@@ -21,7 +16,9 @@ local function finish()
 end
 local function showAt(i)
  index=i
- card.Text=TEXT[i]
+ card.Cap.Face.Line.Text=TEXT[i]
+ for j=1,3 do card.Cap.Face["Pic"..j].Visible=j==i end
+ U.enter(card.Cap.Face)
  token=(token or 0)+1
  local mine=token
  task.delay(DELAY,function() if token==mine then advance() end end)
@@ -37,36 +34,17 @@ local function ensure(gui)
  screen.ResetOnSpawn=false
  screen.DisplayOrder=6
  screen.Parent=gui
- card=Instance.new("TextButton")
- card.Name="Hint"
- card.AnchorPoint=Vector2.new(.5,1)
- local function fit()
-  local short=screen.AbsoluteSize.Y<510
-  card.AnchorPoint=Vector2.new(if short then 0 else .5,1)
-  card.Position=if short then UDim2.new(0,8,1,-10) else UDim2.new(.5,0,1,-188)
-  card.Size=if short then UDim2.fromOffset(126,90) else UDim2.new(.9,0,0,44)
- end
- screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
- fit()
- card.BackgroundColor3=navy
- card.BorderSizePixel=0
- card.AutoButtonColor=false
- card.Font=style.font
- card.TextScaled=true
- card.TextWrapped=true
- card.TextColor3=cream
- card.Parent=screen
- Instance.new("UICorner",card).CornerRadius=UDim.new(0,10)
- Instance.new("UITextSizeConstraint",card).MaxTextSize=21
- Instance.new("UISizeConstraint",card).MaxSize=Vector2.new(480,90)
- local stroke=Instance.new("UIStroke",card)
- stroke.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
- stroke.Color=gold
- stroke.Thickness=2
- card.Activated:Connect(finish)
+ screen.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets
+ local face
+ card,face=U.button(screen,"Hint",finish)
+ card.Position=UDim2.fromOffset(9,60)
+ card.Size=UDim2.fromOffset(206,48)
+ for j,id in {S.material[1],S.icon.coin,S.icon.tick} do U.icon(face,id,.145,.5,26).Name="Pic"..j end
+ U.text(face,"Line","",.578,.47,.75,1,21)
 end
 function Hints.show(state,gui)
  if user:GetAttribute('MenuOpen') then return end
+ if user:GetAttribute("TutorialActive") then return finish() end
  if seen then return end
  if not replay and state.profile and state.profile.rounds>0 then return finish() end
  local active=false
@@ -77,11 +55,14 @@ function Hints.show(state,gui)
  if started and not building then return finish() end
  if building and not started then
   started=true
-  TEXT[2]=(state.rules and state.rules.name or "STANDARD").." • "..(state.rules and state.rules.budget or Budget).." credits • "..(state.rules and state.rules.limit or 8).." floors" -- DA-039 round budget
+  TEXT[2]=(state.rules and state.rules.budget or Budget).." credits total"
   ensure(gui)
   showAt(1)
  end
 end
+user:GetAttributeChangedSignal("TutorialActive"):Connect(function()
+ if screen and user:GetAttribute("TutorialActive") then finish() end
+end)
 local function settings()
  if user:GetAttribute("ResetHints") then
   finish()

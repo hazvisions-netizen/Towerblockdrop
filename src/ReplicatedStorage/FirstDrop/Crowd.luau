@@ -57,23 +57,24 @@ local function react(j,s,row,t,calm,yaw)
  end
 end
 
+local style=require(script.Parent.Style)
 local function disc(parent,name,size,label)
  local b=Instance.new("TextButton")
  b.Name=name
  b.AnchorPoint=Vector2.one*.5
  b.Size=UDim2.fromOffset(size,size)
  b.Position=UDim2.fromScale(.5,.5)
- b.BackgroundColor3=Color3.fromHex("102949")
+ b.BackgroundColor3=style.black
  b.BackgroundTransparency=.28
- b.TextColor3=Color3.fromHex("FFE061")
- b.Font=Enum.Font.FredokaOne
- b.TextSize=19
+ b.TextColor3=style.white
+ b.FontFace=style.body
+ b.TextSize=style.size.label
  b.Text=label
  b.Selectable=false
  Instance.new("UICorner",b).CornerRadius=UDim.new(1,0)
  local line=Instance.new("UIStroke",b)
  line.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
- line.Color=Color3.fromHex("FFF3D8")
+ line.Color=style.white
  line.Thickness=2
  b.Parent=parent
  return b
@@ -83,12 +84,21 @@ return function(hud)
  game:GetService("GuiService").TouchControlsEnabled=false
  local stick=disc(hud,"Stick",84,"")
  local knob=disc(stick,"Knob",40,"")
- knob.BackgroundColor3=Color3.fromHex("FFCA34")
+ knob.BackgroundColor3=style.yellow
  knob.Active=false
- local jump=disc(hud,"Jump",68,"JUMP")
+ local jump=require(script.Parent.UIKit).roundButton(hud,"Jump",68)
  stick.Visible=false
  jump.Visible=false
- local finger,walking
+ local finger,walking,faint
+ local function outline(dim)
+  if faint==dim then return end
+  faint=dim
+  stick.ZIndex=if dim then 2 else 4
+  for _,part in {stick,knob} do
+   part.BackgroundTransparency=if dim then 1 else .28
+   part.UIStroke.Transparency=if dim then .79 else 0
+  end
+ end
  local function begin(touch)
   if touch.UserInputType==Enum.UserInputType.Touch and not finger then finger=touch end
  end
@@ -113,11 +123,11 @@ return function(hud)
    local raised=portrait and hud.Standings.Visible and (state.phase=="DROP" or state.phase=="RESOLUTION")
    local y=if raised then -240 elseif portrait then -175 else -118
    stick.Position=UDim2.new(0,56,1,y)
-   local card=state.phase=="OBJECT_REVEAL" or state.phase=="COUNTDOWN"
-   local inset=if card and not portrait then math.min(250,hud.AbsoluteSize.Y*.46)+64 else 50
+   local inset=50
    jump.Position=UDim2.new(1,-inset,1,if portrait then y else -48)
   end
   if finger and (not show or finger.UserInputState==Enum.UserInputState.End or finger.UserInputState==Enum.UserInputState.Cancel) then finger=nil end
+  outline(show and state.phase=="RESULTS" and not finger)
   if finger then
    local d=(Vector2.new(finger.Position.X,finger.Position.Y)-stick.AbsolutePosition-stick.AbsoluteSize*.5)/32
    d/=math.max(1,d.Magnitude)

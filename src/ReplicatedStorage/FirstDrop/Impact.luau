@@ -45,12 +45,12 @@ function I.step(s,target,plots,uid)
    for _,sound in sounds do sound:Stop() end
    for _,r in s.rows do
     if r.id~=uid then continue end
-    if r.hit.alive==0 then play("thud",.63,.52)
-    elseif r.rank==1 then
-     play("spring",1.02,.48)
+    if r.hit.alive>0 and r.rank==1 then
+     play("thud",.78,.60)
+     task.delay(.09,function() if phase=="RESULTS" and round==s.round then play("spring",1.02,.40) end end)
      task.delay(.14,function() if phase=="RESULTS" and round==s.round then play("tick",1.34,.52) end end)
      task.delay(.29,function() if phase=="RESULTS" and round==s.round then play("tick",1.88,.58) end end)
-    else play("tick",1.22,.48) end
+    else play("thud",.94,.42) end
    end
   end
  end
@@ -140,27 +140,5 @@ function I.frame(s,r,origin,screen)
   delta+=V(math.sin(age*89),math.cos(age*69),0)*k
  end
  return frame(focus,delta)
-end
-function I.result(s,r,secs)
- local lead="NO SURVIVORS"
- for _,row in s.rows do
-  if row.rank==1 and row.hit.alive>0 then
-   local n=row.hit.alive
-   local names=s.winners
-   if #names>27 then names=#string.split(names," + ").." winners" end
-   lead=names.."  •  "..n..(if n==1 then " FLOOR" else " FLOORS")
-   break
-  end
- end
- local status="Spectating"
- if r then
-  local n=r.hit.alive
-  local count=n..(if n==1 then " floor" else " floors")
-  if n==0 then status="Pancaked!  0 floors"
-  elseif r.rank==1 then status="VICTORY!  +1 ★"
-  elseif n*2<=#r.stack then status="Held on!  •  "..count.."  #"..r.rank
-  else status="#"..r.rank.."  •  "..count.."  •  "..r.hit.hp.." HP" end
- end
- return lead,status.."   /   Next "..secs.."s"
 end
 return I

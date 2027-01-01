@@ -92,13 +92,22 @@ function M.init()
 end
 -- Called by Rounds after each finished round: every `every` rounds, change map. Never errors.
 local finished=0
+-- Reuse the RESET gap. No client acknowledgement or extra round delay.
+local preview
+function M.preview()
+ if (finished+1)%M.every~=0 and not forced then return end
+ preview=M.pick()
+ if preview and preview~=current then F:SetAttribute("MapPreview",byId[preview].name) end
+end
 function M.roundDone()
  finished+=1
- if finished%M.every~=0 and not forced then return false end
+ if finished%M.every~=0 and not forced and not preview then return false end
  local ok,changed=pcall(function()
-  local id=M.pick()
+  local id=preview or M.pick()
+  preview=nil
   return id~=nil and M.show(id)
  end)
+ F:SetAttribute("MapPreview",nil)
  if not ok then warn("MapSwitcher: "..tostring(changed)) return false end
  return changed==true
 end

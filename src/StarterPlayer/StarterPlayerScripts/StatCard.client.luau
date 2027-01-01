@@ -1,127 +1,127 @@
--- DA-088 payload stat card (client only). During OBJECT_REVEAL and COUNTDOWN it shows the payload's name, a 3D view
--- and four 1-5 bars derived from Objects (relative to all payloads), plus a short hint. Hides when the drop starts.
--- Read-only: it never changes the payload choice, timing or damage.
-local Players=game:GetService("Players")
-local RunService=game:GetService("RunService")
-local TweenService=game:GetService("TweenService")
-local player=Players.LocalPlayer
-local F=game:GetService("ReplicatedStorage"):WaitForChild("FirstDrop")
-local objects=require(F:WaitForChild("Objects"))
-local models=require(F:WaitForChild("Models"))
-local signal=F:WaitForChild("Signal")
+-- Compact reveal. Same relative stats, driven by the same server snapshot as the countdown tick.
+local player=game.Players.LocalPlayer
+local F=game.ReplicatedStorage:WaitForChild("FirstDrop")
+local S,U=require(F.Style),require(F.UIKit)
+local objects=require(F.Objects)
+local impact=require(F.Impact)
+local I,T,Z=S.icon,S.time,S.size
+local gui=Instance.new("ScreenGui")
+gui.Name="StatCard"
+gui.ResetOnSpawn=false
+gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets
+gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
+gui.DisplayOrder=8
+gui.Enabled=false
+gui.Parent=player:WaitForChild("PlayerGui")
 
-local INK,PAPER,GOLD=Color3.fromHex("20344B"),Color3.fromHex("F5F0E6"),Color3.fromHex("FFC83D")
-local FONT=Enum.Font.FredokaOne
-local STATS={
- {key="mass",label="WEIGHT",color="E45C42"},
- {key="strength",label="POWER",color="FFC83D"},
- {key="area",label="SIZE",color="48E6CE"},
- {key="bounce",label="BOUNCE",color="FF91CB"},
-}
--- 1..5 relative to the payload list, so bars stay right if Objects values change
-local range={}
-for _,s in STATS do
- local lo,hi=math.huge,-math.huge
- for _,o in objects do lo=math.min(lo,o[s.key]) hi=math.max(hi,o[s.key]) end
- range[s.key]={lo,hi}
-end
-local function level(o,key)
- local lo,hi=range[key][1],range[key][2]
- if hi<=lo then return 3 end
- return 1+math.round(4*(o[key]-lo)/(hi-lo))
-end
-local function hint(o)
- local w,p,s,b=level(o,"mass"),level(o,"strength"),level(o,"area"),level(o,"bounce")
- local shape=if s<=2 then "Narrow" elseif s>=4 then "Wide" else "Medium"
- local force=if p>=4 or w>=4 then "heavy" elseif p<=2 then "soft" else "solid"
- local what=if s<=2 and (p>=4 or w>=4) then "punches deep through floors"
-  elseif s>=4 then "spreads damage across every floor"
-  elseif b>=4 then "bounces back for a second hit"
-  else "hits the top floors hard"
- return shape.." and "..force..": "..what
-end
-
-local new=function(c,p,parent) local o=Instance.new(c) for k,v in p do o[k]=v end o.Parent=parent return o end
-local gui=new("ScreenGui",{Name="StatCard",ResetOnSpawn=false,ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets,DisplayOrder=8,Enabled=true},player:WaitForChild("PlayerGui"))
-local card=new("Frame",{AnchorPoint=Vector2.new(1,.5),Position=UDim2.new(1,300,.5,0),Size=UDim2.fromOffset(250,300),BackgroundColor3=INK,BorderSizePixel=0,Visible=false},gui)
-new("UICorner",{CornerRadius=UDim.new(0,18)},card)
-new("UIStroke",{Color=GOLD,Thickness=3},card)
-new("UISizeConstraint",{MaxSize=Vector2.new(250,300)},card)
-local scale=new("UIScale",{},card)
-local title=new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(14,8),Size=UDim2.new(1,-28,0,30),Font=FONT,TextScaled=true,TextColor3=GOLD,TextXAlignment=Enum.TextXAlignment.Left,Text=""},card)
-local view=new("ViewportFrame",{Position=UDim2.fromOffset(14,42),Size=UDim2.new(1,-28,0,86),BackgroundColor3=Color3.fromHex("2C4866"),BorderSizePixel=0,Ambient=Color3.fromRGB(200,200,200),LightColor=Color3.new(1,1,1),LightDirection=Vector3.new(-1,-1,-1)},card)
-new("UICorner",{CornerRadius=UDim.new(0,12)},view)
-local cam=new("Camera",{FieldOfView=40},view)
-view.CurrentCamera=cam
+local bar=U.new("Frame",gui,"Stats")
+bar.AnchorPoint=Vector2.new(.5,1)
+bar.Position=UDim2.new(.5,0,1,-8)
+local rowScale=Instance.new("UIScale",bar)
 local bars={}
-for i,s in STATS do
- local y=136+(i-1)*26
- new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(14,y),Size=UDim2.fromOffset(78,22),Font=FONT,TextScaled=true,TextColor3=PAPER,TextXAlignment=Enum.TextXAlignment.Left,Text=s.label},card)
- local pips={}
- for k=1,5 do
-  local pip=new("Frame",{Position=UDim2.fromOffset(96+(k-1)*28,y+3),Size=UDim2.fromOffset(24,16),BackgroundColor3=Color3.fromHex(s.color),BorderSizePixel=0},card)
-  new("UICorner",{CornerRadius=UDim.new(0,5)},pip)
-  pips[k]=pip
+for i,key in {"mass","strength","area","bounce"} do
+ local lo,hi=math.huge,-math.huge
+ for _,o in objects do lo=math.min(lo,o[key]) hi=math.max(hi,o[key]) end
+ local plate,fill=U.bar(bar,({"WEIGHT","POWER","SIZE","BOUNCE"})[i])
+ plate.Size=UDim2.new(.25,1,1,0)
+ plate.Position=UDim2.fromScale((i-1)*.25,0)
+ bars[i]=function(o)
+  fill(if hi==lo then 3 else 1+math.round(4*(o[key]-lo)/(hi-lo)))
  end
- bars[s.key]=pips
 end
-local tip=new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(14,242),Size=UDim2.new(1,-28,0,34),Font=FONT,TextScaled=true,TextWrapped=true,TextColor3=PAPER,TextXAlignment=Enum.TextXAlignment.Left,Text=""},card)
-new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(14,276),Size=UDim2.new(1,-28,0,18),Font=FONT,TextScaled=true,TextColor3=Color3.fromHex("AEB8C0"),TextXAlignment=Enum.TextXAlignment.Left,Text="Same drop speed for everyone"},card)
+local band=U.plate(gui,"Band",S.hot,5)
+band.AnchorPoint=Vector2.new(.5,0)
+local face=band.Face
+local title=U.text(face,"Object","",.58,.47,.62,1,Z.ready,S.white,true)
+local pic=U.icon(face,I.firstObject,.23,.5,1)
+U.tape(face,false,6)
+U.tape(face,true,6)
+local count=U.text(gui,"Countdown","",.5,0,1,1,Z.count,S.yellow,true)
+count.UIStroke.Thickness=4
+local state,shown,large,last
+local function layout(animate)
+ local w,h=gui.AbsoluteSize.X,gui.AbsoluteSize.Y
+ local top=game.GuiService:GetGuiInset().Y
+ local k=math.clamp(math.min(w/760,(h+top)/390),1,1.6)
+ rowScale.Scale=k
+ bar.Size=UDim2.fromOffset(math.min((w-206)/k,430),Z.stats)
+ local H=math.min((h+top)*.247,(if large then Z.band else Z.settled)*k)
+ local W=if large then math.min(w*.965,H*6.9) else math.min(w*.45,342*k)
+ local size=UDim2.fromOffset(W,H)
+ local pos=UDim2.new(.5,0,0,3-top)
+ local function measure(px)
+  return game.TextService:GetTextSize(title.Text,px,Enum.Font.Bangers,Vector2.new(2000,200)).X
+ end
+ local font=math.max(Z.compact,math.floor(math.min(H*(if large then 1.01 else .83),W*.666*100/measure(100))))
+ local iconX=.5-(measure(font)+H*1.08)/(2*W)
+ title.Position=UDim2.fromScale(.5+H*.54/W,.5)
+ if animate and not impact.reduced then
+  if large then
+   band.Position=pos-UDim2.fromOffset(0,H)
+   band.Size=size
+  end
+  U.tween(band,if large then T.punch else T.arrive,{Position=pos,Size=size},if large then Enum.EasingStyle.Quart else Enum.EasingStyle.Quad)
+  if large then
+   title.TextSize=font
+  else
+   U.tween(title,T.punch,{TextSize=font})
+  end
+ else
+  band.Position=pos
+  band.Size=size
+  title.TextSize=font
+ end
+ pic.Size=UDim2.fromScale(.245,.96)
+ pic.ScaleType=Enum.ScaleType.Fit
+ pic.Position=UDim2.fromScale(iconX,.5)
 
--- Phones: shrink the card so it never covers more than about a third of the screen width
-local function fit()
- local s=gui.AbsoluteSize
- if s.X<=0 then return end
- scale.Scale=math.clamp(math.min(s.X*.36/250,s.Y*.55/300),.62,1)
+ count.TextSize=math.floor(math.min(Z.count*k,(h+top)*.19))
+ count.Size=UDim2.fromOffset(72*k,76*k)
+ count.Position=UDim2.new(.5,W*.5+47*k,0,42*k-top)
 end
-gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
-task.defer(fit)
-
-local shown,current,model,spin
-local function reduced() return player:GetAttribute("ReducedMotion")==true end
-local function fill(id)
- local o=objects[id]
- if not o then return end
+gui:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() if shown then layout(false) end end)
+local function update()
+ local s=state
+ local active=s and (s.phase=="OBJECT_REVEAL" or s.phase=="COUNTDOWN") and s.object and not player:GetAttribute("MenuOpen")
+ if not active then
+  if shown then
+   shown=nil
+   if impact.reduced then gui.Enabled=false return end
+   U.tween(band,T.leave,{Position=band.Position-UDim2.fromOffset(0,140)})
+   U.tween(bar,T.leave,{Position=UDim2.fromScale(.5,1.3)})
+   count.Visible=false
+   task.delay(T.leave,function() if not shown then gui.Enabled=false end end)
+  end
+  return
+ end
+ if shown==s.round then return end
+ shown=s.round
+ last=nil
+ gui.Enabled=true
+ count.Visible=false
+ local o=objects[s.object]
  title.Text=o.name
- for _,s in STATS do
-  local n=level(o,s.key)
-  for k,pip in bars[s.key] do pip.BackgroundTransparency=if k<=n then 0 else .78 end
- end
- tip.Text=hint(o)
- if model then model:Destroy() end
- model=models.payload(id)
- model.Parent=view
- local cf,size=model:GetBoundingBox()
- local r=math.max(size.X,size.Y,size.Z)
- local centre=cf.Position
- local angle=0
- if spin then spin:Disconnect() end
- local function place() cam.CFrame=CFrame.lookAt(centre+Vector3.new(math.sin(angle)*r*1.5,r*.55,math.cos(angle)*r*1.5),centre) end
- place()
- spin=RunService.RenderStepped:Connect(function(dt)
-  if not reduced() then angle+=dt*.8 place() end
- end)
+ pic.ImageRectOffset=Vector2.new((s.object+5)%4*256+8,(s.object+5)//4*256+8)
+ bar.Position=UDim2.new(.5,0,1,-8)
+ for i,fill in bars do fill(o) end
+ large=not impact.reduced and s.phase=="OBJECT_REVEAL" and workspace:GetServerTimeNow()-s.start<T.hold
+ layout(not impact.reduced)
+ if impact.reduced then U.enter(face) end
+ U.enter(bar)
 end
-local function show(id)
- if current~=id then current=id fill(id) end
- if shown then return end
- shown=true
- card.Visible=true
- if reduced() then card.Position=UDim2.new(1,-12,.5,0) return end
- card.Position=UDim2.new(1,300,.5,0)
- TweenService:Create(card,TweenInfo.new(.3,Enum.EasingStyle.Back,Enum.EasingDirection.Out),{Position=UDim2.new(1,-12,.5,0)}):Play()
-end
-local function hide()
+F.Signal.OnClientEvent:Connect(function(s) state=s update() end)
+player:GetAttributeChangedSignal("MenuOpen"):Connect(update)
+game.RunService.RenderStepped:Connect(function()
  if not shown then return end
- shown=false
- if spin then spin:Disconnect() spin=nil end
- current=nil
- if reduced() then card.Visible=false return end
- local tw=TweenService:Create(card,TweenInfo.new(.2,Enum.EasingStyle.Quad,Enum.EasingDirection.In),{Position=UDim2.new(1,300,.5,0)})
- tw.Completed:Connect(function() if not shown then card.Visible=false end end)
- tw:Play()
-end
-signal.OnClientEvent:Connect(function(s)
- if type(s)~="table" or not s.phase then return end
- if (s.phase=="OBJECT_REVEAL" or s.phase=="COUNTDOWN") and s.object and not player:GetAttribute("MenuOpen") then show(s.object) else hide() end
+ local now=workspace:GetServerTimeNow()
+ if large and (state.phase=="COUNTDOWN" or now-state.start>=T.hold) then large=false layout(not impact.reduced) end
+ if state.phase=="COUNTDOWN" then
+  local n=math.clamp(math.ceil(state.deadline-now),1,3)
+  if last~=n then
+   count.Text=tostring(n)
+   count.Visible=true
+   U.pop(count,1.12)
+   last=n
+  end
+ end
 end)

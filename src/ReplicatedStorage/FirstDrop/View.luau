@@ -18,10 +18,12 @@ function view.move(state,delta)
  if at==0 and delta<0 then at=1 end
  view.target=state.rows[(at+delta-1)%n+1].id
 end
+local framing=false
 function view.apply(state,instant)
  local camera=workspace.CurrentCamera
  if not camera then return end
  camera.CameraType=Enum.CameraType.Scriptable
+ local lastFov=camera.FieldOfView
  camera.FieldOfView=46
  local screen=camera.ViewportSize
  local ratio=screen.X/math.max(screen.Y,1)
@@ -58,6 +60,20 @@ function view.apply(state,instant)
   focus=aim:Lerp(focus,u)
   cf=CFrame.lookAt(eye:Lerp(cf.Position,u)+V(0,10*4*u*(1-u),0),focus)
   instant=true
+ end
+ -- Frame the right-hand safe area. Fit the nearer rail as well as both outer bays.
+ if phase=="RESULTS" then
+  local z=108
+  focus=V(-53,17,0)
+  cf=CFrame.lookAt(V(-53,29,z),focus)
+  camera.FieldOfView=math.deg(2*math.atan(1.36/ratio))
+  framing=true
+ elseif framing and phase~="RESET" then
+  framing=false
+ end
+ if framing and not impact.reduced then
+  camera.FieldOfView=lastFov+(camera.FieldOfView-lastFov)*.17
+  instant=false
  end
  camera.CFrame=if instant or impact.reduced then cf else camera.CFrame:Lerp(cf,.17)
  camera.Focus=CFrame.new(focus)

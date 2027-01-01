@@ -62,7 +62,7 @@ Thick black outline, flat colours, one light side, same angle. Material icons ar
 
 **Drop.** Almost no interface. The world is the show.
 
-**Results.** WINNER, then the top three as slanted rows, the player's own row always shown and marked. Then XP bar and next round. Placed at the left so the winning tower stays in view. If nobody survives, say so plainly.
+**Results.** A confirmed local first gets a gold YOU WIN! or YOU TIED! plate with a crown and one quick confetti burst. Other winners get orange. NO SURVIVORS uses white on near-black with hazard tape and no crown. The movement stick fades until touched. Keep all rows aligned and frame the six bays to the right. Show the top three as slanted rows, the player's own row always shown and marked. Then XP bar and next round. Placed at the left so the winning tower stays in view. If nobody survives, say so plainly.
 
 **Watching, tips, one-move, impact words, map names.** Same plates and fonts, small and out of the way.
 

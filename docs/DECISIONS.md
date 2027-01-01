@@ -39,4 +39,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2026-12-31 | The interface gets one new style: Demolition Show (mockup B). Slanted black plates, orange, hazard stripes, Bangers for big moments and Oswald for the rest. Rules in DESIGN_SYSTEM.md | Ben finds the current text and style poor, and this look is dramatic and our own | Toy Pop; Clean Pop; keeping FredokaOne | DA-143, DA-124, DA-137, DESIGN_SYSTEM | Ben |
 
+| 2027-01-01 | Show real maps in Workspace.MapDisplay for editing, with camera-only local plugin. At startup isolate the display immediately, restore validated maps to storage and skip invalid ones. Harbour stays in place. | Ben approved DA-150 in place of the offline viewer. Test locally first, wait for Ben to confirm v80, then use a separate migration lock and restore point. No publish. | Separate viewer file | DA-150 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -52,62 +52,83 @@ local function fade(goal,t)
  return tw
 end
 
--- Wait until the set has arrived: present and its part count steady for 0.3 s, at most `limit` seconds
-local function arrived(set,limit)
- local t0,last,steady=os.clock(),-1,0
- while os.clock()-t0<limit do
+local expected={}
+for _,m in require(F:WaitForChild("Maps")) do expected[m.set]=m.parts end
+local light=require(F:WaitForChild("DropLight"))
+local running,shownSeq
+local function current(seq) return F:GetAttribute("MapSeq")==seq end
+local function arrived(set,seq)
+ while current(seq) do
   local y=workspace:FindFirstChild("DropYard")
   local root=y and y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild(set)
   if root then
-   local n=0 for _,d in root:GetDescendants() do if d:IsA("BasePart") then n+=1 end end
-   if n>0 and n==last then steady+=.1 if steady>=.3 then return root end else steady=0 end
-   last=n
+   local n=0
+   for _,d in root:GetDescendants() do if d:IsA("BasePart") then n+=1 end end
+   if n>=(expected[set] or 1) then return root end
   end
-  task.wait(.1)
+  task.wait(.12)
  end
- local y=workspace:FindFirstChild("DropYard")
- return y and y:FindFirstChild("Scenery") and y.Scenery:FindFirstChild(set)
 end
 
-local running,shownSeq
 local function startMap(cover)
  local seq=F:GetAttribute("MapSeq")
  if seq==nil or seq==shownSeq then return end
  shownSeq=seq
  local set,name,module=F:GetAttribute("MapSet"),F:GetAttribute("MapName"),F:GetAttribute("MapClient")
+ local ready=false
  if cover then
   title.Text=name or ""
   veil.BackgroundTransparency=1
   gui.Enabled=true
+  local began=os.clock()
+  task.spawn(function()
+   task.wait(1)
+   while not ready and current(seq) and os.clock()-began<2.65 do task.wait() end
+   if not current(seq) then return end
+   fade(1,.3).Completed:Wait()
+   if current(seq) then gui.Enabled=false end
+  end)
   fade(0,.25).Completed:Wait()
+  if not current(seq) then return end
  end
- local t0=os.clock()
  if running then pcall(running.stop) running=nil end
  saveBase()
  apply(base)
- local root=arrived(set,if cover then 2.75 else 3)
- local def
+ light.setDusk(nil)
+ local root=arrived(set,seq)
+ if not root then return end
  if module and module~="" then
-  local m=F:FindFirstChild(module)
-  if m and m:IsA("ModuleScript") then
-   local ok,v=pcall(require,m)
-   if ok then def=v else warn("MapClient: "..module.." failed: "..tostring(v)) end
+  local sky=L:FindFirstChildOfClass("Sky")
+  local backup=sky and sky:Clone()
+  local air=L:FindFirstChildOfClass("Atmosphere")
+  local clouds=workspace.Terrain:FindFirstChildOfClass("Clouds")
+  local ok,obj=pcall(function()
+   local def=require(F:WaitForChild(module,5))
+   if not current(seq) then return end
+   if def.day then apply(def.day) end
+   light.setDusk(def.dusk)
+   return def.start(root)
+  end)
+  if not current(seq) then
+   if ok and obj then pcall(obj.stop) end
+   if backup then backup:Destroy() end
+   return
+  end
+  if ok and type(obj)=="table" then
+   running=obj
+   if backup then backup:Destroy() end
+  else
+   local active=L:FindFirstChildOfClass("Sky")
+   if active then active:Destroy() end
+   if backup then backup.Parent=L end
+   if air then air.Parent=L end
+   if clouds then clouds.Parent=workspace.Terrain end
+   apply(base)
+   light.setDusk(nil)
+   warn("MapClient: start failed: "..tostring(obj))
   end
  end
- if def and def.day then apply(def.day) end
- -- DropLight (Ben) takes the drop light per map when it supports it; nil puts back the normal values
- local okLight,light=pcall(require,F:WaitForChild("DropLight",2))
- if okLight and type(light)=="table" and light.setDusk then pcall(light.setDusk,def and def.dusk or nil) end
- if def and def.start and root then
-  local ok,obj=pcall(def.start,root)
-  if ok and type(obj)=="table" then running=obj else if not ok then warn("MapClient: start failed: "..tostring(obj)) end end
- end
- if cover then
-  local wait=1-(os.clock()-t0)
-  if wait>0 then task.wait(wait) end
-  fade(1,.3).Completed:Wait()
-  gui.Enabled=false
- end
+ ready=true
 end
 -- Map modules can follow the round through update(state)
 F:WaitForChild("Signal").OnClientEvent:Connect(function(s)

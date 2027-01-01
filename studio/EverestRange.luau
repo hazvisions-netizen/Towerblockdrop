@@ -46,29 +46,29 @@ local function massif(x,y,z,w,profile,hero)
  for i,h in profile do
   local u=(i-1)/(#profile-1)
   local edge=Vector3.new(x+w*(u-.5),y*h,z+10*math.sin(i*2.1))
-  local spur=(if i%2==0 then 1 else -1)*rnd(10,26)
-  local seam=math.abs(u-.5)
+  local spur=(if i%2==0 then 1 else -1)*rnd(5,14)
+
   local run=(u-.49)*w*.33
   local fold=if i%3==0 then .69 else 1
   local row={edge}
   for j,d in {.058,.18,.31,.53,.82,1.55} do
-   row[j+1]=edge+V(run*d+spur*d*2,-(y+110)*d*rnd(.92,1.07),d*155*fold+spur*math.min(d*8,1))
+   row[j+1]=edge+V(run*d+spur*d*2,-(y+110)*d*rnd(.975,1.025),d*155*fold+spur*math.min(d*8,1))
   end
   if i>1 then
-   local sun=u>.455 or (i%5==2 and seam>.23)
+   local sun=u>.49
    for j=1,6 do
-    local light=sun and (j<3 or i%3==0) and (hero or i%3==0)
+    local light=sun and hero
     local a,b,c,d=ridge[j],row[j],row[j+1],ridge[j+1]
     local tint=if light then "FF9C3D" else "76A2DA"
     local bright=if light then "FFDC78" else "BEDFFB"
     local dark=if sun then "766677" else "3F517F"
-    local cap=j==1 or j==2 and i%4~=1 or j==3 and i%4==0
+    local cap=j<=2 or j==3 and i%6<3
     facet(range,a,b,c,if cap then bright else dark,"Arête")
-    facet(range,a,d,c,if cap or j<5 and i%3==2 then tint else shale[(i+j)%6+1],"Gully")
+    facet(range,a,d,c,if cap then bright else dark,"Gully")
     if hero and j>=2 and j<=4 then
      local lip=a:Lerp(d,.31)+V(0,0,1)
      local point=b:Lerp(c,.37)+V(0,0,1)
-     local toe=lip:Lerp(point,.61)+V(4,-rnd(12,39),8)
+     local toe=lip:Lerp(point,.61)+V(4,-rnd(7,16),4)
      facet(range,lip,point,toe,bright)
      facet(range,lip,toe,toe-V(6,22,0),tint)
      if i%3==1 then
@@ -114,7 +114,7 @@ for i=0,14 do
  local r=p+V(155,-201,27)
  local mid=p+V(21,-114,-92)
  facet(range,p,l,mid,"ADC4E9")
- facet(range,p,mid,r,"DFEBFD")
+ facet(range,p,mid,r,"B6CBE3")
 end
 for i=1,22 do
  local x=-305+i*28
@@ -245,7 +245,7 @@ for j=-5,6 do
  for i=1,4 do
   local height=102-i*34
   local lip=cf*C(0,height,16)*A(0,.02,-.62+math.sin(j+i)*.14)
-  local point=lip*V(-4,15,0)
+  local point=lip*V(-4,6,0)
   facet(face,point,lip*V(-11,-17,0),lip*V(3,-10,6),"454965")
   facet(face,point,lip*V(12,-16,0),lip*V(3,-10,6),"353658")
   if (i+j)%4==1 or i==2 then

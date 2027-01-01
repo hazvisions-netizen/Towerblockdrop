@@ -63,7 +63,11 @@ local function avalanche(face,save,fx)
   crack[i]=p
  end
  for i=1,28 do
-  rolls[i]={piece(if i%2==0 then "FFF2D5" else "E4F6FF",true),piece("86C7F7",true),piece("548AD5",true)}
+  local row={}
+  for j,color in {"EAF2F4","DBE8F2","9CBBD7","FFF2DD","E3ECF1","F9F0DD","D4E5F0","ECF0EA"} do
+   row[j]=piece(color,true)
+  end
+  rolls[i]=row
  end
  for i=1,36 do spray[i]=piece(if i%2==0 then "A4EFFF" else "EDF8FF",i>24) end
  -- Reuse the DA-093 shale and rock recordings, with a separate envelope for the slide.
@@ -74,6 +78,7 @@ local function avalanche(face,save,fx)
   return s
  end
  local snap,rumble=cue(9119044475,1.17),cue(9118588165,.44)
+ rumble.Looped=true
  local ended=-1
  return function(phase,age,calm)
   local t=if phase=="OBJECT_REVEAL" then age elseif phase=="BUILDING" or phase=="WAITING" then -1 else 3
@@ -102,8 +107,13 @@ local function avalanche(face,save,fx)
    for j,p in row do
     p.Transparency=if r==0 then 1 elseif calm then .38 else 0
     if r>0 then
-     p.Size=V(2.18,1.64,1.67)*r
-     p.CFrame=base*C(x,y-(j-1)*r*.49,9+cos(a+4*u)*r*.48+u*15+(j-1)*r*.14)
+     local angle=a+j*2.4+u*3
+     local core=j<=3
+     local size=if core then 1.44 else .38+.52*(.5+.5*sin(i*31+j*7))
+     local dx=if core then 0 else .86*cos(angle)
+     local dy=if core then -(j-1)*.51 else .68*sin(angle)-.43
+     p.Size=V(1.28,.89,1)*size*r
+     p.CFrame=base*C(x+dx*r,y+dy*r,9+cos(a+4*u)*r*.48+u*15+(if core then 0 else .76*r))
     end
    end
   end
@@ -128,6 +138,18 @@ end
 local stories={"Ladder","Gust","Sled","Snowball","Eagle","Yak","Yeti"}
 local function surprises(root,save,fx)
  local cast,yeti=root.Stories,root.Yeti
+ -- Shuffle once per server. Odd and even slots draw from disjoint groups,
+ -- including the boundary from the last build of a visit to the next first.
+ local seed=130
+ for i=1,#game.JobId do seed=(seed*31+game.JobId:byte(i))%2147483647 end
+ local rng=Random.new(seed)
+ local deck={1,2,3,4,5,6}
+ for i=6,2,-1 do
+  local j=rng:NextInteger(1,i)
+  deck[i],deck[j]=deck[j],deck[i]
+ end
+ local parity=rng:NextInteger(0,1)
+ local cached,choice
  local pass=root.Pass:GetPivot()*C(0,1.73,0)
  local stage,scale,bridge=pass,1,nil
  local function scaled(cf) return cf.Rotation+cf.Position*scale end
@@ -212,7 +234,12 @@ local function surprises(root,save,fx)
  end
  local function step(phase,age,round,calm)
   local t=age-3
-  local pick=if round%12==0 then 7 else (round-1+math.floor(round/12))%6+1
+  if cached~=round then
+   cached=round
+   local roll=Random.new(seed+round*7919)
+   choice=if round%2==parity and roll:NextInteger(1,6)==1 then 7 else deck[2*roll:NextInteger(0,2)+1+round%2]
+  end
+  local pick=choice
   if preview then t=workspace:GetServerTimeNow()-started pick=preview end
   if phase~="BUILDING" or t<0 or t>=5 then
    if last then clear() last=nil end

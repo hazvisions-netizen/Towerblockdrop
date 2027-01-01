@@ -5,6 +5,14 @@ local sin,cos,pi=math.sin,math.cos,math.pi
 local rng=Random.new(130)
 local function rnd(a,b) return rng:NextNumber(a,b) end
 local ink,gold,red,cream,blue,iron="22293E","FFAB19","EC422A","FFEFCC","1489CC","526481"
+local track=group(root,"SnowTrail")
+part(track,C(0,4.055,46),V(164,.13,10),"DFEAF2")
+for i=1,62 do
+ oval(track,-80+i*2.55,4.12,46+2.6*sin(i*.55),6,.18,4,if i%4==1 then "98CDDE" else "F6F2E7")
+end
+for i=1,110 do
+ part(track,C(-81+i*1.46,4.23,46+2*sin(i*.24)+(-1)^i*.55)*A(0,.31+(-1)^i*.18,0),V(1.18,.04,.64),"92ADC2")
+end
 local colors={red,blue,gold,"159D79",cream}
 local function line(m,a,b,slack,w,color,n)
  local last=a

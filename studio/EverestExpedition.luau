@@ -24,7 +24,7 @@ local function sledge(parent,cf)
   tube(m,V(x,1.3,6.6),V(x,2.12,6.6),.57,gold)
   for z=-4,4,4 do tube(m,V(x,0,z),V(x,1.3,z),.38,ink) end
  end
- for j=-2,2 do part(m,C(j,1.37,0),V(.94,.47,10.7),if j%2==0 then "B96536" else "EB9950") end
+ for j=-2,2 do part(m,C(j,1.37,0),V(.94,.47,10.7),if parent.Name=="Stories" then "00DBD3" elseif j%2==0 then "B96536" else "EB9950") end
  tube(m,V(-2.36,2.12,6.6),V(2.36,2.12,6.6),.4,ink)
  return m
 end
@@ -192,12 +192,12 @@ end
 local function player(name,color,pose)
  return actor(name,k.climber(C(0,-305,0),color,pose,2.1))
 end
-player("Leader",red,1)
+player("Leader","8225FF",1)
 player("Tail",teal,-1)
-actor("Canopy",k.tent(C(0,-305,0),1.24,gold))
-player("Dangling",red,1)
+actor("Canopy",k.tent(C(0,-305,0),1.24,"00DCCF"))
+player("Dangling","C22BE4",1)
 actor("Toboggan",sledge(cast,C(0,-305,0))):ScaleTo(1.73)
-player("Rider",gold,-1)
+player("Rider","FF2485",-1)
 player("Thrower",teal,1)
 player("Catcher",red,-1)
 actor("Shaggy",k.yak(C(0,-305,0))):ScaleTo(2.21)

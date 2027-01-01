@@ -90,7 +90,7 @@ local head=bar("Header",680,110,true)
 local title=tile(head,"Timer",navy,cream,52)
 edge(title,cream)
 local sub=tile(head,"Info",gold,navy,19)
-local build=bar("Build",740,178,false)
+local build=bar("Build",style.size.deck*1.6,style.size.card*1.6,false)
 local nav=bar("Watch",338,44,false)
 local watching=tile(nav,"Target",navy,cream,16)
 local summary=tile(nav,"Summary",navy,cream,17)
@@ -131,7 +131,8 @@ local timer=U.number(dial.Face,"Time",.5,Z.time,S.white)
 Instance.new("UIStroke",timer).Color=S.black
 local warning={}
 for _,x in {.185,.815} do
- local mark=U.icon(dial.Face,I.stripes,x,.51,14,41)
+ local mark=U.icon(dial.Face,I.stripes,x,.51,20,37)
+ mark.Rotation=10
  mark.ImageColor3=S.black
  table.insert(warning,mark)
 end
@@ -139,7 +140,7 @@ local mode=at(U.plate(strip,"Mode",S.dark,2),8,Z.strip+3,104,20)
 local rules=U.text(mode.Face,"Round","",.5,.48,1,1,Z.small,S.yellow)
 local money=Instance.new("NumberValue")
 money.Changed:Connect(function(v) credits.Text=tostring(math.round(v)) end)
-local amount,animation,second,round
+local amount,animation,second,round,length,ack
 local deck,deckZoom=group("Deck",build)
 deck.Visible=true
 deck.Position=scale(.5,0)
@@ -152,6 +153,8 @@ local done=U.text(badge.Face,"State","READY!",.6,.47,.8,1,Z.ready,S.white,true)
 local function dressMenu(o)
  if not o:IsA("TextButton") or o.Text~="☰ MENU" or o:FindFirstChild("Shortcut") then return end
  local w=o.Parent
+ if not (w:FindFirstChild("Base") and w:FindFirstChild("Shadow") and o:FindFirstChild("Sheen")
+  and o:FindFirstChild("UIStroke") and o:FindFirstChild("UIPadding")) then return end
  w.Size=offset(80,50)
  w.Position=offset(5,4)
  w.Base.Visible=false
@@ -160,7 +163,10 @@ local function dressMenu(o)
  o.TextTransparency=1
  o.Sheen.Visible=false
  o.UIStroke.Enabled=false
- o.UIPadding:Destroy()
+ o.UIPadding.PaddingTop=UDim.new()
+ o.UIPadding.PaddingBottom=UDim.new()
+ o.UIPadding.PaddingLeft=UDim.new()
+ o.UIPadding.PaddingRight=UDim.new()
  local plate=U.plate(o,"Shortcut",S.dark,4)
  plate.ZIndex=3
  U.text(plate.Face,"Title","MENU",.5,.5,1,1,Z.label)
@@ -172,11 +178,16 @@ task.defer(function()
 end)
 local function deny(item)
  U.cue("deny")
- if impact.reduced then U.enter(item.hit.Cap.Face) return end
+ if impact.reduced then
+  U.tween(item.price,T.fade,{TextColor3=S.red})
+  task.delay(T.warn,function() if item.locked then U.tween(item.price,T.fade,{TextColor3=S.white}) end end)
+  return
+ end
  U.pop(credits,1.24)
  local price=item.price
- price.TextColor3=S.white
- U.tween(price,T.warn,{TextColor3=S.red})
+ price.TextColor3=S.red
+ U.pop(price,1.35)
+ task.delay(T.warn,function() if item.locked then price.TextColor3=S.white end end)
  local cap=item.hit.Cap
  cap.Rotation=-5
  Tween:Create(cap,TweenInfo.new(T.shake,Enum.EasingStyle.Sine,Enum.EasingDirection.InOut,1,true),{Rotation=5}):Play()
@@ -192,7 +203,8 @@ return function(send,move)
   if not impact.reduced then
    item.pic.Rotation=-16
    U.tween(item.pic,T.back,{Rotation=0},Enum.EasingStyle.Back)
-   U.pop(item.pic,1.26)
+   U.pop(item.pic,1.18)
+   U.pop(item.hit.Cap,1.075)
   end
  end
  for i,key in M.Order do
@@ -203,7 +215,8 @@ return function(send,move)
   local b,face=U.button(deck,key,function() send(key) end,i==3)
   buttons[key]={hit=b}
   if i==3 then
-   U.text(face,"Label","READY!",.5,.47,1,1,Z.ready,S.white,true)
+   local label=U.text(face,"Label","READY!",.5,.47,1,1,Z.ready,S.white,true)
+   label.UIStroke.Thickness=2.5
   else
    U.icon(face,if i==1 then I.undo else I.bin,.5,.5,31)
   end
@@ -230,24 +243,43 @@ return function(send,move)
   local building=phase=="BUILDING" and mine~=nil and not mine.ready and not gui.Collection.Visible
   local entering=building and (not build.Visible or round~=s.round)
   local ready=phase=="BUILDING" and mine and mine.ready
-  if ready and not confirm.Visible then
+  local immediate=phase=="OBJECT_REVEAL" and mine and mine.ready and workspace:GetServerTimeNow()-s.start<T.confirmed
+  if (ready or immediate) and ack~=s.round then
+   ack=s.round
    U.cue("ready")
    U.burst(badge.Face)
    U.pop(done,1.24)
   end
-  confirm.Visible=ready==true
+  confirm.Visible=ready==true or immediate==true
+  if build.Visible and not building and not impact.reduced then
+   -- Exit separately from the controls, which relinquish focus immediately.
+   local ghost=build:Clone()
+   ghost.Name="Leaving"
+   ghost.Interactable=false
+   ghost.Parent=gui
+   U.tween(ghost,T.leave,{Position=ghost.Position+offset(22,180)})
+   game.Debris:AddItem(ghost,T.leave)
+  end
   build.Visible=building
   local factor=math.clamp(math.min(w/760,(h+game.GuiService:GetGuiInset().Y)/390),1,1.6)
-  confirmScale.Scale=factor
-  confirm.Size=offset(200,46)
-  confirm.Position=UDim2.new(.5,0,0,2)
-  done.Text="READY!  "..math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
+  confirmScale.Scale=if immediate then 1 else factor
+  if immediate then
+   confirm.Size=offset(104,40)
+   confirm.Position=UDim2.new(0,56,1,-52)
+   done.TextSize=Z.compact
+   done.Text="READY!"
+  elseif ready then
+   confirm.Size=offset(200,46)
+   confirm.Position=UDim2.new(.5,0,0,2)
+   done.TextSize=Z.ready
+   done.Text="READY!  "..math.max(0,math.ceil(s.deadline-workspace:GetServerTimeNow()))
+  end
   strip.Visible=building
   collection(s,short)
   head.Visible=not fall and not reveal and not building and not ready and not gui.Collection.Visible
   nav.Visible=not building and not reveal and #s.rows>0 and not gui.Collection.Visible
   nav.Size=UDim2.fromOffset(if narrow or short then 232 else 320,49)
-  nav.Position=UDim2.new(if short then .46 else .5,0,1,-8)
+  nav.Position=UDim2.new(.5,0,1,-8)
   nav.ARENA.Text=if not watch and mine then "MY BAY" else "ARENA"
   summary.Visible=false
   watching.TextScaled=true
@@ -262,7 +294,7 @@ return function(send,move)
   if building then
    local stack=mine.stack
    local left=s.rules.budget-tower.cost(stack)
-   zoom.Scale=factor
+   zoom.Scale=math.min(factor,math.max(.9,(w-2*game.GuiService.TopbarInset.Min.X-8)/334))
    strip.Position=UDim2.new(.5,0,0,3-game.GuiService:GetGuiInset().Y)
    rules.Text=s.rules.name
    count.Text=#stack.." / "..s.rules.limit
@@ -274,7 +306,8 @@ return function(send,move)
     if gui.Enabled then U.cue("arrive") end
     for j,o in {floors,dial,cash,mode} do U.enter(o,(j-1)*T.stagger) end
    end
-   if left~=amount or round~=s.round or entering then
+   if left~=amount or round~=s.round or entering or length~=#stack then
+    length=#stack
     if animation then animation:Cancel() end
     if entering or impact.reduced then money.Value=left
     else

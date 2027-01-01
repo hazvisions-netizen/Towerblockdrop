@@ -83,6 +83,9 @@ function Hints.show(state,gui)
   showAt(1)
  end
 end
+user:GetAttributeChangedSignal("TutorialActive"):Connect(function()
+ if screen and user:GetAttribute("TutorialActive") then finish() end
+end)
 local function settings()
  if user:GetAttribute("ResetHints") then
   finish()

@@ -20,9 +20,9 @@ local body=new("TextLabel",{BackgroundTransparency=1,Position=UDim2.fromOffset(1
 new("UITextSizeConstraint",{MaxTextSize=20},body)
 local close=new("TextButton",{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-8,0,8),Size=UDim2.fromOffset(28,28),BackgroundColor3=Color3.fromHex("E45C42"),Font=FONT,Text="X",TextScaled=true,TextColor3=PAPER},card)
 new("UICorner",{CornerRadius=UDim.new(1,0)},close)
-local pill=new("TextButton",{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,12,.5,0),Size=UDim2.fromOffset(84,40),BackgroundColor3=MINT,Font=FONT,Text="Tip",TextScaled=true,TextColor3=INK,Visible=false},gui)
+local pill=new("TextButton",{AnchorPoint=Vector2.new(0,.5),Position=UDim2.new(0,12,.5,0),Size=UDim2.fromOffset(84,44),BackgroundColor3=MINT,Font=FONT,Text="Tip",TextScaled=true,TextColor3=INK,Visible=false},gui)
 new("UICorner",{CornerRadius=UDim.new(0,20)},pill)
-new("UIStroke",{Color=INK,Thickness=3},pill)
+new("UIStroke",{ApplyStrokeMode=Enum.ApplyStrokeMode.Border,Color=INK,Thickness=3},pill)
 
 local function fit()
  local s=gui.AbsoluteSize

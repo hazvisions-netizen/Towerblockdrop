@@ -105,39 +105,7 @@ function U.text(p,name,str,x,y,w,h,size,c,big)
  return a
 end
 function U.number(p,name,x,size,c)
- -- Animate only the artwork. Input stays on the stationary hit area.
-function U.enter(o,delay)
- local pos=o.Position
- if impact.reduced then
-  for _,v in o:GetDescendants() do
-   local prop=if v:IsA("ImageLabel") then "ImageTransparency" elseif v:IsA("TextLabel") then "TextTransparency" else nil
-   if prop then
-    local alpha=v[prop]
-    v[prop]=1
-    U.tween(v,T.fade,{[prop]=alpha})
-   end
-  end
- else
-  o.Position=pos+offset(10,48)
-  Tween:Create(o,TweenInfo.new(T.arrive,Enum.EasingStyle.Quart,Enum.EasingDirection.Out,0,false,delay or 0),{Position=pos}):Play()
- end
-end
-function U.burst(face)
- if impact.reduced then U.enter(face) return end
- face.Shine.ImageTransparency=0
- U.tween(face.Shine,T.back,{ImageTransparency=.32})
- for i=-2,2 do
-  local ray=U.new("Frame",face,"Burst")
-  ray.Position=scale(.5+i*.15,0)
-  ray.Size=offset(4,10)
-  ray.Rotation=i*18
-  ray.BackgroundColor3=S.yellow
-  ray.BackgroundTransparency=0
-  U.tween(ray,T.back,{Position=UDim2.new(.5+i*.22,0,0,-22+math.abs(i)*4),BackgroundTransparency=1})
-  game.Debris:AddItem(ray,T.back)
- end
-end
-return U.text(p,name,"0",x,.5,.72,1,size,c)
+ return U.text(p,name,"0",x,.5,.72,1,size,c)
 end
 function U.pop(o,by)
  if impact.reduced then return end
@@ -155,7 +123,7 @@ function U.button(p,name,action,heavy)
  base.Size=UDim2.new(1,8,1,-lip)
  base.Position=offset(-4,0)
  local face=base.Face
- local down,stamp=false,0
+ local down,stamp=false,-1
  local function release()
   if not down then return end
   down=false
@@ -171,7 +139,7 @@ function U.button(p,name,action,heavy)
   stamp=os.clock()
   U.cue("press")
   if impact.reduced then
-   face.Shine.ImageTransparency=.85
+   face.Shine.ImageTransparency=.66
    U.tween(face.Shine,T.fade,{ImageTransparency=.32})
   else
    U.tween(face,T.down,{Position=offset(1,lip+1),Size=UDim2.new(1,-2,1,-2)})
@@ -192,10 +160,10 @@ end
 
 function U.card(p,key,index,m,action)
  local hit,face=U.button(p,key,action)
- local pic=U.icon(face,S.material[index],.57,.03,Z.picture)
- local title=U.text(face,"NameTag",key:upper(),.51,.43,1,.32,Z.label)
- local price=U.text(face,"Price",tostring(m.cost),.59,.73,.5,.32,Z.label,S.yellow)
- local coin=U.icon(face,I.coin,.32,.74,Z.label)
+ local pic=U.icon(face,S.material[index],.57,.044,Z.picture)
+ local title=U.text(face,"NameTag",key:upper(),.51,.438,1,.32,Z.label)
+ local price=U.text(face,"Price",tostring(m.cost),.578,.735,.5,.32,Z.price,S.yellow)
+ local coin=U.icon(face,I.coin,.32,.74,Z.price)
  local lock=U.icon(face,I.lock,.32,.74,Z.label)
  local stripe=layer(face,"Material",0)
  stripe.ImageColor3=Color3.fromHex(m.color)
@@ -205,10 +173,10 @@ function U.card(p,key,index,m,action)
   local active=selected and not locked
   U.paint(hit.Cap,if active then S.selected else S.dark)
   title.TextColor3=if active then S.black else S.white
-  price.TextColor3=if locked then S.red elseif active then S.black else S.yellow
+  price.TextColor3=if locked then S.white elseif active then S.black else S.yellow
   lock.Visible=locked
   coin.Visible=not locked
-  hit.Cap.Position=offset(-4,if active then -5 else 0)
+  hit.Cap.Position=offset(-4,if active then -4 else 0)
  end,hit,pic,price
 end
 function U.bar(p,label)
@@ -223,24 +191,26 @@ function U.bar(p,label)
  end
  return b,function(n)
   for i,f in blocks do
-   f.BackgroundColor3=if i<=n then S.yellow else S.grey
+   f.BackgroundColor3=if i<=n then S.hot[1] else S.grey
    f.BackgroundTransparency=if i<=n then 0 else .65
   end
  end
 end
 -- Animate only the artwork. Input stays on the stationary hit area.
 function U.enter(o,delay)
- local pos=o.Position
+ local pos=o:GetAttribute("Rest") or o.Position
  if impact.reduced then
   for _,v in o:GetDescendants() do
    local prop=if v:IsA("ImageLabel") then "ImageTransparency" elseif v:IsA("TextLabel") then "TextTransparency" else nil
    if prop then
-    local alpha=v[prop]
+    local alpha=v:GetAttribute("Alpha") or v[prop]
+    v:SetAttribute("Alpha",alpha)
     v[prop]=1
     U.tween(v,T.fade,{[prop]=alpha})
    end
   end
  else
+  o:SetAttribute("Rest",pos)
   o.Position=pos+offset(10,48)
   Tween:Create(o,TweenInfo.new(T.arrive,Enum.EasingStyle.Quart,Enum.EasingDirection.Out,0,false,delay or 0),{Position=pos}):Play()
  end

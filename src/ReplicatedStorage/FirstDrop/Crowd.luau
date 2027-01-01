@@ -57,23 +57,24 @@ local function react(j,s,row,t,calm,yaw)
  end
 end
 
+local style=require(script.Parent.Style)
 local function disc(parent,name,size,label)
  local b=Instance.new("TextButton")
  b.Name=name
  b.AnchorPoint=Vector2.one*.5
  b.Size=UDim2.fromOffset(size,size)
  b.Position=UDim2.fromScale(.5,.5)
- b.BackgroundColor3=Color3.fromHex("102949")
+ b.BackgroundColor3=style.black
  b.BackgroundTransparency=.28
- b.TextColor3=Color3.fromHex("FFE061")
- b.FontFace=require(script.Parent.Style).body
- b.TextSize=require(script.Parent.Style).size.label
+ b.TextColor3=style.white
+ b.FontFace=style.body
+ b.TextSize=style.size.label
  b.Text=label
  b.Selectable=false
  Instance.new("UICorner",b).CornerRadius=UDim.new(1,0)
  local line=Instance.new("UIStroke",b)
  line.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
- line.Color=Color3.fromHex("FFF3D8")
+ line.Color=style.white
  line.Thickness=2
  b.Parent=parent
  return b
@@ -83,7 +84,7 @@ return function(hud)
  game:GetService("GuiService").TouchControlsEnabled=false
  local stick=disc(hud,"Stick",84,"")
  local knob=disc(stick,"Knob",40,"")
- knob.BackgroundColor3=Color3.fromHex("FFCA34")
+ knob.BackgroundColor3=style.yellow
  knob.Active=false
  local jump=disc(hud,"Jump",68,"JUMP")
  stick.Visible=false

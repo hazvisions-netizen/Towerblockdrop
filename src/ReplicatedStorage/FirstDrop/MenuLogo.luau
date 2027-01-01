@@ -1,117 +1,123 @@
--- DA-089 animated logo: "DROP ANYTHING!" as chunky toy blocks, like tower floors. Letters drop in and bounce,
--- then every few seconds a bowling ball (the first payload) drops on a random letter and squashes it.
--- ReducedMotion keeps the logo still.
-local TweenService=game:GetService("TweenService")
-local Players=game:GetService("Players")
-local NAVY=Color3.fromHex("20344B")
-local COLS={"48E6CE","FF91CB","6EC6FF","E45C42","3867B5","FFC83D"}
-local LIGHT={["48E6CE"]=true,["FF91CB"]=true,["6EC6FF"]=true,["FFC83D"]=true}
-local function make(c,p,parent) local o=Instance.new(c) for k,v in p do o[k]=v end o.Parent=parent return o end
-local function tw(o,t,g,s,d)
- local x=TweenService:Create(o,TweenInfo.new(t,s or Enum.EasingStyle.Quad,d or Enum.EasingDirection.Out),g)
- x:Play()
- return x
+-- Shared art and button treatment for the home screen and its panels.
+local F=script.Parent
+local U,S=require(F.UIKit),require(F.Style)
+local impact,sounds=require(F.Impact),require(F.UISounds)
+local at,px=UDim2.fromScale,UDim2.fromOffset
+local M={}
+local function box(p,x,y,w,h,c,r)
+ local a=U.new("Frame",p,"Shape")
+ a.AnchorPoint=Vector2.one*.5
+ a.Position=at(x,y)
+ a.Size=at(w,h)
+ a.BackgroundColor3=c
+ a.BackgroundTransparency=0
+ if r then Instance.new("UICorner",a).CornerRadius=UDim.new(r,0) end
+ return a
 end
-local function reduced() return Players.LocalPlayer:GetAttribute("ReducedMotion")==true end
-local REST=UDim2.fromScale(.5,1)
-
-return function(parent,font)
- local box=make("Frame",{Name="Logo",BackgroundTransparency=1,Size=UDim2.fromScale(1,1)},parent)
- local rows=make("Frame",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1)},box)
- make("UIListLayout",{SortOrder=Enum.SortOrder.LayoutOrder,HorizontalAlignment=Enum.HorizontalAlignment.Center,VerticalAlignment=Enum.VerticalAlignment.Center,Padding=UDim.new(0,6)},rows)
- local blocks={}
- local function row(text,h,order,big)
-  local r=make("Frame",{BackgroundTransparency=1,Size=UDim2.new(1,0,h,-6),LayoutOrder=order},rows)
-  make("UIListLayout",{FillDirection=Enum.FillDirection.Horizontal,HorizontalAlignment=Enum.HorizontalAlignment.Center,VerticalAlignment=Enum.VerticalAlignment.Bottom,Padding=UDim.new(0,5),SortOrder=Enum.SortOrder.LayoutOrder},r)
-  for i=1,#text do
-   local ch=text:sub(i,i)
-   local col=if big then "FFC83D" else COLS[(i-1)%#COLS+1]
-   local slot=make("Frame",{BackgroundTransparency=1,Size=UDim2.fromScale(1,1),LayoutOrder=i},r)
-   make("UIAspectRatioConstraint",{AspectRatio=if ch=="!" then .55 else .9},slot)
-   local sh=make("Frame",{AnchorPoint=Vector2.new(.5,1),Position=UDim2.new(.5,3,1,6),Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromHex("0E1E2E"),BackgroundTransparency=.55,BorderSizePixel=0},slot)
-   make("UICorner",{CornerRadius=UDim.new(.18,0)},sh)
-   local b=make("Frame",{AnchorPoint=Vector2.new(.5,1),Position=REST,Size=UDim2.fromScale(1,1),Rotation=math.random(-5,5),BackgroundColor3=Color3.fromHex(col),BorderSizePixel=0,ZIndex=2},slot)
-   make("UICorner",{CornerRadius=UDim.new(.18,0)},b)
-   make("UIStroke",{Color=NAVY,Thickness=3,ApplyStrokeMode=Enum.ApplyStrokeMode.Border},b)
-   local gloss=make("Frame",{Size=UDim2.fromScale(1,.48),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,ZIndex=2},b)
-   make("UICorner",{CornerRadius=UDim.new(.36,0)},gloss)
-   make("UIGradient",{Rotation=90,Transparency=NumberSequence.new(.55,1)},gloss)
-   local l=make("TextLabel",{BackgroundTransparency=1,AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.52),Size=UDim2.fromScale(.86,.86),Font=font,Text=ch,TextScaled=true,TextColor3=if LIGHT[col] then NAVY else Color3.new(1,1,1),ZIndex=3},b)
-   make("UIStroke",{Color=NAVY,Thickness=if LIGHT[col] then 0 else 2},l)
-   blocks[#blocks+1]={b=b,sh=sh,big=big}
+function M.icon(p,key,x,y,d)
+ local g=U.new("Frame",p,key)
+ g.AnchorPoint=Vector2.one*.5
+ g.Position=at(x,y)
+ g.Size=px(d,d)
+ local ink=S.dark[3]
+ local function shape(cx,cy,w,h,c,r)
+  box(g,cx,cy,w+.117,h+.117,ink,r)
+  return box(g,cx,cy,w,h,c,r)
+ end
+ if key=="PARTY" then
+  for i=1,2 do
+   local a=i==1
+   local u=a and .74 or .32
+   shape(u,.76,a and .42 or .51,.24,S.white,.46)
+   shape(u,a and .385 or .294,a and .26 or .34,a and .26 or .34,S.white,.5)
   end
- end
- row("DROP",.56,1,true)
- row("ANYTHING!",.44,2,false)
-
- -- The bowling ball with finger holes (plain Frames, faded by transparency tweens: no CanvasGroup re-render)
- local ball=make("Frame",{AnchorPoint=Vector2.new(.5,1),BackgroundColor3=Color3.new(1,1,1),BorderSizePixel=0,Visible=false,ZIndex=6},box)
- make("UICorner",{CornerRadius=UDim.new(1,0)},ball)
- make("UIGradient",{Rotation=45,Color=ColorSequence.new(Color3.fromHex("6A6390"),Color3.fromHex("1E1B2E"))},ball)
- local stroke=make("UIStroke",{Color=NAVY,Thickness=2},ball)
- local holes={}
- for _,p in {{.38,.3},{.58,.28},{.48,.48}} do
-  local h=make("Frame",{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(p[1],p[2]),Size=UDim2.fromScale(.15,.15),BackgroundColor3=Color3.fromHex("100E1E"),BorderSizePixel=0,ZIndex=7},ball)
-  make("UICorner",{CornerRadius=UDim.new(1,0)},h)
-  holes[#holes+1]=h
- end
- local function ballAlpha(a,t)
-  if not t then
-   ball.BackgroundTransparency=a stroke.Transparency=a
-   for _,h in holes do h.BackgroundTransparency=a end
-   return
+ elseif key=="SHOP" then
+  shape(.5,.6,.74,.61,S.hot[1],.12)
+  box(g,.5,.24,.47,.4,ink,.46)
+  box(g,.5,.24,.29,.21,S.black,.46)
+  box(g,.5,.43,.3,.18,S.hot[1])
+  box(g,.5,.83,.63,.047,S.yellow)
+ elseif key=="ME" then
+  shape(.5,.5,.8,.8,S.yellow,.25)
+  for i=-1,1,2 do box(g,.5+i*.156,.4,.094,.20,ink,.5) end
+  box(g,.5,.629,.47,.279,ink,.5)
+  box(g,.5,.56,.35,.22,S.yellow,.5)
+ elseif key=="SPIN" then
+  box(g,.5,.5,1,1,ink,.5)
+  for i=0,35 do
+   local a=math.rad(i*10)
+   box(g,.5+.205*math.sin(a),.5-.205*math.cos(a),.10,.44,({S.yellow,S.red,S.white,S.green,S.grey,S.hot[1]})[i//6+1]).Rotation=i*10
   end
-  tw(stroke,t,{Transparency=a})
-  for _,h in holes do tw(h,t,{BackgroundTransparency=a}) end
- end
-
- local function hop(k,lift)
-  local b=blocks[k]
-  if not b then return end
-  tw(b.b,.1,{Position=UDim2.new(.5,0,1,-lift)}).Completed:Connect(function() tw(b.b,.35,{Position=REST},Enum.EasingStyle.Bounce) end)
- end
- local function hit()
-  local k=math.random(#blocks)
-  local t=blocks[k].b
-  local o=box.AbsolutePosition
-  local x=t.AbsolutePosition.X+t.AbsoluteSize.X/2-o.X
-  local y=t.AbsolutePosition.Y-o.Y
-  local d=math.max(18,t.AbsoluteSize.X*.75)
-  ball.Size=UDim2.fromOffset(d,d)
-  ballAlpha(0)
-  ball.Rotation=0
-  ball.Position=UDim2.fromOffset(x,-d-o.Y)
-  ball.Visible=true
-  tw(ball,.45,{Position=UDim2.fromOffset(x,y)},Enum.EasingStyle.Quad,Enum.EasingDirection.In).Completed:Connect(function()
-   -- squash the letter, its neighbours hop, the logo shakes, the ball bounces off and fades
-   tw(t,.07,{Size=UDim2.fromScale(1.14,.7)}).Completed:Connect(function() tw(t,.6,{Size=UDim2.fromScale(1,1)},Enum.EasingStyle.Elastic) end)
-   hop(k-1,10) hop(k+1,10) hop(k-2,5) hop(k+2,5)
-   tw(box,.05,{Position=UDim2.fromOffset(0,4)}).Completed:Connect(function() tw(box,.3,{Position=UDim2.new()},Enum.EasingStyle.Elastic) end)
-   local side=if math.random()<.5 then -1 else 1
-   tw(ball,.3,{Position=UDim2.fromOffset(x+side*d*1.2,y-d*.9),Rotation=side*120}).Completed:Connect(function()
-    ballAlpha(1,.45)
-    tw(ball,.45,{Position=UDim2.fromOffset(x+side*d*2,y+d*1.5),Rotation=side*240,BackgroundTransparency=1},Enum.EasingStyle.Quad,Enum.EasingDirection.In).Completed:Connect(function() ball.Visible=false end)
-   end)
-  end)
- end
-
- -- Intro: letters drop in one by one and bounce on landing
- if not reduced() then
-  for i,b in blocks do
-   b.b.Position=UDim2.new(.5,0,1,-500)
-   b.sh.BackgroundTransparency=1
-   task.delay(.15+i*.07,function()
-    tw(b.b,.6,{Position=REST},Enum.EasingStyle.Bounce)
-    tw(b.sh,.6,{BackgroundTransparency=.55})
-   end)
+  shape(.5,.5,.115,.115,S.white,.5)
+ elseif key=="SETTINGS" then
+  for i=0,3 do box(g,.5,.5,.194,.96,S.white,.15).Rotation=45*i end
+  box(g,.5,.5,.78,.78,S.white,.5)
+  box(g,.5,.5,.32,.32,S.black,.5)
+ elseif key=="Shield" then
+  for i,c in {ink,S.yellow,S.black,S.top} do
+   local d1=.82-i*.069
+   box(g,.5,.51,d1,d1,c,.14).Rotation=45
+   box(g,.5,.38,d1*1.31,d1*.72,c,.12)
   end
+  U.tower(g,.5,.49,d*.52)
  end
- task.spawn(function()
-  task.wait(2.4)
-  while box.Parent do
-   if not reduced() and parent.Visible and box.AbsoluteSize.X>0 then hit() end
-   task.wait(4.5)
-  end
- end)
- return box
+ return g
 end
+
+function M.button(p,key,label,x,y,w,h,action,heavy)
+ local b,f=U.button(p,key,action or function() end,heavy)
+ b.AnchorPoint=Vector2.one*.5
+ b.Position=at(x,y)
+ b.Size=at(w,h)
+ local title=U.text(f,"Title",label,.5,.46,.92,1,24,if heavy then S.white else S.yellow,heavy)
+ local function focus(on)
+  if on and b.Interactable then sounds.hover() end
+  b.Cap.Edge.ImageColor3=if on then S.white elseif heavy then S.hot[3] elseif key=="PARTY" or key=="SPIN" or key=="SHOP" or key=="ME" then S.yellow else S.dark[3]
+  f.Shine.ImageColor3=if on then S.yellow else S.white
+ end
+ b.MouseEnter:Connect(function() focus(true) end)
+ b.MouseLeave:Connect(function() focus(false) end)
+ b.SelectionGained:Connect(function() focus(true) end)
+ b.SelectionLost:Connect(function() focus(false) end)
+ local function press()
+  if not b.Interactable or impact.reduced then return end
+  local sweep=f.Plate:Clone()
+  sweep.Name="Sweep"
+  sweep.UIGradient:Destroy()
+  sweep.ImageTransparency=if heavy then .28 else .62
+  local shine=Instance.new("UIGradient",sweep)
+  local k=NumberSequenceKeypoint.new
+  shine.Transparency=NumberSequence.new({k(0,1),k(.38,1),k(.5,0),k(.62,1),k(1,1)})
+  shine.Rotation=18
+  shine.Offset=Vector2.new(-.8,0)
+  sweep.Parent=f
+  U.tween(shine,.22,{Offset=Vector2.new(.8,0)})
+  game.Debris:AddItem(sweep,.24)
+  if heavy then U.burst(f) end
+ end
+ b.MouseButton1Down:Connect(press)
+ b.InputBegan:Connect(function(input) if input.KeyCode==Enum.KeyCode.ButtonA then press() end end)
+ return b,title,f
+end
+
+function M.logo(p)
+ local logo=U.new("Frame",p,"Logo")
+ logo.AnchorPoint=Vector2.one*.5
+ logo.Position=at(.52,.5)
+ logo.Size=at(.96,.96)
+ for i,str in {"DROP","ANYTHING!"} do
+  local function layer(name,color,dx,dy)
+   local a=U.text(logo,name,str,if i==1 then .332 else .5,if i==1 then .242 else .719,if i==1 then .667 else 1,.66,88,color,true)
+   a.Position+=px(dx,dy)
+   a.Rotation=-4
+   a.TextScaled=true
+   a.TextWrapped=false
+   a.UIStroke.Thickness=if dx==0 then 1 else 4
+   return a
+  end
+  layer("Extrusion",if i==1 then S.dark[3] else S.hot[2],3,5)
+  layer("Type",if i==1 then S.white else S.yellow,0,0)
+ end
+ return logo
+end
+return M

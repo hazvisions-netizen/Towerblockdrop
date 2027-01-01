@@ -1,56 +1,37 @@
--- Client-only party panel (DA-075). Returns function(body, style, signal, getState).
--- Requests go on Signal; replies arrive on FirstDrop.MenuReply so Ben's state handler never sees them.
+local U,S=require(script.Parent.UIKit),require(script.Parent.Style)
 local SocialService=game:GetService("SocialService")
 local HttpService=game:GetService("HttpService")
 local Players=game:GetService("Players")
-local PINK,YELLOW,BLUE,INK=Color3.fromHex("FF91CB"),Color3.fromHex("FFC83D"),Color3.fromHex("3867B5"),Color3.fromHex("20344B")
-local INVITE_MESSAGE_ID="" -- set to an InviteMessageId from Creator Hub before launch
 
-local function corner(o) local c=Instance.new("UICorner") c.CornerRadius=UDim.new(0,16) c.Parent=o end
-local function btn(parent,name,text,color,textColor,order)
- local b=Instance.new("TextButton")
- b.Name=name b.Text=text b.Font=Enum.Font.FredokaOne b.TextScaled=true
- b.TextColor3=textColor b.BackgroundColor3=color
- b.Size=UDim2.new(1,0,0,60) b.LayoutOrder=order b.Parent=parent corner(b)
- local s=Instance.new("UIStroke") s.Color=INK s.Thickness=3 s.ApplyStrokeMode=Enum.ApplyStrokeMode.Border s.Parent=b
- local cap=Instance.new("UITextSizeConstraint") cap.MaxTextSize=28 cap.Parent=b
- return b
-end
-
-return function(body,style,signal,getState)
- local reply=script.Parent:WaitForChild("MenuReply")
+local INVITE_MESSAGE_ID=""
+return function(body,M,signal,getState)
+ local reply=script.Parent.MenuReply
  local conns={}
- local frame=Instance.new("Frame")
- frame.Name="PartyPanel" frame.BackgroundTransparency=1
- frame.Size=UDim2.new(1,-24,0,0) frame.AutomaticSize=Enum.AutomaticSize.Y frame.Parent=body
- local layout=Instance.new("UIListLayout")
- layout.SortOrder=Enum.SortOrder.LayoutOrder layout.Padding=UDim.new(0,10) layout.HorizontalAlignment=Enum.HorizontalAlignment.Center layout.Parent=frame
-
- local code=Instance.new("TextLabel")
- code.Name="PartyCode" code.LayoutOrder=0 code.BackgroundTransparency=1
- code.Size=UDim2.new(1,0,0,44) code.Font=Enum.Font.FredokaOne code.TextScaled=true
- code.TextColor3=YELLOW code.Text="" code.Parent=frame
-
- local invite=btn(frame,"Invite","INVITE FRIENDS",PINK,INK,1)
- local create=btn(frame,"Create","CREATE PARTY",YELLOW,INK,2)
- local box=Instance.new("TextBox")
- box.Name="CodeBox" box.LayoutOrder=3 box.PlaceholderText="PARTY CODE" box.Text=""
- box.ClearTextOnFocus=false box.TextScaled=true box.Font=Enum.Font.FredokaOne
- box.Size=UDim2.new(1,0,0,56) box.BackgroundColor3=Color3.new(1,1,1)
- box.TextColor3=INK box.Parent=frame corner(box)
+ M.icon(body,"PARTY",.104,.2,64)
+ local code=U.text(body,"PartyCode","",.372,.216,.42,.32,26,S.yellow)
+ local invite=M.button(body,"Invite","INVITE FRIENDS",.785,.21,.405,.288)
+ local create=M.button(body,"Create","CREATE PARTY",.18,.593,.36,.279)
+ local input=U.plate(body,"Code",S.selected,4)
+ input.Position=UDim2.fromScale(.385,.456)
+ input.Size=UDim2.fromScale(.273,.245)
+ local box=U.new("TextBox",input.Face,"CodeBox")
+ box.PlaceholderText="PARTY CODE"
+ box.PlaceholderColor3=S.top
+ box.ClearTextOnFocus=false
+ box.Text=""
+ box.TextSize=21
+ box.FontFace=S.body
+ box.TextColor3=S.black
+ local join=M.button(body,"Join","JOIN CODE",.835,.593,.313,.279)
+ local msg=U.caption(body,"Status","Play with your friends!",.465,.881,.946,.208,20)
  conns[#conns+1]=box:GetPropertyChangedSignal("Text"):Connect(function()
   local s=box.Text:upper():gsub("[^A-Z0-9]","")
   if s:sub(1,6)~=box.Text then box.Text=s:sub(1,6) end
  end)
- local join=btn(frame,"Join","JOIN WITH CODE",BLUE,Color3.new(1,1,1),4)
- local msg=Instance.new("TextLabel")
- msg.Name="Status" msg.LayoutOrder=5 msg.BackgroundTransparency=1
- msg.Size=UDim2.new(1,0,0,36) msg.Font=Enum.Font.FredokaOne msg.TextScaled=true
- msg.TextColor3=Color3.new(1,1,1) msg.Text="Play with your friends!" msg.Parent=frame
 
  local function say(t) msg.Text=t or "" end
  local function currentCode() local st=getState and getState() return st and type(st.party)=="table" and st.party.code end
- local function refresh() local c=currentCode() code.Text=if c then "PARTY CODE  "..c else "" end
+ local function refresh() local c=currentCode() code.Text=if c then "PARTY CODE  "..c else "YOUR PARTY" end
  conns[#conns+1]=create.Activated:Connect(function() signal:FireServer("Party:create",0) say("Making your party...") end)
  conns[#conns+1]=join.Activated:Connect(function()
   if #box.Text~=6 then return say("Party codes have 6 letters or numbers") end
@@ -74,5 +55,5 @@ return function(body,style,signal,getState)
  end)
  conns[#conns+1]=body.Destroying:Connect(function() for _,c in conns do c:Disconnect() end end)
  refresh()
- return frame
+
 end

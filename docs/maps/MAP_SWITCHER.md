@@ -2,7 +2,7 @@
 
 ## DA-150 · Edit layout and startup
 
-Ben approved this layout on 1 January 2027. It takes effect in Team Create only after v80 publication is confirmed, with a separate migration lock, a restore copy and passing CheckYard checks. [Editing and camera buttons](MAP_VIEWER.md).
+Ben approved this layout on 1 January 2027. Team Create v85 reopened with all five original sets. v80 remains published. The migration used a separate lock and a verified v80 restore file. [Editing and camera buttons](MAP_VIEWER.md) · [Shared checks](../../reviews/v0.10/map-viewer/README.md).
 
 - Harbour stays in `Workspace.DropYard.Scenery`. The other real models sit under `Workspace.MapDisplay`. The display builder measures each oriented part along X and leaves at least 180 studs between worlds. Only the yard fittings and five pairs of near and far signs are disposable.
 - `Rounds` loads MapSwitcher first. Its first operation detaches the display from Workspace before any yield. GameLighting restores the stored v80 light before map selection, using code defaults if storage is damaged or absent. Studio-only properties remain unchanged. Only the detached originals are pivoted. Each has a saved `MapHome` CFrame and `DisplayX` offset. The model must match the staged transform, return within 0.01 studs of the home position declared in Maps and match the exact part count. Valid sets go to SceneryStore. Existing stored sets work without staging. A bad set is warned about and excluded, including from forced picks. Remaining edit props are discarded in the running server only.

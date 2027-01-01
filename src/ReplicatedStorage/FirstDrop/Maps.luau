@@ -4,8 +4,8 @@
 -- picked; disabled ones can still be forced with DevMode map(id). With one enabled map nothing ever changes.
 return {
  {id="Harbour",name="The Harbour",set="Harbour",parts=249,sea=true,enabled=true},
- {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,parts=1964,client="Sunset",enabled=true},
- {id="Moon",name="Moon Base",set="Moon",sea=false,parts=4895,client="Moon",enabled=true},
- {id="Everest",name="Everest Summit",set="Everest",parts=10446,sea=false,client="Everest",enabled=true},
- {id="Underwater",name="Sunken Kingdom",set="Underwater",parts=23295,sea=false,client="Underwater",enabled=true},
+ {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",home=Vector3.new(0,549.5,0),sea=false,parts=1964,client="Sunset",enabled=true},
+ {id="Moon",name="Moon Base",set="Moon",home=Vector3.zero,sea=false,parts=4895,client="Moon",enabled=true},
+ {id="Everest",name="Everest Summit",set="Everest",home=Vector3.zero,parts=10446,sea=false,client="Everest",enabled=true},
+ {id="Underwater",name="Sunken Kingdom",set="Underwater",home=Vector3.zero,parts=23295,sea=false,client="Underwater",enabled=true},
 }

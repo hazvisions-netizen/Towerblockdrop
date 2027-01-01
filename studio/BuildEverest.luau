@@ -1,5 +1,7 @@
 -- Require this Studio module beside EverestRange, EverestCamp, EverestEdge and EverestExpedition.
 assert(game.PlaceId==0 and not game.RunService:IsRunning(),"Everest preview only")
+local display=workspace:FindFirstChild("MapDisplay")
+assert(not (display and display:FindFirstChild("Everest")),"Everest already staged. Build in a clean local copy first.")
 local store=game.ServerStorage.SceneryStore
 local prior=store:FindFirstChild("Everest")
 assert(not prior or prior:GetAttribute("Builder")=="DA-130","Unknown set")

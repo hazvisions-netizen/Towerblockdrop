@@ -1,3 +1,4 @@
+local maps=require(script.Parent.MapSwitcher) -- Isolate the edit display before any other startup work.
 local F=game.ReplicatedStorage.FirstDrop
 local remote=F.Signal
 local P=game.Players
@@ -26,7 +27,6 @@ menuReply.Parent=F
 -- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
 local boosts=require(script.Parent.Boosts) -- DA-122
 local chaos=require(script.Parent.Chaos) -- DA-125
-local maps=require(script.Parent.MapSwitcher) -- DA-118
 maps.init()
 local current -- DA-125: this round's chaos entry, given back if the round fails
 local spent={} -- DA-122: boosts spent this round, refunded if the round fails

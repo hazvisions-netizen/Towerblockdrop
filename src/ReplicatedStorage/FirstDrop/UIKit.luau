@@ -105,7 +105,39 @@ function U.text(p,name,str,x,y,w,h,size,c,big)
  return a
 end
 function U.number(p,name,x,size,c)
- return U.text(p,name,"0",x,.5,.72,1,size,c)
+ -- Animate only the artwork. Input stays on the stationary hit area.
+function U.enter(o,delay)
+ local pos=o.Position
+ if impact.reduced then
+  for _,v in o:GetDescendants() do
+   local prop=if v:IsA("ImageLabel") then "ImageTransparency" elseif v:IsA("TextLabel") then "TextTransparency" else nil
+   if prop then
+    local alpha=v[prop]
+    v[prop]=1
+    U.tween(v,T.fade,{[prop]=alpha})
+   end
+  end
+ else
+  o.Position=pos+offset(10,48)
+  Tween:Create(o,TweenInfo.new(T.arrive,Enum.EasingStyle.Quart,Enum.EasingDirection.Out,0,false,delay or 0),{Position=pos}):Play()
+ end
+end
+function U.burst(face)
+ if impact.reduced then U.enter(face) return end
+ face.Shine.ImageTransparency=0
+ U.tween(face.Shine,T.back,{ImageTransparency=.32})
+ for i=-2,2 do
+  local ray=U.new("Frame",face,"Burst")
+  ray.Position=scale(.5+i*.15,0)
+  ray.Size=offset(4,10)
+  ray.Rotation=i*18
+  ray.BackgroundColor3=S.yellow
+  ray.BackgroundTransparency=0
+  U.tween(ray,T.back,{Position=UDim2.new(.5+i*.22,0,0,-22+math.abs(i)*4),BackgroundTransparency=1})
+  game.Debris:AddItem(ray,T.back)
+ end
+end
+return U.text(p,name,"0",x,.5,.72,1,size,c)
 end
 function U.pop(o,by)
  if impact.reduced then return end
@@ -194,6 +226,38 @@ function U.bar(p,label)
    f.BackgroundColor3=if i<=n then S.yellow else S.grey
    f.BackgroundTransparency=if i<=n then 0 else .65
   end
+ end
+end
+-- Animate only the artwork. Input stays on the stationary hit area.
+function U.enter(o,delay)
+ local pos=o.Position
+ if impact.reduced then
+  for _,v in o:GetDescendants() do
+   local prop=if v:IsA("ImageLabel") then "ImageTransparency" elseif v:IsA("TextLabel") then "TextTransparency" else nil
+   if prop then
+    local alpha=v[prop]
+    v[prop]=1
+    U.tween(v,T.fade,{[prop]=alpha})
+   end
+  end
+ else
+  o.Position=pos+offset(10,48)
+  Tween:Create(o,TweenInfo.new(T.arrive,Enum.EasingStyle.Quart,Enum.EasingDirection.Out,0,false,delay or 0),{Position=pos}):Play()
+ end
+end
+function U.burst(face)
+ if impact.reduced then U.enter(face) return end
+ face.Shine.ImageTransparency=0
+ U.tween(face.Shine,T.back,{ImageTransparency=.32})
+ for i=-2,2 do
+  local ray=U.new("Frame",face,"Burst")
+  ray.Position=scale(.5+i*.15,0)
+  ray.Size=offset(4,10)
+  ray.Rotation=i*18
+  ray.BackgroundColor3=S.yellow
+  ray.BackgroundTransparency=0
+  U.tween(ray,T.back,{Position=UDim2.new(.5+i*.22,0,0,-22+math.abs(i)*4),BackgroundTransparency=1})
+  game.Debris:AddItem(ray,T.back)
  end
 end
 return U

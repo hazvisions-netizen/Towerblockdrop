@@ -3,7 +3,9 @@ local players=game:GetService("Players")
 local color=Color3.fromHex
 return function(gui,tile,style)
  local open
- local toggle=tile(gui,"Scores",style.ink,style.paper,16,function() open=not open end)
+ local U=require(script.Parent.UIKit)
+ local toggle,face=U.button(gui,"Scores",function() open=not open end)
+ local caption=U.text(face,"Title","SCORES",.5,.5,1,1,style.size.label)
  local board=Instance.new("Frame",gui)
  board.Name="Standings"
  board.BackgroundColor3=color(style.ink)
@@ -43,15 +45,15 @@ return function(gui,tile,style)
   local falling=not final and (s.phase=="DROP" or s.phase=="RESOLUTION")
   if phone~=small then open=not phone small=phone end
   toggle.Visible=#s.rows>0 and not gui.Collection.Visible and not reveal
-  toggle.Text=(if final then "Final" elseif falling then "Live*" else "Scores")..(if open then "  −" else "  +")
+  caption.Text=(if final then "FINAL" elseif falling then "LIVE*" else "SCORES")..(if open then " −" else " +")
   local build=s.phase=="BUILDING" and gui.Build.Visible
-  local y=if build then 76 else 12
-  toggle.Position=if portrait then (if build then UDim2.fromOffset(10,y) else UDim2.new(1,-110,0,y)) else UDim2.new(1,-112,0,y)
-  toggle.Size=UDim2.fromOffset(98,49)
+  local y=4
+  toggle.Position=UDim2.new(1,-78,0,y)
+  toggle.Size=UDim2.fromOffset(70,45)
   board.Visible=toggle.Visible and open
   if not board.Visible then previous=nil return end
   local h=if compact then 16 elseif portrait then 16 elseif phone then 21 else 27
-  local across=portrait
+  local across=portrait and not build
   local columns=if across then 2 else 1
   header.Visible=across
   local rowsHigh=math.ceil(#s.rows/columns)+1

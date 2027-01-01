@@ -66,8 +66,8 @@ local function disc(parent,name,size,label)
  b.BackgroundColor3=Color3.fromHex("102949")
  b.BackgroundTransparency=.28
  b.TextColor3=Color3.fromHex("FFE061")
- b.Font=Enum.Font.FredokaOne
- b.TextSize=19
+ b.FontFace=require(script.Parent.Style).body
+ b.TextSize=require(script.Parent.Style).size.label
  b.Text=label
  b.Selectable=false
  Instance.new("UICorner",b).CornerRadius=UDim.new(1,0)
@@ -113,8 +113,7 @@ return function(hud)
    local raised=portrait and hud.Standings.Visible and (state.phase=="DROP" or state.phase=="RESOLUTION")
    local y=if raised then -240 elseif portrait then -175 else -118
    stick.Position=UDim2.new(0,56,1,y)
-   local card=state.phase=="OBJECT_REVEAL" or state.phase=="COUNTDOWN"
-   local inset=if card and not portrait then math.min(250,hud.AbsoluteSize.Y*.46)+64 else 50
+   local inset=50
    jump.Position=UDim2.new(1,-inset,1,if portrait then y else -48)
   end
   if finger and (not show or finger.UserInputState==Enum.UserInputState.End or finger.UserInputState==Enum.UserInputState.Cancel) then finger=nil end

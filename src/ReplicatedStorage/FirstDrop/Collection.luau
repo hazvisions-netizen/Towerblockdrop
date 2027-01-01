@@ -60,17 +60,13 @@ return function(gui,tile,style)
   end)
   buttons[key]={button=b,level=i+1,label=({"◆ Nameplate","▰ Mint bay","✦ Candy burst"})[i]}
  end
- local open=tile(gui,"GEAR",style.signal,style.ink,17,function()
+ local U=require(script.Parent.UIKit)
+ local open,face=U.button(gui,"GEAR",function()
   panel.Visible=not panel.Visible
   if panel.Visible then require(script.Parent.Hints).dismiss() end
  end)
- open.Size=UDim2.fromOffset(102,50)
- open.UICorner.CornerRadius=UDim.new(.5,0)
- open.Text="◆ GEAR"
- local edge=Instance.new("UIStroke",open)
- edge.ApplyStrokeMode=Enum.ApplyStrokeMode.Border
- edge.Thickness=3
- edge.Color=Color3.fromHex(style.ink)
+ open.Size=UDim2.fromOffset(60,45)
+ U.text(face,"Title","GEAR",.5,.5,1,1,style.size.label)
  open.Visible=false
  remote.OnClientEvent:Connect(function(p)
   if p then profile=p paint() else challenge.Text="Could not equip • Try again" end
@@ -78,7 +74,7 @@ return function(gui,tile,style)
  return function(s,compact)
   open.Visible=s.phase=="BUILDING" and (gui.Build.Visible or panel.Visible) and s.profile~=nil and s.profile.owned~=nil
   if not open.Visible then panel.Visible=false return end
-  open.Position=UDim2.new(1,-114,0,12)
+  open.Position=UDim2.new(1,-145,0,4)
   local list=s.challenges and s.challenges.list
   if list~=daily then
    daily=list

@@ -43,7 +43,7 @@ local function ensure(gui)
  local function fit()
   local short=screen.AbsoluteSize.Y<510
   card.AnchorPoint=Vector2.new(if short then 0 else .5,1)
-  card.Position=if short then UDim2.new(0,8,1,-10) else UDim2.new(.5,0,1,-188)
+  card.Position=if short then UDim2.new(0,8,1,-106) else UDim2.new(.5,0,1,-166)
   card.Size=if short then UDim2.fromOffset(126,90) else UDim2.new(.9,0,0,44)
  end
  screen:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -51,7 +51,7 @@ local function ensure(gui)
  card.BackgroundColor3=navy
  card.BorderSizePixel=0
  card.AutoButtonColor=false
- card.Font=style.font
+ card.FontFace=style.body
  card.TextScaled=true
  card.TextWrapped=true
  card.TextColor3=cream
@@ -67,6 +67,7 @@ local function ensure(gui)
 end
 function Hints.show(state,gui)
  if user:GetAttribute('MenuOpen') then return end
+ if user:GetAttribute("TutorialActive") then return finish() end
  if seen then return end
  if not replay and state.profile and state.profile.rounds>0 then return finish() end
  local active=false

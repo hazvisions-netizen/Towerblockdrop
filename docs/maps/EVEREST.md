@@ -124,3 +124,16 @@ Checked from the pictures, both clips and the code on the branch. Not played by 
 
 6. Surprises use only the round number. With four maps of four rounds the yeti first shows in round 48, and every server has the same order. Mix in JobId.
 7. The set has 10,264 parts. MapClient starts the map script after about 3 seconds even if parts are missing. Everest.start then fails on a missing model after it has changed the sky. Wait for the full count, and restore the sky when a start fails.
+
+## Release review, 2027-01-01 (Claude)
+
+Looked at all release pictures, both traffic clips and the code. Not played by Claude. **Passed.** Saved as v76, waiting on Ben to publish.
+
+- Powder is now white and cream instead of blue, with a ragged edge, and stays readable. The biggest lumps on the left are still a bit smooth. Good enough, not worth another round now.
+- Summit and ridges are calmer, the surprises have their own colours, the concrete corner has snow and tracks, and the yeti is a star.
+- Traffic moves every frame in the code and in the clip.
+- Loading waits for the full part count, and the sky is put back when a start fails.
+- **Watch out:** if the parts number in Maps is higher than the real set, the map never starts moving and nothing warns about it. Whoever changes a set must update the number. To do with Underwater: a warning after about 20 seconds, and a check of the numbers in CheckYard.
+- The One Move Away card can cover a surprise at the left. Its new place belongs to DA-143.
+- Maps are picked at random and never twice in a row. There is no fixed Harbour, Skyscraper, Moon, Everest order.
+- Still open: a real phone, a real second player joining during Everest.

@@ -39,9 +39,9 @@ local function smooth(t) t=clamp(t) return t*t*(3-2*t) end
 local function swim(w,t,calm)
  local amp=if calm then .32 else 1
  local dive=smooth((t-1.18)/1.52)
- local beat=sin(clamp((t-1.12)/1.25)*pi)
+ local beat=sin(clamp((t-1.03)/1.2)*pi)
  local head=C(-109+110*t,65+3*sin(t*2)-137*dive,-108-10*t-103*dive-8*math.min(t,0)^2)
-  *A(0,.09+.29*dive,.055*cos(t*2)-.25*sin(dive*pi))
+  *A(0,.09+.29*dive,.08*cos(t*2)-.305*sin(dive*pi))
  w.Head:PivotTo(head)
  for _,m in w.Head:GetChildren() do
   if m.Name=="Cheek" then
@@ -62,13 +62,13 @@ local function swim(w,t,calm)
  for i=1,6 do
   local m=w["Spine"..i]
   local theta=amp*(.082*sin(t*3.1-i*.65)-beat*.022)
-  local pose=prev*A(0,-.043*cos(t*2-i*.43)-.032*dive,theta)*C(if i==1 then -53 else -22,0,0)
+  local pose=prev*A(0,-.043*cos(t*2-i*.43)-.005*dive,theta)*C(if i==1 then -53 else -22,0,0)
   m:PivotTo(pose)
   for _,v in m:GetChildren() do
    if v.Name=="Flipper" or v.Name=="Fluke" then
     local sign=v:GetAttribute("Side")
     if i==1 then v:PivotTo(pose*C(21,-12,sign*28)*A(sign*.26*sin(t*2)*amp,0,-.1))
-    else v:PivotTo(pose*C(-10,0,0)*A(sign*1.24*beat,0,-.55*beat)) end
+    else v:PivotTo(pose*C(-10,0,0)*A(sign*.79*beat,.48*beat,-.58*beat)) end
    end
   end
   prev=pose
@@ -76,12 +76,11 @@ local function swim(w,t,calm)
  return head
 end
 -- Only a pose provider. The test shot ends on exactly the reveal pose.
-local lastRide=setmetatable({},{__mode="k"})
 Sea.cams={{name="Whale",frame=function(root,elapsed)
- lastRide[root]=os.clock()
+ root:SetAttribute("WhaleRide",workspace:GetServerTimeNow())
  local h=swim(root.Whale,math.clamp(elapsed-2,-2,0),false)
- local p=h:PointToWorldSpace(V(-52,10,91))
- return CFrame.lookAt(p,p+V(1,-.21,.016-elapsed*.065))
+ local p=h:PointToWorldSpace(V(-73,7,100))
+ return CFrame.lookAt(p,p+V(1,-.21,-.04-elapsed*.064))
 end}}
 -- One seeded programme per server. A Studio preview uses the same poses as the live show.
 local function stories(root,mist,home)
@@ -108,15 +107,15 @@ local function stories(root,mist,home)
   bubbles.Rate=0 bubbles:Clear() flash:Clear()
  end
  local function move(m,cf) show[m]=true m:PivotTo(cf) end
- local function heist(t,amp)
+ local function heist(t,amp,offset)
   local rise=smooth(t/1.25)
   local steal=smooth((t-1.8)/.92)
   local caught=smooth((t-2.8)/.26)
   local dive=smooth((t-3.82)/1.18)
   local look=math.min(t,3.05)
-  local pose=C(-133+17*rise-34*dive,-68+85*rise-109*dive,-67+22*rise-42*dive)*A(0,.94-.5*caught,.19*amp*cos(look*2))
+  local pose=offset*C(-157+39*rise-43*dive,-78+83*rise-94*dive,-87+90*rise-101*dive)*A(0,1.49-.48*caught,.19*amp*cos(look*2))
   move(oct,pose)
-  local stash=C(-84,11,-10):Lerp(pose*C(9,-3,31),steal)*A(.12,.52,.2*steal)
+  local stash=(offset*C(-85,12,14)):Lerp(pose*C(9,-3,31),steal)*A(.12,.52,.2*steal)
   move(chest,stash)
   for i,row in arms do
    local arm,rel=unpack(row)
@@ -126,7 +125,7 @@ local function stories(root,mist,home)
    local dest=stash.Position+V(1,4,0)
    for j=1,13 do
     local a=(if j<=4 then .17 else -.32)*rise+.091*amp*cos(look*1.9-j*.37+i)
-    cf=cf*A(a,.033*sin(look+i),0)*C(0,0,5)
+    cf=cf*A(a,.033*sin(look+i),0)*C(0,0,4.05)
     local joint=arm[tostring(j)]
     if reach>0 then
      local function at(u)
@@ -138,7 +137,7 @@ local function stories(root,mist,home)
    end
   end
  end
- local playing,stage,flashed
+ local playing,stage,flashed,offset
  return function(s,age,calm)
   local t=age-3
   local round=s.round or 0
@@ -153,11 +152,17 @@ local function stories(root,mist,home)
   end
   if choice~=playing then
    hide() playing=choice flashed=false
+  end
+  do
    local cam=workspace.CurrentCamera
    local size=cam.ViewportSize
-   local rayToReef=cam:ViewportPointToRay(size.X*.124,size.Y*.48)
-   local focus=rayToReef.Origin+rayToReef.Direction*((cam.CFrame.Z-13)/-rayToReef.Direction.Z)
-   stage=CFrame.lookAt(focus,V(cam.CFrame.X,focus.Y,cam.CFrame.Z))
+   local tip=game.Players.LocalPlayer.PlayerGui:FindFirstChild("OneMove")
+   local card=tip and tip:FindFirstChildOfClass("Frame")
+   local occupied=tip and tip.Enabled and card and card.Visible
+   offset=if occupied then C(32,0,-6) else C()
+   local rayToReef=cam:ViewportPointToRay(size.X*(if occupied then .735 else .148),size.Y*.488)
+   local focus=rayToReef.Origin+rayToReef.Direction*(math.max(18,cam.CFrame.Z*.68)/-rayToReef.Direction.Z)
+   stage=CFrame.lookAt(focus,V(cam.CFrame.X,focus.Y,cam.CFrame.Z))*A(0,pi,0)
   end
   local amp=if calm then .22 else 1
   local wave=amp*sin(t*4)
@@ -202,7 +207,7 @@ local function stories(root,mist,home)
     end
    end
    for i=1,5 do move(cast["Follower"..i],loop(t-i*.22)*C(-i*1.88,i%2,1)) end
-  else heist(t,amp) end
+  else heist(t,amp,offset) end
  end
 end
 local function animate(root,fx,emitters)
@@ -239,7 +244,7 @@ local function animate(root,fx,emitters)
  glow.Color=ColorSequence.new(rgb(66,236,255)) glow.LightEmission=1
  glow.Enabled=false
  local tail=mist(w.Spine6:FindFirstChildOfClass("Part"))
- tail.Size=NumberSequence.new(7) tail.Speed=NumberRange.new(22,44) tail.SpreadAngle=Vector2.new(68,68)
+ tail.Size=NumberSequence.new(3.8) tail.Speed=NumberRange.new(22,44) tail.SpreadAngle=Vector2.new(68,68)
  local gaze=mist(root.Treasure.Crab:FindFirstChildOfClass("Part"))
  gaze.Texture="rbxasset://textures/particles/sparkles_main.dds"
  gaze.Color=ColorSequence.new(rgb(255,212,90))
@@ -265,7 +270,10 @@ local function animate(root,fx,emitters)
 
   elseif m.Name=="Vent" then table.insert(springs,mist(m:FindFirstChildOfClass("Part"))) end
  end
- local dust=mist(root.Plaza.Stone)
+ local haze=Instance.new("Attachment",light)
+ haze.Position=V(0,-246,-72)
+ local dust=mist(haze)
+ dust.SpreadAngle=Vector2.new(120,120)
  dust.Texture="rbxassetid://128583031024175"
  dust.Size=NumberSequence.new(.65) dust.Speed=NumberRange.new(1.8,6)
  dust.Lifetime=NumberRange.new(4,7)
@@ -280,8 +288,19 @@ local function animate(root,fx,emitters)
  end
  local active,played,burst=false,nil,false
  local drift=0
+ local leaves,poses={},{}
+ local slow=0
  local function tickScene(s,t,calm,dt)
   local phase=s.phase
+  if slow<45 then
+   slow=if dt>.035 then slow+1 else math.max(0,slow-1)
+   if slow==45 then
+    for i=#pods,3,-3 do
+     for _,pair in pods[i][2] do home(pair[1]) pair[1]:PivotTo(C(0,-610,0)) end
+     table.remove(pods,i)
+    end
+   end
+  end
   local quiet=phase=="COUNTDOWN" or phase=="DROP" or phase=="RESOLUTION"
   if not quiet then drift+=dt*(if calm then .24 else 1) end
   local age=workspace:GetServerTimeNow()-(s.start or 0)
@@ -298,30 +317,37 @@ local function animate(root,fx,emitters)
    active=true
    swim(w,age,calm)
    call.Volume=.69*impact.volume*clamp((2.65-age)*2)
-   if age>=1.8 and not burst then tail:Emit(if calm then 9 else 77) burst=true end
-  elseif active or (lastRide[root] and os.clock()-lastRide[root]>.12) then
-   lastRide[root]=nil
+   if age>=1.8 and not burst then tail:Emit(if calm then 8 else 42) burst=true end
+  elseif active or (root:GetAttribute("WhaleRide") and workspace:GetServerTimeNow()-root:GetAttribute("WhaleRide")>.12) then
+   root:SetAttribute("WhaleRide",nil)
    active=false call:Stop()
    swim(w,0,true)
    for _,v in w:GetChildren() do v:PivotTo(v:GetPivot()+V(0,-650,0)) end
- 
   end
   dust.Rate=if quiet then 0 else 22
-  if quiet then tail:Clear() end
+  if quiet and dust.Enabled then for _,e in emitters do e:Clear() end end
+  dust.Enabled=not quiet
   for _,spark in glitter do spark.Rate=if phase=="RESULTS" then (if calm then 2 else 9) else 0 end
   gaze.Rate=if phase=="RESULTS" then 17 else 0
   for _,e in springs do e.Rate=if quiet then 0 elseif calm then 1 else 4 end
   if quiet then return end
   local swell=if reveal and not calm then .24*sin(clamp((age-1.72)*1.2)*pi) else 0
+  local index=0
   for _,plant in plants do
    local cf,parts=unpack(plant)
+   local last,bend
    for _,row in parts do
     local p,rel,k=unpack(row)
-    p.CFrame=cf*A(0,0,-swell+.13*sin(1.58*t+cf.X*.21-k*.25))*rel
+    if last~=k then
+     bend=cf*A(0,0,-swell+.13*sin(1.58*t+cf.X*.21-k*.25))
+     last=k
+    end
+    index+=1 leaves[index]=p poses[index]=bend*rel
    end
   end
+  workspace:BulkMoveTo(leaves,poses,Enum.BulkMoveMode.FireCFrameChanged)
   for i,m in drifters do
-   local standOff=if m.Name=="Sub" and phase=="RESULTS" then 70*smooth(age*.85) else 0
+   local standOff=if m.Name=="Sub" then (if phase=="RESULTS" then 70*smooth(age*.85) elseif phase=="BUILDING" then 70*(1-smooth(age*.8)) else 0) else 0
    m:PivotTo(saved[m]*C(standOff+2*sin(t*.58+i),1.52*sin(t*.94+i),0)*A(.05*sin(t+i),.14*cos(.53*t+i),.07*sin(t+i)))
   end
   for i,row in paddles do
@@ -341,7 +367,7 @@ local function animate(root,fx,emitters)
  end
  return tickScene,function()
   for _,p in glitter do p.Parent:Destroy() end
-  a:Destroy() b:Destroy() lastRide[root]=nil
+  a:Destroy() b:Destroy() haze:Destroy() root:SetAttribute("WhaleRide",nil)
   for _,v in w:GetChildren() do v:PivotTo(C(0,-580,-220)*C(v:GetAttribute("Rest"))) end
 
   for m,cf in saved do if m.Parent then m:PivotTo(cf) end end
@@ -369,6 +395,7 @@ function Sea.start(root)
  local state=require(script.Parent.DropLight).latest or {phase="WAITING"}
  local clock=0
  local function step(dt)
+  if not root:IsDescendantOf(workspace) then return end
   local calm=game.Players.LocalPlayer:GetAttribute("ReducedMotion")
   clock+=dt*(if calm then .28 else 1)
   caustics(clock)

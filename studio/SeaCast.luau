@@ -41,7 +41,8 @@ return function(root,group,part,box,oval,rod,fan)
  oval(head,0,0,0,136,84,88,navy)
  oval(head,0,-8,0,135,70,90,azure)
  oval(head,0,-22,0,131,48,83,"FFFFDF")
- rim(head,C(),68,42)
+ rim(head,C(0,0,19),61.4,38.5)
+ rim(head,C(0,0,-19),61.4,38.5)
  for _,s in {-1,1} do
   local side=group(head,"Cheek",A(0,if s==1 then 0 else pi,0))
   side:SetAttribute("Side",s)
@@ -79,7 +80,7 @@ return function(root,group,part,box,oval,rod,fan)
   local m=group(whale,"Spine"..i,C(-31-i*22,0,0))
   local h=({74,62,49,36,25,17})[i]
   oval(m,0,0,0,if i==1 then 111 else 80,h,h,navy)
-  leaf(m,C(0,h*.49,0),if i==1 then 55 else 40,2.3,7,spot).Material=Enum.Material.Neon
+  leaf(m,C(0,h*.45,h*.24),if i==1 then 55 else 40,2.3,7,spot).Material=Enum.Material.Neon
   oval(m,0,-h*.21,0,72,h*.64,h*.93,azure)
   oval(m,0,-h*.34,0,69,h*.43,h*.78,cream)
   for _,s in {-1,1} do
@@ -94,7 +95,7 @@ return function(root,group,part,box,oval,rod,fan)
     local fluke=group(m,"Fluke",C(-10,0,0))
     fluke:SetAttribute("Side",s)
     rim(fluke,A(0,s*.88,0)*C(-28,0,0),38,5.7)
-    leaf(fluke,A(0,s*.88,0)*C(-28,0,0),76,11,30,azure)
+    leaf(fluke,A(0,s*.88,0)*C(-28,0,0),76,11,30,"16BAD1")
     leaf(fluke,A(0,s*.88,0)*C(-31,-2,0),72,8,29,spot)
    end
   end
@@ -143,7 +144,7 @@ return function(root,group,part,box,oval,rod,fan)
  for i=1,8 do
   local arm=group(oct,"Arm",A(0,(i+.5)*pi/4,0)*C(0,0,11))
   for j=1,13 do
-   local d=13-j*.79
+   local d=12.5-j*.75
    local joint=group(arm,tostring(j),C(0,0,j*5))
    rod(joint,V(0,0,-2.7),V(0,0,2.7),d,red)
    oval(joint,0,0,-2.6,d+.24,d+.24,d+.24,red)
@@ -154,6 +155,7 @@ return function(root,group,part,box,oval,rod,fan)
    end
   end
  end
+ oct:ScaleTo(.81)
  local diver=group(root,"Diver",C(86,-496,-18)*A(0,-.44,.22))
  oval(diver,0,0,0,4,5.6,3.5,orange)
  oval(diver,0,4,0,7.25,7.1,7.1,gold)

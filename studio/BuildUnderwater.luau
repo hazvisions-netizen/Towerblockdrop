@@ -72,7 +72,12 @@ for i=-10,10 do
   end
  end
 end
-wet(box(square,0,4.07,46,164,.13,10,"F4C98D"),21,.32)
+wet(box(square,0,4.07,46,164,.13,10,"EAC287"),21,.32)
+for j=-17,17 do
+ for k=1,3 do
+  part(square,C(j*4.53+sin(k),4.16,40+k*2.72+cos(j)) * A(0,.25*sin(j),0),V(5.5,.16,1.78),if k==2 then "E7B575" else "FFDE9A","o")
+ end
+end
 for i=-20,20 do
  local x=i*4
  oval(square,x,4.14,45+sin(i)*2,6,.28,3+cos(i),"FFDE9C")
@@ -110,7 +115,7 @@ local reef={"FD5C76","FF8530","AC60EF","FFC333","F23984"}
 -- Palace of the tide keepers. Leave the central channel clear for the whale.
 local palace=group(root,"Temple",C(-170,5,-190)*A(0,.67,0))
 local function gilt(m,x,y,z,w,h,d)
- local p=box(m,x,y,z,w,h,d,"FFB326","light")
+ local p=box(m,x,y,z,w,h,d,"FF9426","light")
  return p
 end
 local function split(m,x,y,z,size)
@@ -141,7 +146,7 @@ for _,s in {-1,1} do
   local x=s*(11+j*12)
   local h=if s==1 and j==3 then 19 else 51
   pillar(palace,x,60,41,h,8)
-  gilt(palace,x,60+h*.5,45.3,4.6,h*.72,1)
+  gilt(palace,x,60+h*.5,45.3,2.6,h*.72,1)
  end
 end
 arch(palace,0,94,46,17,6,16)
@@ -181,7 +186,7 @@ for i=0,2 do
  if i<2 then arch(city,189+i*79,94-i*16,-228,39,15,if i==0 then 7 else 14) end
 end
 for _,s in {-1,1} do
- local m=group(city,"Sentinel",C(if s<0 then -259 else 164,-12,if s<0 then -168 else -162)*A(0,-s*.86,0))
+ local m=group(city,"Sentinel",C(if s<0 then -286 else 164,-12,if s<0 then -220 else -162)*A(0,-s*.86,0))
  box(m,0,-51,0,56,140,49,rock)
  for k=-2,2 do pillar(m,k*10,-62,25,82,5) end
  for k=0,3 do box(m,0,18+k*4,0,65-5*k,4,60-k*4,if k%2==0 then gold else light) end
@@ -278,6 +283,14 @@ for j=1,4 do for i=-8,8 do
  local z=38+j*49+rng:NextNumber(-8,8)
  district(i*46+rng:NextNumber(-6,6),rng:NextNumber(-79,-39),z,rng:NextNumber(-2,2),(i*5+j*3)%8+1,0)
 end end
+for j=1,19 do
+ local x,z=-384+j*32,229+55*cos(j*3.1)
+ local h=-20-15*sin(j)
+ local m=group(city,"DeepSpire",C(x,h-9,z)*A(0,j,0))
+ box(m,0,-66,0,47,129,54,deep)
+ box(m,0,0,0,53,5,61,"55528D")
+ for k=-1,1 do box(m,k*13,-14,27,5,15,1,blue) end
+end
 for j=1,67 do
  local a=j*2*pi/67
  local x,z=419*cos(a),384*sin(a)
@@ -341,11 +354,27 @@ for _,s in {-1,1} do
   end
   if j%2==0 then fan(m,C(),rng:NextNumber(2.5,5.5),reef[j%5+1]) end
   if j%3==0 then
-   for k=0,2 do ribbon(x+k*4,y,z,21+9*k+j%7) end
+   for k=0,2 do ribbon(if s<0 and x> -122 then x-43+k*4 else x+k*4,y,z,21+9*k+j%7) end
   end
  end
 end
 for j=1,12 do ribbon(-197+j*14,-46,63+j*1.6,21+j%4*6) end
+for i=1,16 do
+ local x,z=-138-i*8,17+32*cos(i*3.81)
+ local h=if z>10 then -28+i%4*3 else 6+i%4*7
+ local m=group(city,"Promontory",C(x,h,z)*A(0,i*.94,0))
+ box(m,0,-75,0,33,146,31,"744F89")
+ wet(box(m,0,0,0,38,5,34,"CB785A"),27,.17)
+ for j=-1,1 do
+  box(m,10*j,-11,16,5,9,2,mint,"light")
+  pillar(m,j*9,0,4,8+3*(i%3),4)
+ end
+ fan(m,C(0,1,9),2.5,reef[i%5+1])
+end
+for i=1,12 do
+ local x=-172+i*4
+ box(city,x,41-i*3,-128+7*i,52,4,9,if i%3==0 then gold else rock)
+end
 local clam=group(city,"Pearl",C(-107,5,-19)*A(0,.78,0))
 for _,s in {-1,1} do
  local half=group(clam,"Mantle",A(if s<0 then .02 else -.94,0,0))
@@ -414,8 +443,9 @@ for _,s in {-1,1} do
 end
 local cast=script.Parent:FindFirstChild("SeaCast")
 require(cast)(root,group,part,box,oval,rod,fan)
+count=0 -- Include cloned actors in the MapClient load threshold.
 for _,d in root:GetDescendants() do
- if d:IsA("BasePart") then assert(d.Position.Z<=38 or d.Position.Y<=4.3,d:GetFullName()) end
+ if d:IsA("BasePart") then count+=1 assert(d.Position.Z<=38 or d.Position.Y<=4.3,d:GetFullName()) end
 end
 if prior then prior:Destroy() end
 root.Parent=store

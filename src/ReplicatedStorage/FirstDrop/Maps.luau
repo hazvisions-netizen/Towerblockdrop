@@ -7,5 +7,5 @@ return {
  {id="Rooftop",name="Skyscraper Rooftop",set="Rooftop",sea=false,parts=1964,client="Sunset",enabled=true},
  {id="Moon",name="Moon Base",set="Moon",sea=false,parts=4895,client="Moon",enabled=true},
  {id="Everest",name="Everest Summit",set="Everest",parts=10446,sea=false,client="Everest",enabled=true},
- {id="Underwater",name="Sunken Kingdom",set="Underwater",parts=16090,sea=false,client="Underwater",enabled=false},
+ {id="Underwater",name="Sunken Kingdom",set="Underwater",parts=17389,sea=false,client="Underwater",enabled=false},
 }

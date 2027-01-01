@@ -4,7 +4,7 @@ return function(root,group,part,box,oval,rod,fan,wet)
  local sin,cos,pi=math.sin,math.cos,math.pi
  local wood,dark,oak,brass,cream="B7603C","492D43","783936","FFA32A","FFE8B3"
  local iron,aqua,glow="22355B","21BCC8","FFF79A"
- local ship=group(root.City,"Galleon",C(130,4,-64)*A(.09,-.64,.12))
+ local ship=group(root.City,"Galleon",C(159,4,-41)*A(.09,-.88,.12))
  local function bar(m,a,b,h,d,c)
   return part(m,CFrame.lookAt((a+b)*.5,b)*A(0,pi/2,0),V((a-b).Magnitude+.35,h,d),c)
  end
@@ -100,7 +100,7 @@ return function(root,group,part,box,oval,rod,fan,wet)
  fan(ship,C(28,23,5),2.5,"FF6162")
  fan(ship,C(-30,15,4),1.7,"E75799")
  -- Survey craft. Bow points left, just enough turn to show the pressure dome.
- local sub=group(root,"Sub",C(110,58,-58)*A(0,-.34,.04))
+ local sub=group(root,"Sub",C(135,75,-85)*A(0,-.34,.04))
  local yellow="FFCE18"
  oval(sub,1,0,0,31,15,14,yellow)
  oval(sub,1,-2,0,28,11.5,13,"F79019")

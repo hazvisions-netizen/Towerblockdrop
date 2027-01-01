@@ -43,4 +43,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2027-01-01 | Clear daylight only in Edit. Restore the original lighting and effects before gameplay, including a code fallback. Hide sky shells locally in the overview only. | Ben approved this narrow exception for five readable maps. No publication. | Hazy overview | DA-150 | Ben |
 
+| 2027-01-01 | Towers are cleared after every round. Unspent credits roll over to the next round, at most 50 to start with | Better game loop: spend now or save. Found by Ben in playtesting | Keep the old tower; savings without a limit; only half rolls over | DA-157, DA-158 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

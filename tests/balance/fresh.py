@@ -152,7 +152,7 @@ def run(size,cap,gate,share,bank=False):
                     t = build(rng,p,r,cash,limit,cap)
                 c = S.cost(t)
                 assert c<=cash and len(t)<=limit
-                saved[i] = 0 if gate and 2*c<base else min(cap,cash-c)
+                saved[i] = saved[i] if gate and 2*c<base else min(cap,cash-c)
                 towers.append(t)
                 scores.append((*ratings(t)[j],c))
             w = winners(scores,share)

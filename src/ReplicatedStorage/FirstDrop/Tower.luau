@@ -19,8 +19,12 @@ function Tower.edit(stack,key,rules)
  return true
 end
 local cap=require(script.Parent.RoundRules).savingsCap
+function Tower.saveThreshold(row)
+ return (row.budget-row.saved)/2
+end
 function Tower.rollover(row)
- if #row.stack==0 then return row.saved end
- return math.clamp(row.budget-Tower.cost(row.stack),0,cap)
+ local spent=Tower.cost(row.stack)
+ if spent<Tower.saveThreshold(row) then return row.saved end
+ return math.clamp(row.budget-spent,0,cap)
 end
 return Tower

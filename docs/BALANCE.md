@@ -1,17 +1,17 @@
 # Fresh towers and savings (DA-158, 2 January 2027)
 
-**Try a 20-credit cap in every mode. Require spending half the normal budget (75 / 60 / 100) to earn new savings. Keep cheaper-tower tie breaks.** An empty pad retains existing savings. A nonempty entry below half banks zero in this model. Leave prices, budgets, limits and time unchanged pending playtests. Analysis only, v89 still uses 50 with no spending threshold.
+**Ben approved a 20-credit cap in every mode. Require spending half the normal budget (75 / 60 / 100) to earn new savings. Keep cheaper-tower tie breaks.** An empty pad retains existing savings. Below half, even with floors, keep the previous balance. The tables were rerun with this rule. Leave prices, budgets, limits and time unchanged pending playtests. Baseline is v89 with a 50 cap and no threshold.
 
-**Second choice** is 10 with the same threshold. High Rise still has counters and five Steel cannot fit, but spending pulls ahead of saving in six-player rounds (32.2% vs 28.8%). At 20 those rates are 31.7% and 31.2%. A no-savings control produces 15.7% shared wins in six-player rounds and removes the saving decision.
+**Second choice** is 10 with the same threshold. High Rise still has counters and five Steel cannot fit, but spending pulls ahead of saving in six-player rounds (32.3% vs 28.7%). At 20 those rates are 31.6% and 31.0%. A no-savings control produces 15.7% shared wins in six-player rounds and removes the saving decision.
 
 ### Wins per player over four rounds
 
 | Seats and rule | Spend | Save a little | Throw two rounds | Random | Next win after wipeout¹ | Shared rounds |
 |---|---:|---:|---:|---:|---:|---:|
-| 2 today | 2.72 | 2.84 | 1.68 | 0.73 | 78.2% / 39.1% | 0.0% |
-| 2 proposed | 2.98 | 3.09 | 1.17 | 0.75 | 54.5% / 39.8% | 0.5% |
-| 6 today | 1.12 | 0.70 | 0.93 | 0.01 | 41.2% / 8.8% | 3.6% |
-| 6 proposed | 1.27 | 1.25 | 0.27 | 0.02 | 12.6% / 8.9% | 4.9% |
+| 2 baseline | 2.72 | 2.84 | 1.68 | 0.73 | 78.2% / 39.1% | 0.0% |
+| 2 approved | 2.97 | 3.09 | 1.18 | 0.75 | 54.7% / 39.8% | 0.5% |
+| 6 baseline | 1.12 | 0.70 | 0.93 | 0.01 | 41.2% / 8.8% | 3.6% |
+| 6 approved | 1.26 | 1.24 | 0.28 | 0.02 | 13.1% / 8.9% | 4.9% |
 
 ¹ All wiped seats / excluding deliberate losers, within-match transitions only. Deliberate losses inflated comeback rates. Without them, six-player recovery remains poor, including zero wins from 127 wipeouts going into High Rise under the proposal. Random building rarely wins against trained builds. Watch beginners before concluding prices need changes.
 
@@ -20,15 +20,15 @@
 | Cap | Wood wins % without half spend, 2 / 6 seats | With half spend, 2 / 6 | High Rise cash | Best net counter vs sampled leader² |
 |---:|---:|---:|---:|---:|
 | 0 | 33.5 / 12.9 | 33.5 / 12.9 | 200 | +2 |
-| 10 | 36.0 / 13.8 | 30.7 / 9.0 | 210 | +2 |
-| 20 | 37.5 / 15.5 | 29.3 / 6.8 | 220 | +2 |
-| 25 | 40.3 / 19.2 | 29.2 / 6.4 | 225 | 0 |
-| 50 | 42.1 / 23.2 | 29.2 / 6.4 | 250 | 0 |
-| 75 | 43.7 / 23.8 | 29.2 / 6.4 | 275 | 0 |
+| 10 | 36.0 / 13.8 | 30.9 / 9.2 | 210 | +2 |
+| 20 | 37.5 / 15.5 | 29.4 / 7.1 | 220 | +2 |
+| 25 | 40.3 / 19.2 | 29.3 / 6.6 | 225 | 0 |
+| 50 | 42.1 / 23.2 | 29.3 / 6.6 | 250 | 0 |
+| 75 | 43.7 / 23.8 | 29.3 / 6.6 | 275 | 0 |
 
-Wood never led a four-round average in the grid, but today beats modest saving in six-player matches. Its Tight / High Rise round win rates fall from 53.0 / 39.9% to 11.3 / 15.9%. Most gated policies rarely bank above 25. In a separate six-seat stress run replacing Wood with a qualifying maximum saver, that saver beats Spend 27.3% to 26.4% at 25 but trails 22.1% to 27.6% at 20.
+Wood never led a four-round average in the grid, but in v89 beats modest saving in six-player matches. Its Tight / High Rise round win rates fall from 53.0 / 39.9% to 11.3 / 16.9%. Most gated policies rarely bank above 25. In a separate six-seat stress run replacing Wood with a qualifying maximum saver, that saver beats Spend 27.3% to 26.4% at 25 but trails 22.1% to 27.6% at 20.
 
-² Wins minus losses across six objects against the best head-to-head performer among the top 120 sampled builds by total floors then HP. Search included shorter builds and all 12 floor slots. At 220 the 213-credit leader (nine Wood, Concrete, two Steel, bottom first) beats five Steel on every object. Seven Wood, Bamboo, two Brick, two Steel counters the leader by two. **No price change justified.** No sampled counter at 225+ is a warning, not proof of dominance. The older exact 240 result below strengthens the concern. Under the proposal 12-floor entries won 23.6% of 10,826 six-seat attempts.
+² Wins minus losses across six objects against the best head-to-head performer among the top 120 sampled builds by total floors then HP. Search included shorter builds and all 12 floor slots. At 220 the 213-credit leader (nine Wood, Concrete, two Steel, bottom first) beats five Steel on every object. Seven Wood, Bamboo, two Brick, two Steel counters the leader by two. **No price change justified.** No sampled counter at 225+ is a warning, not proof of dominance. The older exact 240 result below strengthens the concern. Under the proposal 12-floor entries won 23.5% of 10,826 six-seat attempts.
 
 ### Six-player results at 20 with half spend
 
@@ -36,9 +36,9 @@ Wood never led a four-round average in the grid, but today beats modest saving i
 |---|---:|---|---:|---:|
 | Standard | 22–40 | 100 / 32 / 79 / 95 / 27 / 68 | 3.7% | 34.7 → 57.7% |
 | Tight | 20–34 | 100 / 38 / 78 / 77 / 37 / 89 | 6.0% | 29.6 → 58.7% |
-| High Rise | 23–28 | 100 / 36 / 54 / 52 / 65 / 95 | 6.1% | 26.8 → 60.1% |
+| High Rise | 23–28 | 100 / 35 / 53 / 53 / 66 / 95 | 6.1% | 26.6 → 59.8% |
 
-Sharing equal floors and HP raises ties from 4.9% to 5.7% (two seats 0.5% to 0.8%). Cost changed the winner set in only 0.85% of six-seat rounds. **Shield looks too strong for competitive use.** Replaying one rotating seat with its best pre-reveal mark raises overall wins from 17.6% to 34.8% (two seats 50.2% to 56.8%). This is one use against unshielded rivals, with perfect knowledge of the six possible objects, never the actual roll. Test separately before enabling purchases.
+Sharing equal floors and HP raises ties from 4.9% to 5.7% (two seats 0.5% to 0.7%). Cost changed the winner set in only 0.88% of six-seat rounds. **Shield looks too strong for competitive use.** Replaying one rotating seat with its best pre-reveal mark raises overall wins from 17.7% to 34.8% (two seats 50.2% to 56.8%). This is one use against unshielded rivals, with perfect knowledge of the six possible objects, never the actual roll. Test separately before enabling purchases.
 
 ### Evidence and limits
 

@@ -72,7 +72,7 @@ local rules=U.text(mode.Face,"Round","",.5,.48,1,1,Z.small,S.yellow)
 local money=Instance.new("NumberValue")
 money.Changed:Connect(function(v) credits.Text=tostring(math.round(v)) end)
 local amount,animation,second,round,length,ack
-local bank=at(U.plate(strip,"Savings",S.dark,2),211,Z.strip+3,145,26)
+local bank=at(U.plate(strip,"Savings",S.dark,2),211,Z.strip+3,185,26)
 local saving=U.text(bank.Face,"Next","",.5,.45,1,1,21,S.yellow)
 local collecting
 local function balance(mine,left,entering,fresh)
@@ -83,8 +83,9 @@ local function balance(mine,left,entering,fresh)
   for _,icon in cash:GetChildren() do if icon:IsA("ImageLabel") and icon.Name=="Icon" then icon:Destroy() end end
  end
  local n=mine.nextSaved
- bank.Visible=n>0 or #mine.stack>0
- saving.Text="NEXT +"..n..(if n==cap then " MAX" else "")
+ local threshold=tower.saveThreshold(mine)
+ saving.Text=if mine.budget-left<threshold then "SPEND "..threshold.." TO SAVE"
+  else "NEXT +"..n..(if n==cap then " MAX" else "")
  if fresh and mine.saved>0 and #mine.stack==0 then
   money.Value=mine.budget-mine.saved
   saving.Text="+ "..mine.saved.." SAVED"

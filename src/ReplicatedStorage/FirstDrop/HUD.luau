@@ -72,7 +72,7 @@ local rules=U.text(mode.Face,"Round","",.5,.48,1,1,Z.small,S.yellow)
 local money=Instance.new("NumberValue")
 money.Changed:Connect(function(v) credits.Text=tostring(math.round(v)) end)
 local amount,animation,second,round,length,ack
-local bank=at(U.plate(strip,"Savings",S.dark,2),211,Z.strip+3,185,26)
+local bank=at(U.plate(strip,"Savings",S.dark,2),211,Z.strip+3,145,26)
 local saving=U.text(bank.Face,"Next","",.5,.45,1,1,21,S.yellow)
 local collecting
 local function balance(mine,left,entering,fresh)

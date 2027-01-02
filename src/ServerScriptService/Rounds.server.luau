@@ -26,11 +26,12 @@ menuReply.Name="MenuReply"
 menuReply.Parent=F
 -- DA-041/DA-053: own profile and daily challenges travel only in private copies of state.
 local boosts=require(script.Parent.Boosts) -- DA-122
+local rewards=require(script.Parent.Rewards) -- DA-152
 local chaos=require(script.Parent.Chaos) -- DA-125
 maps.init()
 local current -- DA-125: this round's chaos entry, given back if the round fails
 local spent={} -- DA-122: boosts spent this round, refunded if the round fails
-local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) t.oneMove=tips[p] t.tutorialDone=onboard.done(p) t.boosts=boosts.snapshot(p) remote:FireClient(p,t) end
+local function private(p) local t=table.clone(state) t.profile=prog.snapshot(p) t.challenges=challenges.snapshot(p) t.oneMove=tips[p] t.tutorialDone=onboard.done(p) t.boosts=boosts.snapshot(p) t.rewards=rewards.snapshot(p) remote:FireClient(p,t) end
 local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
 local dirty=false
@@ -69,7 +70,8 @@ local function join(p)
  task.spawn(function()
   task.spawn(challenges.load,p)
   task.spawn(function() onboard.load(p) if p.Parent==P then private(p) end end) -- DA-106
-  task.spawn(function() boosts.load(p) if p.Parent==P then private(p) end end) -- DA-122
+  -- DA-122/152: rewards load after boosts, so a reward Shield never races the boost stock read
+  task.spawn(function() boosts.load(p) if p.Parent==P then private(p) end rewards.load(p) if p.Parent==P then private(p) end end)
   local s,err=prog.load(p)
   if s then funnel.level(p,s.level) end
   if s then if p.Parent==P then private(p) end else warn("Progression load failed: "..tostring(err)) end
@@ -196,6 +198,7 @@ local function round()
  state.phase="WAITING"
  while #queue==0 do task.wait(.2) end
  state.round+=1
+ local began=now() -- DA-152: playtime counts from here to the results
  -- DA-125: announce any chaos moment before building starts, for everyone
  current=chaos.take(state.round)
  state.chaos=if current then {kind=current.kind,by=current.by,object=current.object} else nil
@@ -270,6 +273,16 @@ local function round()
   end
  end
  for _,row in rows do funnel.step(P:GetPlayerByUserId(row.id),4) end
+ -- DA-152: playtime and the day's reward for everyone who pressed PLAY: builders who acted and watchers on the platform; idle builders get nothing
+ -- shortcut: an idle watcher still counts, the server cannot tell; add an input heartbeat if farming shows up
+ local idle={}
+ for _,row in rows do if not (row.acted and #row.stack>0) then idle[row.id]=true end end
+ local secs=now()-began
+ for _,p in queue do
+  if typeof(p)=="Instance" and not idle[p.UserId] then
+   task.spawn(function() if rewards.roundDone(p,r,secs) and p.Parent==P then private(p) end end)
+  end
+ end
  phase("RESULTS",4)
  if #queue>6 then for i=1,6 do table.insert(queue,table.remove(queue,1)) end end
  table.clear(rows)

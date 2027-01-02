@@ -8,7 +8,7 @@ local spot=V(0,6,13)
 local order={2,3,5,4,1,6}
 local sizes={2.25,1.96,1.92,2.34,1.87,2.12}
 local cues={tick={9125819208,.26},fall={9120724273,.5},hit={9116488438,.82},wood={9120805690,.54},clunk={9116541162,.72}}
-local demo,cast,scene,avatar,original,connection,spawned
+local demo,cast,scene,avatar,original,connection,spawned,badgeChanged,trimChanged
 local B={}
 local function cue(name)
  if impact.volume<=0 then return end
@@ -73,9 +73,19 @@ local function dress(character)
  key.Position=V(2,3,-4)
  local lamp=Instance.new("PointLight",key)
  lamp.Brightness=1.7 lamp.Range=9 lamp.Color=S.white
- if player:GetAttribute("DropBadge") then
-  local mark=Instance.new("Highlight",m)
-  mark.FillTransparency=1 mark.OutlineColor=S.yellow mark.DepthMode=Enum.HighlightDepthMode.Occluded
+ local torso=m:FindFirstChild("UpperTorso") or m:FindFirstChild("Torso")
+ if torso then
+  local U=require(F.UIKit)
+  local badge=Instance.new("SurfaceGui",torso)
+  badge.Name="Nameplate"
+  badge.CanvasSize=Vector2.new(300,220)
+  badge.LightInfluence=0
+  local tag=U.plate(badge,"Tag",S.selected,4)
+  tag.Position=UDim2.fromScale(.1,.53)
+  tag.Size=UDim2.fromScale(.8,.258)
+  U.caption(tag.Face,"Owner","◆ "..player.DisplayName,.5,.46,.88,1,30,S.black)
+  badge.Enabled=player:GetAttribute("DropBadge")==true
+  avatar.badge=badge
  end
  m.Parent=demo
 end
@@ -88,13 +98,14 @@ local function prop(name,pos,size,color)
  p.Parent=cast
  return p
 end
-local function burst(pos,cloud)
+local function burst(pos,cloud,candy)
  local anchor=Instance.new("Attachment",cast.Base)
  anchor.WorldPosition=pos
  local emitter=Instance.new("ParticleEmitter")
  emitter.Rate=0
  emitter.Texture=if cloud then "rbxassetid://138960279916455" else "rbxassetid://114421421912204"
  emitter.Color=if cloud then ColorSequence.new(S.white,S.grey) else ColorSequence.new(S.yellow,S.hot[1])
+ if candy then emitter.Color=ColorSequence.new(S.green,S.red) end
  emitter.Lifetime=if cloud then NumberRange.new(.52,1.13) else NumberRange.new(.31,.68)
  emitter.Size=if cloud then NumberSequence.new(5,14) else NumberSequence.new(1.38,0)
  emitter.LightEmission=if cloud then .06 else .87
@@ -140,7 +151,7 @@ local function smash(i)
   for _,p in scene.bulbs do p.Transparency=1 end
   cue("hit")
   scene.light.Brightness=4
-  if player:GetAttribute("DropBurst") then burst(center+V(0,5,0),false) end
+  if player:GetAttribute("DropBurst") then burst(center+V(0,5,0),false,true) end
  elseif i==3 then cue("wood") end
  if i%2==1 then burst(center,true) burst(center,false) end
  for j,p in debris:GetChildren() do
@@ -166,7 +177,7 @@ local function act(cam,aspect,t)
  local cheer=if impact.reduced then 0 else math.exp(-((t-1.43)^4)/.26)
  local lift=if impact.reduced then 0 else math.sin(t*6)*.075
  local d=avatar.height/(.72*math.min(.277,aspect*.142))
- local x=.105*aspect
+ local x=.118*aspect
  avatar.model:PivotTo(cam*C(x*d*.72,(-.292-.052*duck+.06*cheer+lift*.1)*d*.72,-d)*A(-.19+.32*duck,math.pi+.31,cheer*.119-.08*duck))
  for joint,rest in avatar.joints do
   if joint.Name=="Neck" then
@@ -176,6 +187,10 @@ local function act(cam,aspect,t)
    joint.Transform=rest:Inverse()*A(.24+duck*1.64+cheer*.51,0,sign*(.09+cheer*2.81+lift))*rest
   end
  end
+end
+local function gear()
+ if avatar and avatar.badge then avatar.badge.Enabled=player:GetAttribute("DropBadge")==true end
+ if cast then cast.Trim.Color=if player:GetAttribute("DropTrim") then S.green else S.yellow end
 end
 local function render(dt)
  local cam=workspace.CurrentCamera
@@ -209,9 +224,9 @@ local function render(dt)
  end
  if a>=1.93 and not scene.bits then scene.bits={} cue("fall") end
  local f=math.clamp((a-1.93)/.49,0,1)
- local y=if t<0 then 21-5*f*f else math.max(.9,16-t*36)
+ local y=if t<0 then 20-4*f*f else math.max(.9,16-t*36)
  local spin=math.clamp(t*1.87,0,1)
- local tilt=if scene.index==1 then .76 else .28
+ local tilt=if scene.index==1 then .76 elseif scene.index==3 then .48 else .18
  scene.pay:PivotTo(C(spot+V(-4+spin*3,y,1))*A(0,yaw-.24+spin*.19,0)*A(tilt*(1-spin),0,.14-spin*.31))
  if t<0 then return end
  while scene.broken<4 and t>=scene.broken/9 do
@@ -239,6 +254,8 @@ function B.start()
  local function ready(character)
   if character:WaitForChild("Head",8) then dress(character) end
  end
+ badgeChanged=player:GetAttributeChangedSignal("DropBadge"):Connect(gear)
+ trimChanged=player:GetAttributeChangedSignal("DropTrim"):Connect(gear)
  spawned=player.CharacterAdded:Connect(ready)
  if player.Character then task.defer(ready,player.Character) end
  run:BindToRenderStep("MenuBackdrop",Enum.RenderPriority.Camera.Value+2,render)
@@ -248,6 +265,8 @@ function B.stop()
  run:UnbindFromRenderStep("MenuBackdrop")
  connection:Disconnect()
  spawned:Disconnect()
+ badgeChanged:Disconnect()
+ trimChanged:Disconnect()
  demo:Destroy()
  demo,avatar,cast,scene=nil,nil,nil,nil
  local cam=workspace.CurrentCamera

@@ -41,15 +41,18 @@ return function(body,M,signal,getState)
   local y=.241+(i-1)//3*.173
   U.text(body,"Odds",value.." XP  "..weight[i].."%",x,y,.167,.144,15,S.white)
  end
- U.text(disc(wheel,.5,.5,.282,S.black),"XP","XP",.5,.46,1,1,23,S.yellow)
+ local hub=disc(body,.217,.488,1,S.black)
+ hub.Size=UDim2.fromOffset(55,55)
+ U.text(hub,"XP","XP",.5,.46,1,1,23,S.yellow)
  local pointer=U.text(body,"Pointer","▼",.217,.016,.13,.2,35,S.red)
  Instance.new("UIStroke",pointer).Color=S.black
  U.text(body,"OddsTitle","DAILY ODDS",.706,.068,.53,.22,26,S.yellow)
  local status=U.text(body,"Status","",.706,.568,.56,.163,18)
  local button,title=M.button(body,"Spin","",.697,.807,.411,.267)
- local pending,tween=false,nil
+ local pending,tween,won=false,nil,false
  local function update(p)
-  if pending or (p and not button.Interactable and title.Text=="SPUN TODAY" and not p.spinReadyDay) then return end
+  if pending or (won and p and not p.spinReadyDay) then return end
+  won=false
   button.Interactable=p and p.spinReadyDay==workspace:GetServerTimeNow()//86400 or false
   title.Text=if button.Interactable then "SPIN!" elseif p then "SPUN TODAY" else "LOADING…"
   title.TextColor3=if button.Interactable then S.yellow else S.grey
@@ -78,7 +81,9 @@ return function(body,M,signal,getState)
   local goal=1080+(-(r.segment-1)*60)%360
   local function finish()
    if not body.Parent then return end
+   tween=nil
    pending=false
+   won=true
    title.Text="SPUN TODAY"
    title.TextColor3=S.grey
    status.Text=if r.already then "Come back tomorrow!" else "+"..r.xp.." XP!"

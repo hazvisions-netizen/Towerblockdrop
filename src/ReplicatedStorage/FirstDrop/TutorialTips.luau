@@ -73,7 +73,7 @@ return function(gui,finish)
  local left,right=edge(0,.5,0,1.03,12),edge(1,.5,0,1.03,12)
  local upper,lower=edge(.5,0,1,0,0),edge(.5,1,1,0,0)
  local last
- return function(active,step,target)
+ return function(active,step,target,plot)
   gui.Enabled=active
   if not active then last=nil return end
   local size=gui.AbsoluteSize
@@ -93,7 +93,9 @@ return function(gui,finish)
   if pointing then
    local pos=target.AbsolutePosition-gui.AbsolutePosition
    local span=target.AbsoluteSize
-   local cx=pos.X+span.X*.5
+   -- Use an outer stat opposite the player, keeping the centre of the yard clear.
+   local point=if step~=3 then .5 elseif (plot or 1)<=3 then .875 else .125
+   local cx=pos.X+span.X*point
    glow.Position=px(pos.X,pos.Y)
    local inset=span.Y*.103
    glow.Size=px(span.X,span.Y)

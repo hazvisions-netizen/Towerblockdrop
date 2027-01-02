@@ -8,4 +8,5 @@ return {
  {id="Moon",name="Moon Base",set="Moon",home=Vector3.zero,sea=false,parts=4895,client="Moon",enabled=true},
  {id="Everest",name="Everest Summit",set="Everest",home=Vector3.zero,parts=10446,sea=false,client="Everest",enabled=true},
  {id="Underwater",name="Sunken Kingdom",set="Underwater",home=Vector3.zero,parts=23295,sea=false,client="Underwater",enabled=true},
+ {id="HarbourNew",name="Lagoon",set="HarbourNew",home=Vector3.zero,sea=false,parts=22197,client="HarbourNew",enabled=false},
 }

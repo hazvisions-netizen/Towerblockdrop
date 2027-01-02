@@ -4,8 +4,9 @@ local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
 local sin,cos,pi=math.sin,math.cos,math.pi
 local rgb=Color3.fromRGB
 local Harbour={
- day={ClockTime=13.65,GeographicLatitude=23,Brightness=3.1,ShadowSoftness=.08,
- Ambient=rgb(123,144,177),OutdoorAmbient=rgb(172,187,209),ColorShift_Top=rgb(31,17,1),
+ -- Match DropClient startup on first arrival and every return, in either load order.
+ day={ClockTime=14,GeographicLatitude=23,Brightness=2.7,ShadowSoftness=.48,
+ Ambient=rgb(102,107,133),OutdoorAmbient=rgb(143,148,167),ColorShift_Top=rgb(18,10,3),
  FogStart=156,FogEnd=705,FogColor=rgb(160,225,248),ExposureCompensation=.035,
  EnvironmentDiffuseScale=.22,EnvironmentSpecularScale=.13},
  dusk={Brightness=2.05,ExposureCompensation=-.16,Ambient=rgb(86,95,135),OutdoorAmbient=rgb(134,144,175),

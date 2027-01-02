@@ -25,6 +25,10 @@ local function service(store,job,eligible,pause)
   if not p then return nil end
   local s={level=1+math.floor(p.xp/STEP),into=p.xp%STEP,needed=STEP}
   for _,k in {"xp","wins","rounds","best","streak","bestStreak"} do s[k]=p[k] end
+  -- Private daily availability only. Never expose the claims ledger.
+  local day=os.time()//86400
+  local claims=p.bonuses and p.bonuses[tostring(day)]
+  if not (claims and claims.spin) then s.spinReadyDay=day end
   s.owned={} s.equipped={}
   for key,level in unlock do
    if s.level>=level or p.owned[key] then s.owned[key]=true s.equipped[key]=not p.disabled[key] end

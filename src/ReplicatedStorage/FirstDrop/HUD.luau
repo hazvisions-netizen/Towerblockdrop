@@ -79,34 +79,9 @@ local badge=U.plate(confirm,"Ready",S.confirmed,5)
 U.icon(badge.Face,I.tick,.21,.5,28)
 local done=U.text(badge.Face,"State","READY!",.6,.47,.8,1,Z.ready,S.white,true)
 
--- Keep the existing MENU shortcut and its handlers. Only dress the in-game button.
 local shortcut
-local function dressMenu(o)
- if not o:IsA("TextButton") or o.Text~="☰ MENU" or o:FindFirstChild("Shortcut") then return end
- local w=o.Parent
- if not (w:FindFirstChild("Base") and w:FindFirstChild("Shadow") and o:FindFirstChild("Sheen")
-  and o:FindFirstChild("UIStroke") and o:FindFirstChild("UIPadding")) then return end
- shortcut=w
- w.Size=offset(80,50)
- w.Position=offset(5,4)
- w.Base.Visible=false
- w.Shadow.Visible=false
- o.BackgroundTransparency=1
- o.TextTransparency=1
- o.Sheen.Visible=false
- o.UIStroke.Enabled=false
- o.UIPadding.PaddingTop=UDim.new()
- o.UIPadding.PaddingBottom=UDim.new()
- o.UIPadding.PaddingLeft=UDim.new()
- o.UIPadding.PaddingRight=UDim.new()
- local plate=U.plate(o,"Shortcut",S.dark,4)
- plate.ZIndex=3
- U.text(plate.Face,"Title","MENU",.5,.5,1,1,Z.label)
-end
 task.defer(function()
- local menu=user.PlayerGui:WaitForChild("MainMenu")
- menu.DescendantAdded:Connect(function(o) if o:IsA("TextButton") then task.defer(dressMenu,o) end end)
- for _,o in menu:GetDescendants() do dressMenu(o) end
+ shortcut=user.PlayerGui:WaitForChild("MainMenu"):WaitForChild("Menu")
 end)
 local function deny(item)
  U.cue("deny")

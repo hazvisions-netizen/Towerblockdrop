@@ -35,12 +35,19 @@ function M.icon(p,key,x,y,d)
   shape(.21,.5,.26,.354,S.yellow,.15)
   for j=1,2 do shape(.54+j*.185,.5,.09,.16+j*.2,S.white,.5) end
  elseif key=="Motion" then
-  for j=-1,1 do shape(.5+j*.28,.5,.14,.75,if j==1 then S.white else S.yellow,.4).Rotation=22 end
+  for j=-1,1 do
+   box(g,.5+j*.28,.5,.252,.869,ink,.4).Rotation=22
+   box(g,.5+j*.28,.5,.14,.75,if j==1 then S.white else S.yellow,.4).Rotation=22
+  end
  elseif key=="Join" then
   shape(.79,.5,.16,.86,S.white,.2)
-  for _,angle in {-45,45} do shape(.488,.5+angle*.003,.19,.54,S.yellow,.15).Rotation=angle end
-  box(g,.29,.5,.57,.29,ink)
-  box(g,.31,.5,.51,.16,S.yellow)
+  for _,c in {ink,S.yellow} do
+   local pad=if c==ink then .12 else 0
+   for _,angle in {-45,45} do
+    box(g,.476,.5+angle*.003,.168+pad,.54+pad,c,.14).Rotation=angle
+   end
+   box(g,.323,.5,.53+pad,.164+pad,c)
+  end
  elseif key=="PARTY" then
   for i=1,2 do
    local a=i==1
@@ -67,7 +74,9 @@ function M.icon(p,key,x,y,d)
   end
   shape(.5,.5,.115,.115,S.white,.5)
  elseif key=="SETTINGS" then
-  for i=0,3 do box(g,.5,.5,.194,.96,S.white,.15).Rotation=45*i end
+  for _,c in {ink,S.white} do
+   for i=0,3 do box(g,.5,.5,if c==ink then .29 else .194,if c==ink then 1.04 else .96,c,.15).Rotation=45*i end
+  end
   box(g,.5,.5,.78,.78,S.white,.5)
   box(g,.5,.5,.32,.32,S.black,.5)
  elseif key=="Shield" then

@@ -47,6 +47,7 @@ Example: Standard gives 150. You spend 120, so 30 is saved. Next round you start
 Do this straight after DA-157, before changing any prices by feel.
 
 - **Losing on purpose:** does a cheap Wood tower now and a rich round next beat playing normally? It should not, over a full map of four rounds.
+- **Idea to test first (ChatGPT):** you only save in a round where you spent at least half of the round's normal budget. Today one Wood floor is enough to save the full 50.
 - **The cap:** compare 0, 25, 50 and 75, for each mode. Earlier tests showed one build winning everything in High Rise at 240 credits, and 50 extra makes 250. High Rise probably needs a smaller cap or a smaller budget. See [BALANCE.md](BALANCE.md).
 - **Falling behind:** someone who was wiped out must still be able to win the next round.
 - **Time:** is 15 seconds enough to build from nothing, mainly 12 floors in High Rise on a phone? Time it with real taps, then decide on the length.

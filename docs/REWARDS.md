@@ -39,3 +39,12 @@ Asked for by Ben on 1 January 2027. Ideas from Claude, ChatGPT and Gemini. Alrea
 - Items change looks only, never strength, scores or prices. Shield Floors keep their normal limit of one boost per round.
 - Effects never cover towers, buttons or the results.
 - No countdowns, no lost streaks, nothing to buy, no pop-up during building or the drop. A small dot on the button shows that something is ready.
+
+## Server (DA-152, Haz, 2 January 2027)
+
+- `ServerScriptService.Rewards`, DataStore `DropRewards`. Rounds calls `roundDone(player, round, seconds)` at the results for everyone who pressed PLAY, except builders who placed nothing. Seconds run from the round start to the results, at most 180 per round.
+- Private state `state.rewards`: `{week, nextDay, readyToday, days[7], total, todaySecs, tiers, firstGot, todayGot, owned, dot}`. `days` holds an item id or `{xp, shield}`. `firstGot` and `todayGot` use string keys `"1"` to `"6"`. `dot` means something was just earned or is ready.
+- Item ids for DA-153: `HazardTrim`, `CardboardTower`, `TitlePancake`, `EmotePanic`, `HatGoldenAnvil` (then `HatSofa`, `HatWhale`, `HatHardHat` in later weeks), `TrailFeathers`, `LandConfetti`, `DanceSofa`, `WinWreckingBall`. Ownership lives in `Rewards` (`Rewards.owns(player, id)`), not in Progression.
+- Rewards are given automatically when earned. There is no claim button, so nothing waits to be collected.
+- Exactly once: each reward is decided in one UpdateAsync. Items are stored there. XP (`Progression.bonus`, per day and id) and Shields (`Boosts.grant`, receipt `reward:<id>`) wait in a pending list until granted. Reward XP still pending after more than a day is dropped, never paid twice.
+- Test: `tests/Rewards.luau` (Studio, faked clock, 39 checks).

@@ -82,3 +82,11 @@ Harbour menu at simulated 844×390, 319 unrecorded PreRender samples on the Stud
 MainMenu, MenuLogo, MenuBackdrop, SpinPanel and PartyPanel use the existing UI kit. HUD, Tutorial and TutorialTips bind cues to the live controls. Progression adds a private UTC spin-ready day to the existing snapshot. No new reward rules or save format, solo practice, map or lighting edits.
 
 Awaiting Ben's GO before Team Create. Studio pointer input and device emulation do not cover physical touch, gamepad navigation or phone frame time (DA-149). No genuine multiplayer late joins, live party travel or invites (DA-075), throttled network or live cross-session persistence test. No purchases attempted.
+
+## Approved menu icons · 2027-01-02
+
+[Home](leftHome.jpg) · [Party](leftPARTY.jpg) · [Spin](leftSPIN.jpg) · [Shop](leftSHOP.jpg) · [Me](leftME.jpg) · [Settings](leftSETTINGS.jpg)
+
+[All 36 screens](icon-layouts.jpg) in Studio, top to bottom 667×375, 844×390 right, 932×430, 1080×810, 1920×1080 and 844×390 left. Each panel opened and closed. Labels and red badge clear, no visible clipping or pink fringe. PARTY worked during the first image load. Roblox iPad action textures 97166756 and 97166444 timed out locally. Menu image loaded successfully. No physical device test.
+
+Source 4982cee uses [Ben’s sheet](../../../art/da144/menu-icons.png), decal 113887235585090, image 132313062822458, same creator as the game sheet. Rewards stays reserved. Private spin availability only, same prize order and odds. Recheck real invitations in DA-075, devices in DA-149 and late joins in DA-159.

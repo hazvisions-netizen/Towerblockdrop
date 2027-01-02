@@ -92,7 +92,7 @@ local function balance(mine,left,entering,fresh)
   saving.TextSize=19
   if not impact.reduced then
    for i=1,3 do
-    local coin=U.icon(cash,I.coin,1.1+.14*i,1.05-.27*i,22)
+    local coin=U.icon(cash,I.coin,.19+.08*i,1.92+.24*i,22)
     U.tween(coin,.43+i*.09,{Position=scale(.36,.5),Rotation=180,Size=offset(15,15)})
     game.Debris:AddItem(coin,.43+i*.09)
    end

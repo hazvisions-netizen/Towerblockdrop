@@ -270,3 +270,27 @@ python -I tests/balance/da121_shield.py
 python -I tests/balance/da121_shield.py --pct=0.9
 python -I tests/balance/da121_shield.py --spend=0.5
 ```
+
+# DA-164 Shield fairness on fresh towers (2 January 2027)
+
+**Question:** with fresh towers every round (DA-158), how much does one Shield Floor help a normal player against five unshielded rivals?
+
+**Method:** `tests/balance/da164_fair.py`, 20,000 six-seat rounds per mode, seed 164. Every seat builds the way `fresh.py` draws player towers (its policies and legal builds), so these are human-like towers, not optimal ones. Seat 0 plays the **same tower twice**, with and without a Shield, against the same rivals and the same random payload. The floor is chosen before the reveal: bottom, middle, top, or best guess (best mean survivors over the six payloads). Ties follow fresh.py, so every co-winner counts as a win. Self-check: the `current` variant matches `damage_shield` on 17,490 cases with 0 mismatches. Run time 9 s.
+
+Variants, not applied:
+- **A:** the held floor takes 75% of its load for the whole drop, with no one-time save.
+- **B:** one save, then the floor is as weak as Wood for the rest of the drop.
+
+| Mode | No Shield | Current, top | Current, best guess | A, worst placement | B, top | B, best guess |
+|---|---|---|---|---|---|---|
+| Standard | 17.1% | 30.7% (+13.6) | 29.2% (+12.0) | +2.5 (bottom) | 22.2% (+5.0) | 19.5% (+2.4) |
+| Tight | 20.6% | 41.8% (+21.2) | 40.2% (+19.6) | +7.9 (best guess) | 28.4% (+7.8) | 23.7% (+3.1) |
+| High Rise | 19.8% | 42.6% (+22.8) | 43.1% (+23.3) | +7.6 (best guess) | 27.1% (+7.2) | 25.4% (+5.6) |
+
+Figures in brackets are percentage points. Every gain is a round that would have been lost without the Shield.
+
+**Outcome:** the current Shield roughly doubles a normal player's chance to win, from about 1 in 5 to 2 in 5 in Tight and High Rise. A simple habit is enough: shield the top floor. That is far from the "mild advantage" in the 2026-12-30 decision, so it should not be sold as it stands. A free daily Shield has the same effect, just less often.
+
+**Recommendation (for Ben and Haz to decide before DA-123 ships):** use **B, one save and then as weak as Wood**. It keeps the rule players already know ("it survives the first hit") and cuts the gain to about +2 to +8 points. A does about as well, but it changes what the Shield is, and it helps most when the floor is well chosen. No game change was made in DA-164.
+
+**Limits:** this is a simulation, not a human playtest. Real placement habits, the reveal and savings carried between rounds were not modelled (each mode starts at full base cash). B is modelled as one re-check at Wood strength after the save, so it can never beat the current Shield. A scales the floor's load but not the energy passed down. Confirm with matched builds in a real playtest once a variant is chosen.

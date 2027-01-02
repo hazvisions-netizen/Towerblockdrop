@@ -13,12 +13,81 @@ local HOOK=55.3
 local folder=Instance.new("Folder",workspace)
 folder.Name="DropShow"
 local active={}
+local U=require(F.UIKit)
+local clearing
+local function clearTowers(state)
+ local span=state.deadline-state.start
+ if span<=0 then return end
+ local sounded=false
+ for _,a in active do
+  if a.ball then a.ball:Destroy() end
+  for _,c in a.cables or {} do c:Destroy() end
+  local n=a.row.hit and a.row.hit.alive or 0
+  if Impact.reduced then
+   for _,p in a.root:GetDescendants() do
+    if p:IsA("BasePart") then U.tween(p,.18,{Transparency=1}) end
+   end
+   continue
+  end
+  local pad=part(a.root,a.o-V(0,.14,0),V(20,.28,20),"FFCA36","SmoothPlastic","Rebound")
+  local dust=Instance.new("ParticleEmitter",pad)
+  dust.Enabled=false
+  dust.Texture="rbxasset://textures/particles/smoke_main.dds"
+  dust.Lifetime=NumberRange.new(.14,.22)
+  dust.Speed=NumberRange.new(8,16)
+  dust.SpreadAngle=Vector2.new(90,90)
+  dust.Size=NumberSequence.new(3,7)
+  dust.Transparency=NumberSequence.new(.24,1)
+  dust.LockedToPart=false
+  pad.Transparency=1
+  a.pad,a.dust=pad,dust
+  if n>0 and not sounded then U.cue("arrive") sounded=true end
+ end
+end
+local function clearStep(state)
+ local t=(workspace:GetServerTimeNow()-state.start)/math.max(.001,state.deadline-state.start)
+ local tick=false
+ for _,a in active do
+  if not a.pad then continue end
+  local n=a.row.hit and a.row.hit.alive or 0
+  for i=n,1,-1 do
+   local u=(t-.56*(n-i)/n)/.18
+   if u<0 then break end
+   local m=a.layers[i]
+   if not m then continue end
+   if u<1 then
+    m:ScaleTo(1+.19*math.sin(math.pi*u)-.94*u^3)
+    m:PivotTo(CFrame.new(a.o+V(0,i*4-2+2*u,0))*CFrame.Angles(0,u*.22,0))
+    continue
+   end
+   m:Destroy()
+   a.layers[i]=nil
+   a.pad.Position=a.o+V(0,i*4-2,0)
+   a.dust:Emit(7)
+   if i==n or i==1 then tick=true end
+  end
+  if t>=.73 and t<1 then
+   local lift=math.sin((t-.73)/.27*math.pi)
+   a.pad.Transparency=1-lift
+   a.pad.Position=a.o+V(0,lift*.83-.14,0)
+  elseif t>=1 then a.root:Destroy() a.pad=nil end
+ end
+ if tick then U.cue("press") end
+end
 local function model(name)
  local m=Instance.new("Model",folder)
  m.Name=name
  return m
 end
 local function update(state)
+ if state.phase=="RESET" then
+  if clearing~=state.round then clearing=state.round clearTowers(state) end
+  return
+ elseif clearing then
+  for _,a in active do a.root:Destroy() end
+  table.clear(active)
+  clearing=nil
+ end
  local seen={}
  for _,row in state.rows do
   local id=row.id
@@ -132,6 +201,7 @@ local function carry(a,i,m,foot,roof)
 end
 
 local function step(state)
+ if state.phase=="RESET" then clearStep(state) return end
  local reduced=Impact.reduced
  local obj=objects[state.object]
  if not obj then return end

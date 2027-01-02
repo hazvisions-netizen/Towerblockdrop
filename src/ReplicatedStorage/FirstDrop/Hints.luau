@@ -1,7 +1,6 @@
 -- DA-026 prototype: three first-round hint cards, once per session (module locals, never persisted).
 local Hints={}
 local user=game.Players.LocalPlayer
-local Budget=require(script.Parent.Materials).Budget
 local TEXT={"Tap to build","", "READY locks it in"}
 local S,U=require(script.Parent.Style),require(script.Parent.UIKit)
 local DELAY=4
@@ -47,15 +46,15 @@ function Hints.show(state,gui)
  if user:GetAttribute("TutorialActive") then return finish() end
  if seen then return end
  if not replay and state.profile and state.profile.rounds>0 then return finish() end
- local active=false
+ local active
  for _,r in state.rows or {} do
-  if r.id==user.UserId and not r.ready then active=true end
+  if r.id==user.UserId and not r.ready then active=r end
  end
  local building=state.phase=="BUILDING" and active
  if started and not building then return finish() end
  if building and not started then
   started=true
-  TEXT[2]=(state.rules and state.rules.budget or Budget).." credits total"
+  TEXT[2]=active.budget.." credits total"
   ensure(gui)
   showAt(1)
  end

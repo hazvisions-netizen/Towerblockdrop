@@ -1,7 +1,7 @@
 -- Studio-only developer testing mode (DA-033). Live servers keep the inert defaults below.
 -- Use from the server: game.ServerStorage.DropDev:Invoke(command, ...). Clients cannot reach ServerStorage.
 local Tower=require(game.ReplicatedStorage.FirstDrop.Tower)
-local Dev={scale=1,object=nil}
+local Dev={scale=1,object=nil,savings=setmetatable({},{__mode="k"})}
 function Dev.init(r)
  if not game:GetService("RunService"):IsStudio() then return end
  local bots,cmds=0,{}
@@ -10,16 +10,23 @@ function Dev.init(r)
   bots+=1
   local rules=rulesId and require(game.ReplicatedStorage.FirstDrop.RoundRules).get(rulesId) or nil
   local s={} for _,k in stack or {"Wood"} do Tower.edit(s,k,rules) end
-  local b={UserId=-1000-bots,Name="Bot"..bots,shield=shield}
-  r.design[b]=s
+  local b={UserId=-1000-bots,Name="Bot"..bots,shield=shield,stack=s}
   table.insert(r.queue,b)
   return b.UserId,s
  end
  function cmds.clearbots()
-  for i=#r.queue,1,-1 do local b=r.queue[i] if type(b)=="table" then r.design[b]=nil table.remove(r.queue,i) end end
+  for i=#r.queue,1,-1 do if type(r.queue[i])=="table" then table.remove(r.queue,i) end end
   if r.wins then for id in r.wins do if id<0 then r.wins[id]=nil end end end -- bot ids are reused after clearbots
   bots=0
   return true
+ end
+ function cmds.savings(n,userId) -- one-shot override for the next BUILDING, never change a live budget
+  local P=game.Players
+  local p=if userId then P:GetPlayerByUserId(userId) else P:GetPlayers()[1]
+  if not p or r.savings[p]==nil then return "no player" end
+  if type(n)~="number" or n%1~=0 then return "integer required" end
+  Dev.savings[p]=math.clamp(n,0,require(game.ReplicatedStorage.FirstDrop.RoundRules).savingsCap)
+  return Dev.savings[p]
  end
  function cmds.object(n) Dev.object=n return n end -- payload index into Objects, nil = random
  function cmds.speed(k) Dev.scale=1/math.max(k or 1,.01) return Dev.scale end -- applies from the next phase
@@ -74,7 +81,7 @@ function Dev.init(r)
  f.Name="DropDev"
  f.OnInvoke=function(cmd,...)
   local c=cmds[cmd]
-  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state, boost, chaos, map, testmap" end
+  if not c then return "commands: bot, clearbots, object, speed, rules, skip, state, savings, boost, chaos, map, testmap" end
   return c(...)
  end
  f.Parent=game:GetService("ServerStorage")

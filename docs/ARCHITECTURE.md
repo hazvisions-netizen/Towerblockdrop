@@ -2,7 +2,7 @@
 
 The src tree mirrors Studio services. Files ending .server.luau are Scripts, .client.luau are LocalScripts, other src files are ModuleScripts. Remove suffixes for instance names.
 
-- ServerScriptService/Rounds owns queue, six slots, phases, deadlines, session designs and DropWins. Damage walks down from impact and excludes disconnected layers. Scoring compares surviving floors, summed surviving HP and spend.
+- ServerScriptService/Rounds owns queue, six slots, phases, deadlines, session savings and DropWins. Damage walks down from impact and excludes disconnected layers. Scoring compares surviving floors, summed surviving HP and spend.
 - ServerScriptService/DevMode is a Studio-only test hook used by Rounds (bots, forced payload, time scale, skip) through ServerStorage.DropDev. It is inert on live servers. See AGENTS.md.
 - ReplicatedStorage/FirstDrop is a Folder. Signal is a RemoteEvent. Clients send Sync or an action and round number. The server identifies the sender, validates edits and broadcasts snapshots. Materials, Objects, Tower and Plots provide shared definitions and build helpers.
 - StarterPlayer/StarterPlayerScripts/DropClient connects HUD, View and Effects. Effects uses Parts to build local visuals and server time to animate impacts. Debris never determines score.
@@ -24,6 +24,12 @@ Read-only, from the public Signal state that every client already receives. No p
 - `wins` increases only for rank 1 with `hit.alive > 0`, the same rule as `Player.DropWins`. Bots get `wins` but never `DropWins`.
 - Spectators and queued players are not in `rows`. A player who leaves is removed from `rows` and their session wins are dropped; ranks are frozen at RESOLUTION, so a leaver can leave a gap.
 - Between rounds `rows` is empty; use `Player.DropWins` for a session board of real players.
+
+## Fresh rounds (DA-157)
+
+- The mode's base `state.rules.budget` and floor limit do not change. Each public player row carries `saved` (incoming), `budget` (base plus saved), `limit` (same as mode), and `nextSaved` (server preview). Tower edits, cards and One Move use that row's limits.
+- `Tower.rollover` caps unspent credits at `RoundRules.savingsCap`. An empty final stack preserves the incoming savings, including after Undo or Reset. The server stages this at build close and commits only after successful reset and map handling. Failed rounds keep the old balance. No purchase, award or persistent record. Leaving discards it.
+- Player stacks and shield marks last through RESULTS only. RESET clears the rows and allows one second for client cleanup before map preview. Each Studio bot uses a fresh copy of its test stack. Studio server `DropDev:Invoke("savings", amount, optionalUserId)` overrides the next starting balance once, capped. Clients cannot invoke it.
 
 ## Boosts and chaos contract (DA-121, DA-122, DA-125)
 

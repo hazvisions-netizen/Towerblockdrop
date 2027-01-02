@@ -3,6 +3,7 @@ local M=require(F.Materials)
 local impact=require(F.Impact)
 local U=require(F.UIKit)
 local tower=require(F.Tower)
+local cap=require(F.RoundRules).savingsCap
 local user=game.Players.LocalPlayer
 local gui=Instance.new("ScreenGui")
 gui.ScreenInsets=Enum.ScreenInsets.CoreUISafeInsets
@@ -71,6 +72,41 @@ local rules=U.text(mode.Face,"Round","",.5,.48,1,1,Z.small,S.yellow)
 local money=Instance.new("NumberValue")
 money.Changed:Connect(function(v) credits.Text=tostring(math.round(v)) end)
 local amount,animation,second,round,length,ack
+local bank=at(U.plate(strip,"Savings",S.dark,2),215,Z.strip+3,126,22)
+local saving=U.text(bank.Face,"Next","",.5,.45,1,1,17,S.yellow)
+local collecting
+local function balance(mine,left,entering,fresh)
+ if animation then animation:Cancel() end
+ if collecting then
+  task.cancel(collecting)
+  collecting=nil
+  for _,icon in cash:GetChildren() do if icon:IsA("ImageLabel") and icon.Name=="Icon" then icon:Destroy() end end
+ end
+ local n=mine.nextSaved
+ bank.Visible=n>0 or #mine.stack>0
+ saving.Text="NEXT ROUND +"..n..(if n==cap then " MAX" else "")
+ saving.TextSize=if n==cap then 15 else 17
+ if fresh and mine.saved>0 and #mine.stack==0 then
+  money.Value=mine.budget-mine.saved
+  saving.Text="+ "..mine.saved.." SAVED"
+  saving.TextSize=19
+  if not impact.reduced then
+   for i=1,3 do
+    local coin=U.icon(cash,I.coin,1.1+.14*i,1.05-.27*i,22)
+    U.tween(coin,.43+i*.09,{Position=scale(.36,.5),Rotation=180,Size=offset(15,15)})
+    game.Debris:AddItem(coin,.43+i*.09)
+   end
+  end
+  collecting=task.delay(.8,function()
+   collecting=nil
+   balance(mine,left,false,false)
+  end)
+ elseif entering or impact.reduced then money.Value=left
+ else
+  U.pop(credits,1.18)
+  animation=U.tween(money,T.count,{Value=left})
+ end
+end
 local deck,deckZoom=group("Deck",build)
 deck.Visible=true
 deck.Position=scale(.5,0)
@@ -228,8 +264,8 @@ return function(send,move)
   if building then
    local stack=mine.stack
    if entering or (confirmed and #stack<#confirmed) then refund=nil end
-   confirmed,ruleset=stack,s.rules
-   local left=s.rules.budget-tower.cost(stack)
+   confirmed,ruleset=stack,mine
+   local left=mine.budget-tower.cost(stack)
    zoom.Scale=math.min(factor,math.max(.9,(w-2*game.GuiService.TopbarInset.Min.X-8)/334))
    strip.Position=UDim2.new(.5,0,0,3-game.GuiService:GetGuiInset().Y)
    mode.Visible=s.rules.id~="standard"
@@ -245,12 +281,7 @@ return function(send,move)
    end
    if left~=amount or round~=s.round or entering or length~=#stack then
     length=#stack
-    if animation then animation:Cancel() end
-    if entering or impact.reduced then money.Value=left
-    else
-     U.pop(credits,1.18)
-     animation=U.tween(money,T.count,{Value=left})
-    end
+    balance(mine,left,entering,round~=s.round)
     for _,key in M.Order do
      local item=buttons[key]
      item.locked=left<M[key].cost or #stack>=s.rules.limit

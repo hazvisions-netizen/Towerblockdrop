@@ -10,7 +10,7 @@ local oneMove=require(script.Parent.OneMove) -- DA-095
 local onboard=require(script.Parent.Onboarding) -- DA-106
 local tips={} -- DA-095: last One Move Away tip per player, sent only in that player's private state
 local score=require(script.Parent.Scoring)
-local queue,design,last,rows={},{},{},{}
+local queue,savings,last,rows={},{},{},{}
 local wins={} -- DA-077: session wins by id for this server (bots included); copied onto rows as row.wins
 local state={phase="WAITING",round=0,rows=rows,deadline=0}
 local function now() return workspace:GetServerTimeNow() end
@@ -35,7 +35,7 @@ local dev=require(script.Parent.DevMode)
 local funnel=require(script.Parent.Funnel)
 local dirty=false
 local syncAt={}
-dev.init({queue=queue,design=design,state=state,wins=wins})
+dev.init({queue=queue,savings=savings,state=state,wins=wins})
 local seats={}
 -- DA-127: everyone stands on the crowd platform (studio/BuildCrowdPlatform, deck top y 5) facing the towers.
 -- Players may run and jump on it; anyone outside these bounds is put back on their spot.
@@ -46,8 +46,8 @@ local function spot(n)
  return CFrame.lookAt(at,at+Vector3.new(0,0,-1))
 end
 local function join(p)
- if design[p] then return end
- design[p]={}
+ if savings[p]~=nil then return end
+ savings[p]=0
  local n=table.find(seats,false) or #seats+1
  seats[n]=p
  local function seat(character)
@@ -99,14 +99,14 @@ P.PlayerRemoving:Connect(function(p)
  local s=table.find(seats,p)
  if s then seats[s]=false end
  for i,row in rows do if row.id==p.UserId then table.remove(rows,i) break end end
- design[p],last[p],syncAt[p],wins[p.UserId],tips[p]=nil,nil,nil,nil,nil
+ savings[p],last[p],syncAt[p],wins[p.UserId],tips[p]=nil,nil,nil,nil,nil
  onboard.leave(p)
  boosts.leave(p)
  chaos.leave(p)
  sync()
 end)
 remote.OnServerEvent:Connect(function(p,key,round)
- if type(key)~="string" or #key>16 or not design[p] then return end
+ if type(key)~="string" or #key>16 or savings[p]==nil then return end
  local t=now()
  if t-(last[p] or 0)<.045 then return end
  last[p]=t
@@ -165,9 +165,10 @@ remote.OnServerEvent:Connect(function(p,key,round)
     elseif i<=#row.stack and boosts.count(p,"Shield")>0 then row.shield=i
     else return end
    elseif key=="Ready" and #row.stack>0 then row.ready=true funnel.step(p,3)
-   elseif not Tower.edit(row.stack,key,state.rules) then return
+   elseif not Tower.edit(row.stack,key,row) then return
    else funnel.step(p,2) end
    if row.shield and row.shield>#row.stack then row.shield=nil end -- the shielded floor was removed
+   row.nextSaved=Tower.rollover(row)
    row.acted=true -- DA-041: only rounds the player took part in earn progression
    dirty=true -- flushed by the phase loop, at most one broadcast per tick
    return
@@ -180,7 +181,7 @@ local function phase(name,duration)
  state.start=now()
  state.deadline=state.start+duration
  sync()
- while now()<state.deadline and #rows>0 do
+ while now()<state.deadline and (#rows>0 or name=="RESET") do
   if name=="BUILDING" then
    local all=true
    for _,row in rows do if not row.ready then all=false break end end
@@ -191,6 +192,7 @@ local function phase(name,duration)
  end
 end
 local function round()
+ table.clear(spent)
  state.phase="WAITING"
  while #queue==0 do task.wait(.2) end
  state.round+=1
@@ -198,24 +200,30 @@ local function round()
  current=chaos.take(state.round)
  state.chaos=if current then {kind=current.kind,by=current.by,object=current.object} else nil
  state.chaosQueue=#chaos.view()
- for i=1,math.min(#queue,6) do
-  local p=queue[i]
-  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],stack=design[p],ready=type(p)=="table",wins=wins[p.UserId] or 0,shield=if type(p)=="table" then p.shield else nil})
- end
  local rules=RoundRules.get(dev.nextRules) or RoundRules.pick(state.round)
  dev.nextRules=nil
  state.rules={id=rules.id,name=rules.name,budget=rules.budget,limit=rules.limit}
- for _,row in rows do
-  local cut=Tower.fit(row.stack,rules)
-  row.trimmed=if cut>0 then cut else nil
+ for i=1,math.min(#queue,6) do
+  local p=queue[i]
+  local bot=type(p)=="table"
+  local saved=dev.savings[p] or savings[p] or 0
+  if not bot then savings[p]=saved dev.savings[p]=nil end
+  table.insert(rows,{id=p.UserId,name=p.Name,plot=({3,4,2,5,1,6})[i],wins=wins[p.UserId] or 0,
+   stack=if bot then table.clone(p.stack) else {},ready=bot,shield=if bot then p.shield else nil,
+   budget=rules.budget+saved,limit=rules.limit,saved=saved,nextSaved=saved})
  end
  funnel.start(rows)
  phase("BUILDING",15)
+ -- Stage against the Player instance. A disconnect/rejoin or a failed round cannot cash this in.
+ local pending={}
+ for _,row in rows do
+  local p=P:GetPlayerByUserId(row.id)
+  if p then pending[p]=row.nextSaved end
+ end
  state.object=dev.object or (current and current.object) or math.random(#objects)
  phase("OBJECT_REVEAL",3)
  phase("COUNTDOWN",3)
  -- DA-121/122: a Shield Floor is spent as the drop starts; if the spend fails the shield is dropped
- table.clear(spent)
  for _,row in rows do
   local p=P:GetPlayerByUserId(row.id)
   if row.shield and p then
@@ -239,7 +247,7 @@ local function round()
   -- DA-095: after a loss, one single-floor change that would have kept more floors against this payload and rules
   if p then
    local lost=row.rank>1 or row.hit.alive==0
-   local tip=lost and #row.stack>0 and oneMove(row.stack,chaos.object(objects[state.object],current),state.rules) or nil
+   local tip=lost and #row.stack>0 and oneMove(row.stack,chaos.object(objects[state.object],current),row) or nil
    tips[p]=tip and {round=state.round,object=tip.object,was=tip.was,alive=tip.alive,floor=tip.floor,from=tip.from,to=tip.to,add=tip.add} or nil
    private(p)
   end
@@ -267,11 +275,14 @@ local function round()
  table.clear(rows)
  state.drop,state.object,state.winners,state.confirmed=nil,nil,nil,nil
  state.chaos,current=nil,nil
- phase("RESET",0)
+ phase("RESET",1)
  maps.preview()
  task.wait(.4)
  -- DA-118: every fourth finished round the map changes here, between rounds; the next BUILDING waits for the cover
  if maps.roundDone() then task.wait(1.2) end
+ for p,value in pending do
+  if savings[p]~=nil then savings[p]=value end
+ end
 end
 -- DA-059: one failing round must not stop the server's round loop.
 while true do

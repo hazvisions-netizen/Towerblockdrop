@@ -18,14 +18,9 @@ function Tower.edit(stack,key,rules)
  else return false end
  return true
 end
--- Restored-design check: trims floors from the top until the design fits the round. Returns floors removed.
-function Tower.fit(stack,rules)
- rules=rules or {budget=M.Budget,limit=M.Limit}
- local cut=0
- while #stack>0 and (#stack>rules.limit or Tower.cost(stack)>rules.budget) do
-  table.remove(stack)
-  cut+=1
- end
- return cut
+local cap=require(script.Parent.RoundRules).savingsCap
+function Tower.rollover(row)
+ if #row.stack==0 then return row.saved end
+ return math.clamp(row.budget-Tower.cost(row.stack),0,cap)
 end
 return Tower

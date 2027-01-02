@@ -11,7 +11,7 @@ gui.ZIndexBehavior=Enum.ZIndexBehavior.Sibling
 gui.Enabled=false
 gui.Parent=screen
 local active,finished,step,known=false,false,1,nil
-local phase,alive,participating,plot
+local phase,alive,participating,plot,budget
 local function finish()
  if not active then return end
  active=false
@@ -37,7 +37,7 @@ game.RunService.PreRender:Connect(function()
   if stats and stats.Enabled then target=stats:FindFirstChild("Stats") end
  end
  local which=if step==5 and phase=="RESULTS" then (if alive>0 then 5 else 6) elseif target then step else 4
- paint(true,which,target,plot)
+ paint(true,which,target,plot,budget)
 end)
 signal.OnClientEvent:Connect(function(s)
  if type(s)~="table" or not s.phase then return end
@@ -62,6 +62,7 @@ signal.OnClientEvent:Connect(function(s)
  participating=me~=nil
  if not me then return end
  plot=me.plot
+ budget=me.budget
  phase=s.phase
  if phase=="BUILDING" then
   step=if me.ready then 3 elseif #(me.stack or {})>0 then 2 else 1

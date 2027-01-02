@@ -7,7 +7,7 @@ local Modes={
 }
 local byId={}
 for _,m in Modes do byId[m.id]=m end
-local RoundRules={list=Modes}
+local RoundRules={list=Modes,savingsCap=50}
 function RoundRules.get(id) return byId[id] end
 -- Odd rounds Standard, then Tight and High Rise alternate on even rounds (2 tight, 4 high rise, 6 tight...).
 function RoundRules.pick(round)

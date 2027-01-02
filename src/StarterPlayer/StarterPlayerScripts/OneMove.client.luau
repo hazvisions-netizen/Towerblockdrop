@@ -47,13 +47,13 @@ end
 local function asset(key) return "rbxassetid://"..S.material[table.find(order,key) or 1] end
 function show(open)
  visibility()
- object.Text="AGAINST THE "..tip.object:upper()
+ object.Text="LAST ROUND · "..tip.object:upper()
  before.Visible=not tip.add
  before.Image=asset(tip.from)
  after.Image=asset(tip.to)
  move.Text=if tip.add then "+ TOP" else "FLOOR "..tip.floor
  arrow.Visible=not tip.add
- kept.Text=tip.alive.." WOULD SURVIVE"
+ kept.Text=tip.alive.." WOULD HAVE HELD"
  pill.Visible=not open
  if open and not card.Visible then
   card.Visible=true

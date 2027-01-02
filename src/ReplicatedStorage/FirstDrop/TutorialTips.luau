@@ -73,7 +73,7 @@ return function(gui,finish)
  local left,right=edge(0,.5,0,1.03,12),edge(1,.5,0,1.03,12)
  local upper,lower=edge(.5,0,1,0,0),edge(.5,1,1,0,0)
  local last
- return function(active,step,target,plot)
+ return function(active,step,target,plot,budget)
   gui.Enabled=active
   if not active then last=nil return end
   local size=gui.AbsoluteSize
@@ -88,7 +88,7 @@ return function(gui,finish)
   shade.Visible=pointing
   if not tip.Visible then last=nil return end
   local k=math.clamp(math.min(size.X/765,size.Y/336),.91,1.85)
-  local w=({204,259,204,0,273,342})[step]*k
+  local w=({263,259,204,0,273,342})[step]*k
   local x,y=size.X-w*.5-9,size.Y-12
   if pointing then
    local pos=target.AbsolutePosition-gui.AbsolutePosition
@@ -115,7 +115,9 @@ return function(gui,finish)
   tape.Size=px(10*k,44*k)
   title.TextSize=math.floor(25*k)
   if step~=last then
-   title.Text=info[1]..'<font color="#'..S.yellow:ToHex()..'">'..info[2]..'</font>'..info[3]
+   local prefix=if step==1 and budget then budget.." CREDITS · TAP " else info[1]
+   local key=if step==1 and budget then "WOOD" else info[2]
+   title.Text=prefix..'<font color="#'..S.yellow:ToHex()..'">'..key..'</font>'..info[3]
    U.pop(tip.Face,.86)
    last=step
   end

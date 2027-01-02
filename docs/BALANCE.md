@@ -1,3 +1,56 @@
+# Fresh towers and savings (DA-158, 2 January 2027)
+
+**Try a 20-credit cap in every mode. Require spending half the normal budget (75 / 60 / 100) to earn new savings. Keep cheaper-tower tie breaks.** An empty pad retains existing savings. A nonempty entry below half banks zero in this model. Leave prices, budgets, limits and time unchanged pending playtests. Analysis only, v89 still uses 50 with no spending threshold.
+
+**Second choice** is 10 with the same threshold. High Rise still has counters and five Steel cannot fit, but spending pulls ahead of saving in six-player rounds (32.2% vs 28.8%). At 20 those rates are 31.7% and 31.2%. A no-savings control produces 15.7% shared wins in six-player rounds and removes the saving decision.
+
+### Wins per player over four rounds
+
+| Seats and rule | Spend | Save a little | Throw two rounds | Random | Next win after wipeout¹ | Shared rounds |
+|---|---:|---:|---:|---:|---:|---:|
+| 2 today | 2.72 | 2.84 | 1.68 | 0.73 | 78.2% / 39.1% | 0.0% |
+| 2 proposed | 2.98 | 3.09 | 1.17 | 0.75 | 54.5% / 39.8% | 0.5% |
+| 6 today | 1.12 | 0.70 | 0.93 | 0.01 | 41.2% / 8.8% | 3.6% |
+| 6 proposed | 1.27 | 1.25 | 0.27 | 0.02 | 12.6% / 8.9% | 4.9% |
+
+¹ All wiped seats / excluding deliberate losers, within-match transitions only. Deliberate losses inflated comeback rates. Without them, six-player recovery remains poor, including zero wins from 127 wipeouts going into High Rise under the proposal. Random building rarely wins against trained builds. Watch beginners before concluding prices need changes.
+
+### Why the threshold matters
+
+| Cap | Wood wins % without half spend, 2 / 6 seats | With half spend, 2 / 6 | High Rise cash | Best net counter vs sampled leader² |
+|---:|---:|---:|---:|---:|
+| 0 | 33.5 / 12.9 | 33.5 / 12.9 | 200 | +2 |
+| 10 | 36.0 / 13.8 | 30.7 / 9.0 | 210 | +2 |
+| 20 | 37.5 / 15.5 | 29.3 / 6.8 | 220 | +2 |
+| 25 | 40.3 / 19.2 | 29.2 / 6.4 | 225 | 0 |
+| 50 | 42.1 / 23.2 | 29.2 / 6.4 | 250 | 0 |
+| 75 | 43.7 / 23.8 | 29.2 / 6.4 | 275 | 0 |
+
+Wood never led a four-round average in the grid, but today beats modest saving in six-player matches. Its Tight / High Rise round win rates fall from 53.0 / 39.9% to 11.3 / 15.9%. Most gated policies rarely bank above 25. In a separate six-seat stress run replacing Wood with a qualifying maximum saver, that saver beats Spend 27.3% to 26.4% at 25 but trails 22.1% to 27.6% at 20.
+
+² Wins minus losses across six objects against the best head-to-head performer among the top 120 sampled builds by total floors then HP. Search included shorter builds and all 12 floor slots. At 220 the 213-credit leader (nine Wood, Concrete, two Steel, bottom first) beats five Steel on every object. Seven Wood, Bamboo, two Brick, two Steel counters the leader by two. **No price change justified.** No sampled counter at 225+ is a warning, not proof of dominance. The older exact 240 result below strengthens the concern. Under the proposal 12-floor entries won 23.6% of 10,826 six-seat attempts.
+
+### Six-player results at 20 with half spend
+
+| Mode | Winning designs per object, min–max | Winning entries containing Wood / Bamboo / Brick / Rubber / Concrete / Steel (%) | Ties | Skilled seat free → Shield |
+|---|---:|---|---:|---:|
+| Standard | 22–40 | 100 / 32 / 79 / 95 / 27 / 68 | 3.7% | 34.7 → 57.7% |
+| Tight | 20–34 | 100 / 38 / 78 / 77 / 37 / 89 | 6.0% | 29.6 → 58.7% |
+| High Rise | 23–28 | 100 / 36 / 54 / 52 / 65 / 95 | 6.1% | 26.8 → 60.1% |
+
+Sharing equal floors and HP raises ties from 4.9% to 5.7% (two seats 0.5% to 0.8%). Cost changed the winner set in only 0.85% of six-seat rounds. **Shield looks too strong for competitive use.** Replaying one rotating seat with its best pre-reveal mark raises overall wins from 17.6% to 34.8% (two seats 50.2% to 56.8%). This is one use against unshielded rivals, with perfect knowledge of the six possible objects, never the actual roll. Test separately before enabling purchases.
+
+### Evidence and limits
+
+[Per-object counts, ties, materials and top builds](../tests/balance/fresh.csv) · [Reproduce](../tests/balance/fresh.py) with `python -B tests/balance/fresh.py`. Each row groups one size, cap, half-spend flag, shared-tie flag, mode and object. Divide wins by seats, ties by rounds, and each material count by summed wins. Each co-winner earns one win. Total wipeouts award none. Distinct ordered stacks count once per row.
+
+- Local Fresh157 Studio ran the script's `--check` output against real Damage and Scoring. All 864 hits in 144 groups matched, including Shield HP reset, plus explicit cheaper and equal-cost ties. Rank by cost, never personal credits left.
+- 2,400 seeded four-round matches per cell, 134,400 total plus 28,800 max-bank checks. Standard → Tight → Standard → High Rise, independent uniform objects shared by all seats, identical draws across rules. Two seats cycle every distinct pair. Six use all four plus a rotating pair. Start at zero, no disconnects, chaos or boosts in baseline.
+- Spend picks among 12 strong sampled designs leaving less than 10. Save reserves up to 20 in both Standards for the next mode. Wood throws both Standards with one floor. Random taps uniformly among affordable materials to the limit. These are models, not human win predictions or exhaustive searches. Cap 15 was also tested, with no sampled net counter at 215.
+- Ben and Haz still need to test 15 seconds on real phones, especially twelve taps with actual decisions. Studio scripted taps do not settle this.
+
+---
+
 # Material balance (DA-040)
 
 Haz, 30 December 2026. Damage logic is unchanged; only numbers in Materials.luau changed.

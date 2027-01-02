@@ -24,7 +24,24 @@ function M.icon(p,key,x,y,d)
   box(g,cx,cy,w+.117,h+.117,ink,r)
   return box(g,cx,cy,w,h,c,r)
  end
- if key=="PARTY" then
+ if key=="Close" then
+  for _,c in {ink,S.white} do
+   for _,angle in {-45,45} do
+    box(g,.5,.5,if c==ink then .37 else .208,if c==ink then 1.19 else 1,c,.08).Rotation=angle
+   end
+  end
+ elseif key=="Volume" then
+  shape(.42,.5,.31,.73,S.yellow,.1)
+  shape(.21,.5,.26,.354,S.yellow,.15)
+  for j=1,2 do shape(.54+j*.185,.5,.09,.16+j*.2,S.white,.5) end
+ elseif key=="Motion" then
+  for j=-1,1 do shape(.5+j*.28,.5,.14,.75,if j==1 then S.white else S.yellow,.4).Rotation=22 end
+ elseif key=="Join" then
+  shape(.79,.5,.16,.86,S.white,.2)
+  for _,angle in {-45,45} do shape(.488,.5+angle*.003,.19,.54,S.yellow,.15).Rotation=angle end
+  box(g,.29,.5,.57,.29,ink)
+  box(g,.31,.5,.51,.16,S.yellow)
+ elseif key=="PARTY" then
   for i=1,2 do
    local a=i==1
    local u=a and .74 or .32
@@ -119,5 +136,108 @@ function M.logo(p)
   layer("Type",if i==1 then S.white else S.yellow,0,0)
  end
  return logo
+end
+-- Staged product and avatar shots. No new assets or camera changes in the shared world.
+M.box=box
+function M.rays(p,x,y,d)
+ local g=U.new("Frame",p,"Spotlight")
+ g.AnchorPoint=Vector2.one*.5
+ g.Position=at(x,y)
+ g.Size=px(d,d)
+ for j=1,18 do
+  local ray=box(g,.5,.5,.096,if j%2==0 then 1 else .83,S.yellow)
+  ray.Rotation=j*10
+  local fade=Instance.new("UIGradient",ray)
+  fade.Rotation=90
+  local k=NumberSequenceKeypoint.new
+  fade.Transparency=NumberSequence.new({k(0,1),k(.5,.45),k(1,1)})
+ end
+end
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+function M.stage(p,x,y,w,h,eye,target)
+ local v=U.new("ViewportFrame",p,"Stage")
+ v.Position=at(x,y)
+ v.Size=at(w,h)
+ v.Ambient=S.white:Lerp(S.grey,.48)
+ v.LightColor=S.white
+ v.LightDirection=V(-.6,-.9,-.75)
+ local cam=Instance.new("Camera",v)
+ cam.FieldOfView=31
+ cam.CFrame=CFrame.lookAt(eye,target)
+ v.CurrentCamera=cam
+ return Instance.new("WorldModel",v)
+end
+function M.prop(parent,cf,size,color)
+ local part=Instance.new("Part")
+ part.Anchored=true
+ part.Size=size
+ part.Color=color
+ part.CFrame=cf
+ part.Parent=parent
+ return part
+end
+function M.portrait(body,party)
+ M.rays(body,if party then .263 else .204,.54,324)
+ local stage=M.stage(body,-.018,.122,if party then .555 else .45,.856,V(0,.6,13.7),V(0,.05,0))
+ for i,c in {S.black,S.yellow,S.top} do
+  local plinth=M.prop(stage,C(0,-3.42+i*.16,0)*A(0,0,math.pi/2),V(.21,5-i*.18,5-i*.18),c)
+  plinth.Shape=Enum.PartType.Cylinder
+ end
+ if party then
+  for sign=-1,1,2 do
+   local coat=if sign==1 then S.red else S.green
+   local cf=C(sign*3.07,-.98,-.62)*A(0,-sign*.31,sign*.13)
+   local function add(x,y,z,w,h,d,c,r)
+    return M.prop(stage,cf*C(x,y,z)*A(0,0,r or 0),V(w,h,d),c)
+   end
+   add(0,0,0,1.78,1.9,1,coat)
+   add(0,0,.51,.16,1.86,.03,S.white)
+   add(0,1.66,0,1.53,1.37,1.38,S.selected[1])
+   add(0,2.43,0,1.68,.54,1.51,coat)
+   add(0,2.21,.76,1.79,.15,.78,coat)
+   add(0,2.41,.78,.37,.27,.08,S.white)
+   add(0,-.84,.51,1.79,.15,.09,S.white)
+   add(0,.48,.53,.61,.38,.03,S.black)
+   add(0,.49,.57,.38,.19,.03,S.yellow)
+   for s=-1,1,2 do add(.135*s,1.37,.71,.31,.114,.06,S.black,.36*s) end
+   for s=-1,1,2 do
+    add(s*.32,1.78,.71,.135,.27,.06,S.black)
+    add(s*.45,-1.7,0,.84,1.5,.86,S.top)
+    add(s*.45,-2.34,.12,.87,.29,1.16,S.white)
+    add(s*.67,1.97,.69,.21,.38,.08,S.top)
+    add(s*1.73,1.26,0,.83,.21,.85,S.white,-s*.45)
+    add(s*1.46,.66,0,.79,1.5,.83,coat,-s*.45)
+    add(s*1.92,1.64,0,.72,.72,.72,S.selected[1])
+   end
+  end
+ end
+ local player=game.Players.LocalPlayer
+ local function pose(char)
+  if not stage.Parent or not char:FindFirstChild("HumanoidRootPart") then return end
+  local old=char.Archivable
+  char.Archivable=true
+  local m=char:Clone()
+  char.Archivable=old
+  for _,v in m:GetDescendants() do
+   if v:IsA("BaseScript") or v:IsA("Sound") or v:IsA("BillboardGui") or v:IsA("Animator") or v:IsA("ForceField") then v:Destroy()
+   elseif v:IsA("BasePart") then v.LocalTransparencyModifier=0 v.Anchored=v==m.PrimaryPart
+   elseif v:IsA("Motor6D") or v:IsA("AnimationConstraint") then
+    local rest=if v:IsA("Motor6D") then v.C0.Rotation else v.Attachment0.CFrame.Rotation
+    local sign=if v.Name:find("Right") then 1 else -1
+    local move=if v.Name:find("Shoulder") then A(.12,0,sign*(if party then 2.15 else .33)) elseif v.Name=="Neck" then A(0,-.32,0) else CFrame.identity
+    v.Transform=rest:Inverse()*move*rest
+   end
+  end
+  if stage:FindFirstChild("Hero") then stage.Hero:Destroy() end
+  m.Name="Hero"
+  m.Parent=stage
+  m:PivotTo(A(0,math.pi+.34,0))
+  m:ScaleTo(m:GetScale()*6.05/math.max(4,m:GetExtentsSize().Y))
+  local cf,size=m:GetBoundingBox()
+  m:PivotTo(m:GetPivot()+V(0,size.Y/2-2.93-cf.Y,0))
+ end
+ local hook=player.CharacterAppearanceLoaded:Connect(pose)
+ body.Destroying:Once(function() hook:Disconnect() end)
+ if player.Character then pose(player.Character) end
 end
 return M

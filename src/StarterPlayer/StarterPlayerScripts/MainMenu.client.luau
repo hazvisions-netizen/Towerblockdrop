@@ -74,7 +74,7 @@ for i,key in {"PARTY","SPIN","SHOP","ME"} do
   dot.BackgroundTransparency=0
   Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
   Instance.new("UIStroke",dot).Color=S.white
-  U.text(dot,"Mark","1",.5,.45,1,1,13)
+  U.text(dot,"Mark","1",.5,.45,1,1,16)
   dot.Visible=false
  end
 end
@@ -102,14 +102,29 @@ level.Visible=false
 local overlay=U.new("Frame",gui,"Panel")
 overlay.Visible=false
 overlay.BackgroundColor3=S.black
-overlay.BackgroundTransparency=.28
+overlay.BackgroundTransparency=.13
 overlay.Active=true
-local card=U.plate(overlay,"Card",S.dark,6)
+local shade=Instance.new("UIGradient",overlay)
+shade.Rotation=90
+shade.Transparency=NumberSequence.new(.95,.23)
+local card=U.new("Frame",overlay,"Card")
 card.AnchorPoint=Vector2.one*.5
-card.Size=px(624,300)
+card.Size=px(696,320)
 local cardScale=Instance.new("UIScale",card)
-local heading=U.text(card.Face,"Heading","",.5,.099,.72,.2,44,S.yellow,true)
-local close=M.button(card.Face,"Close","X",.922,.107,.084,.177)
+local rail=place(U.plate(card,"Tape",S.selected,3),1,316,693,9)
+U.tape(rail.Face,true,6)
+local border=rail.Face.Tape
+border.Position=at(.005,.05)
+border.Size=at(.99,.9)
+local title=place(U.plate(card,"Sign",{S.top,S.black,S.hot[1]},5),0,-14,205,49)
+title.ZIndex=3
+local stripe=place(U.plate(title,"Stripes",S.selected,0),201,1,66,29)
+stripe.Face.Plate.UIGradient.Color=ColorSequence.new(points)
+stripe.Face.Plate.UIGradient.Rotation=39
+local heading=U.text(title.Face,"Heading","",.5,.47,.97,1,46,S.white,true)
+local close,_,closeFace=M.button(card,"Close","",.957,.084,.076,.17)
+close.ZIndex=4
+M.icon(closeFace,"Close",.5,.5,30)
 local function layout()
  local size=gui.AbsoluteSize
  if size.X<10 or size.Y<10 then return end
@@ -128,8 +143,8 @@ local function layout()
  rightScale.Scale=k*.946
  right.Position=UDim2.new(1,-8,0,7-left.Y)
  right.Size=px(170,(h-17)/rightScale.Scale)
- cardScale.Scale=math.min((size.X-16)/624,(size.Y-14)/300)
- card.Position=at(.5,.49)
+ cardScale.Scale=math.min((size.X-12)/696,(size.Y-10)/326)
+ card.Position=px(left.X+size.X*.5,left.Y+size.Y*.486)
  overlay.Position=px(-left.X,-left.Y)
  overlay.Size=UDim2.new(1,left.X+br.X,1,left.Y+br.Y)
 end
@@ -138,6 +153,7 @@ layout()
 
 local function update()
  local p=latest and latest.profile
+ if not p and refresh and panel:FindFirstChild("Buy") then refresh() end
  dot.Visible=p~=nil and p.spinReadyDay==workspace:GetServerTimeNow()//86400
  level.Visible=p~=nil
  if p then
@@ -161,7 +177,7 @@ signal.OnClientEvent:Connect(function(s)
   s.profile=s.profile or latest.profile
   s.boosts=s.boosts or latest.boosts
  end
- local changed=not latest or latest.profile~=s.profile or latest.boosts~=s.boosts
+ local changed=not latest or latest.profile~=s.profile or latest.boosts~=s.boosts or (panel and panel:FindFirstChild("Buy"))
  latest=s
  if changed then update() end
 end)
@@ -178,74 +194,94 @@ task.spawn(function()
 end)
 local function getState() return latest end
 
-local function inventory(body,y)
- for i,u in unlocks do
-  local b=place(U.plate(body,u[1],S.dark,3),(i-1)*171,y,167,60)
-  U.gearIcon(b.Face,i)
-  b.Face.Picture.Position=at(.174,.49)
-  U.text(b.Face,"NameTag",u[2],.598,.265,.74,.5,18)
-  local status=U.text(b.Face,"Status","",.588,.682,.71,.5,17,S.yellow)
-  local previous=refresh
-  refresh=function(p)
-   if previous then previous(p) end
-   status.Text=if p.owned[u[1]] then "OWNED" else "LEVEL "..u[3]
-   status.TextColor3=if p.owned[u[1]] then S.green else S.yellow
-  end
- end
+local V,C,A=Vector3.new,CFrame.new,CFrame.Angles
+local models=require(F.Models)
+local function plate(body,key,x,y,w,h,palette)
+ local b=U.plate(body,key,palette or {S.top,S.black,S.selected[2]},3)
+ b.Position=at(x,y)
+ b.Size=at(w,h)
+ return b.Face
 end
 local function profile(body)
- local name=U.caption(body,"Name",player.DisplayName,.232,.084,.45,.16,23,S.yellow)
- local bar=U.progress(body,.012,.218,.426,.093)
- local detail=U.text(body,"XP","Loading…",.228,.435,.45,.23,18)
- local fields={}
- for i,title in {"WINS","ROUNDS","FLOORS BEST","STREAK","BEST STREAK","TOTAL XP"} do
-  local x=.545+(i-1)%3*.175
-  local y=.058+(i-1)//3*.294
-  U.text(body,"Label",title,x,y,.175,.11,15,S.grey)
-  fields[i]=U.text(body,"Value","–",x,y+.135,.16,.17,22)
+ M.portrait(body,false)
+ local hero=plate(body,"Level",.393,.012,.505,.29)
+ local lvText=U.text(hero,"Level","LEVEL –",.5,.29,.88,.62,53,S.yellow,true)
+ local bar=U.progress(hero,.071,.612,.858,.295)
+ bar.ImageColor3=S.hot[1]
+ local detail=U.text(hero,"XP","Loading…",.5,.739,.8,.34,20)
+ Instance.new("UIStroke",detail).Color=S.black
+ local name=plate(body,"Owner",.008,.806,.355,.129,S.selected)
+ U.caption(name,"Name",player.DisplayName,.5,.46,.87,1,23,S.black)
+ local fields,gearText={},{}
+ for i,label in {"WINS","BEST","STREAK","ROUNDS","BEST STREAK","TOTAL XP"} do
+  local x=.387+(i-1)%3*.203
+  local tile=plate(body,label,x,if i<=3 then .343 else .695,.19,if i<=3 then .312 else .144)
+  if i<=3 then
+   U.icon(tile,({S.icon.crown,S.icon.floors,S.icon.firstObject})[i],.27,.26,45)
+   U.text(tile,"Label",label,.687,.232,.67,.46,21)
+   fields[i]=U.text(tile,"Value","–",.49,.666,.94,.59,55,S.yellow,true)
+  else
+   U.text(tile,"Label",label,.5,.18,.92,.45,19,S.grey)
+   fields[i]=U.text(tile,"Value","–",.5,.65,.94,.64,21)
+  end
+  if i<=3 then
+   gearText[i]=U.text(body,"Gear","",x+.093,.919,.21,.107,18)
+   Instance.new("UIStroke",gearText[i]).Color=S.black
+  end
  end
- refresh=function(p)
-  name.Text="LV "..p.level.."   "..player.DisplayName
-  detail.Text=p.into.." / "..p.needed.." XP TO NEXT LEVEL"
-  bar.Size=at(p.into/p.needed,1)
-  for i,v in {p.wins,p.rounds,p.best,p.streak,p.bestStreak,p.xp} do fields[i].Text=tostring(v) end
+ return function(p)
+  lvText.Text="LEVEL "..p.level
+  detail.Text=p.into.." / "..p.needed.." XP"
+  bar.Size=at(math.clamp(p.into/p.needed,0,1),1)
+  for i,v in {p.wins,p.best,p.streak,p.rounds,p.bestStreak,p.xp} do fields[i].Text=tostring(v) end
+  for i,u in unlocks do gearText[i].Text=u[2]..(if p.owned[u[1]] then " ✓" else "  LV "..u[3]) end
  end
- inventory(body,135)
 end
 local function options(body)
- local function setting(key,x,y,action)
-  local b,t=M.button(body,key,"",x,y,.458,.364)
-  t.TextSize=21
-  b.Activated:Connect(function() action(t,true) end)
-  action(t,false)
+ local function setting(key,label,x,y)
+  local b,t,f=M.button(body,key,label,x,y,.454,.313)
+  t.Position=at(.571,.289)
+  t.TextSize=24
+  if key=="Replay" or key=="Tips" then
+   U.icon(f,if key=="Replay" then S.icon.undo else S.icon.tick,.18,.49,58)
+  else M.icon(f,key,.176,.491,53) end
+  return b,f
  end
- setting("Volume",.25,.261,function(t,hit)
-  if hit then impact.volumeStep() UISounds.refresh() backdrop.volume() end
-  t.Text="VOLUME   "..math.round(impact.volume*100).."%"
+ local volume,v=setting("Volume","VOLUME",.258,.389)
+ local bar=U.progress(v,.301,.535,.477,.298)
+ bar.ImageColor3=S.green
+ local pct=U.text(v,"Percent","",.854,.66,.25,.4,23)
+ local function showVolume()
+  bar.Size=at(impact.volume,1)
+  pct.Text=math.round(impact.volume*100).."%"
+ end
+ volume.Activated:Connect(function()
+  impact.volumeStep() UISounds.refresh() backdrop.volume() showVolume()
  end)
- setting("Motion",.75,.261,function(t,hit)
-  if hit then player:SetAttribute("ReducedMotion",not impact.reduced) end
-  t.Text="REDUCED MOTION   "..(if player:GetAttribute("ReducedMotion") then "ON" else "OFF")
- end)
- setting("Replay",.25,.704,function(t,hit)
-  if hit then player:SetAttribute("TutorialReplay",true) end
-  t.Text=if hit then "NEXT ROUND!" else "REPLAY TUTORIAL"
- end)
- setting("Tips",.75,.704,function(t,hit)
-  if hit then player:SetAttribute("ResetHints",true) end
-  t.Text=if hit then "TIPS RESTORED!" else "SHOW TIPS AGAIN"
- end)
+ showVolume()
+ local motion,m=setting("Motion","REDUCED MOTION",.747,.389)
+ local track=M.box(m,.558,.695,.456,.369,S.top,.5)
+ local toggle=M.box(track,.15,.5,.22,.88,S.white,.5)
+ local state=U.text(track,"State","",.5,.45,.5,1,20)
+ local function showMotion()
+  local on=player:GetAttribute("ReducedMotion")
+  track.BackgroundColor3=if on then S.green else S.grey
+  toggle.Position=at(if on then .866 else .134,.5)
+  state.Text=if on then "ON" else "OFF"
+  state.TextColor3=S.black
+ end
+ motion.Activated:Connect(function() player:SetAttribute("ReducedMotion",not impact.reduced) showMotion() end)
+ showMotion()
+ for i,item in {{"Replay","REPLAY TUTORIAL","TutorialReplay","NEXT ROUND!"},{"Tips","SHOW TIPS AGAIN","ResetHints","TIPS RESTORED!"}} do
+  local b,f=setting(item[1],item[2],if i==1 then .258 else .747,.767)
+  local t=U.text(f,"Action","TAP TO RESTORE",.57,.682,.7,.41,19)
+  if i==1 then t.Text="ON YOUR NEXT PLAY" end
+  b.Activated:Connect(function() player:SetAttribute(item[3],true) t.Text=item[4] t.TextColor3=S.green end)
+ end
 end
 local BUSY={BUILDING=true,OBJECT_REVEAL=true,COUNTDOWN=true,DROP=true}
 local Market=game:GetService("MarketplaceService")
 local prices={}
-local function price(id,done)
- if prices[id] then done(prices[id]) return end
- task.spawn(function()
-  local ok,info=pcall(function() return Market:GetProductInfo(id,Enum.InfoType.Product) end)
-  if ok and info and info.PriceInRobux then prices[id]=info.PriceInRobux done(info.PriceInRobux) end
- end)
-end
 local function playing()
  if not latest or not BUSY[latest.phase] then return false end
  for _,r in latest.rows or {} do if r.id==player.UserId then return true end end
@@ -253,32 +289,95 @@ local function playing()
 end
 Market.PromptProductPurchaseFinished:Connect(function(id,_,bought) if id==player.UserId and bought then task.delay(1,function() signal:FireServer("Sync",0) end) end end)
 
+local function shield(body)
+ M.rays(body,.355,.28,174)
+ local stage=M.stage(body,-.012,.067,.577,.493,V(9,11,31),V(1,6.7,0))
+ models.floor(V(-3,0,0),1,"Wood").Parent=stage
+ local sofa=models.payload(2)
+ sofa:PivotTo(C(10,8,0)*A(.14,-.38,.58))
+ sofa.Parent=stage
+ local blue=Color3.fromHex(require(F.Materials).Steel.color)
+ local cf=C(1,7,6)*A(0,-.21,.21)
+ for i,c in {S.selected[3],S.yellow,blue:Lerp(S.black,.48),blue} do
+  local w=6.6-i*.54
+  local z=i*.27
+  M.prop(stage,cf*C(0,.86,z),V(w,w*.74,.53),c)
+  M.prop(stage,cf*C(0,-.47,z)*A(0,0,.785),V(w*.707,w*.707,.51),c)
+ end
+ for i=-2,2 do
+  M.prop(stage,cf*C(3.58,1,1)*A(0,0,i*.64)*C(1.33,0,0),V(2,.24,.3),S.yellow)
+ end
+ for i=1,2 do
+  M.prop(stage,cf*C(if i==1 then -.62 else .43,.2+(i-1)*.4,1.47)*A(0,0,if i==1 then -.7 else .88),V(i*.98+.48,.56,.27),S.white)
+ end
+end
 local function shop(body)
- M.icon(body,"Shield",.129,.31,110)
- local stock=U.text(body,"Stock","SHIELD FLOOR",.494,.101,.49,.2,23,S.yellow)
- U.text(body,"Rule","Protect one floor from its first fatal hit.\nOne per round. Everyone sees it.",.51,.387,.51,.29,17)
- local buy,text=M.button(body,"Buy","",.88,.282,.249,.337)
- text.TextSize=17
- local product
- local function offer()
+ shield(body)
+ local sign=plate(body,"Shield",.52,.063,.38,.294)
+ local stock=U.text(sign,"Stock","SHIELD FLOOR",.5,.263,.94,.46,37,S.yellow,true)
+ U.text(sign,"Rule","Stops one fatal hit on one floor.\nOne per round. Visible to all.",.5,.709,.95,.48,19)
+ local buy,text=M.button(body,"Buy","",.715,.451,.368,.168)
+ text.TextSize=26
+ local status={}
+ for i,u in unlocks do
+  local f=plate(body,u[1],.006+(i-1)*.333,.576,.317,.367,{S.yellow,S.hot[1],S.black})
+  if i==1 then
+   local tag=plate(f,"Nameplate",.119,.129,.766,.369,S.selected)
+   U.caption(tag,"Name","◆ YOU",.5,.46,.9,1,29,S.black)
+  else
+   local v=M.stage(f,.06,.005,.88,.568,V(9,if i==2 then 10 else 8,if i==2 then 25 else 22),V(0,if i==2 then 0 else 4,0))
+   if i==2 then
+    M.prop(v,C(),V(18,.48,18),S.grey)
+    M.prop(v,C(0,.25,9),V(18,.23,.53),Color3.fromHex("48E6CE"))
+    for s=-1,1,2 do
+     M.prop(v,C(s*9,.42,9),V(1.1,.86,1.1),S.top)
+     M.prop(v,C(s*9,.92,9),V(.86,.22,.86),S.yellow)
+    end
+   else
+    models.floor(V(0,-4,0),1,"Wood").Parent=v
+    for side=-1,1,2 do for k=1,12 do
+     local pos=V(side*(5+k%4),k*.71-.6,k%5)
+     M.prop(v,C(pos)*A(k,1,k*.5),V(.46,.86,.16),Color3.fromHex(({"48E6CE","FF91CB","FFF4D6"})[k%3+1]))
+    end end
+   end
+  end
+  local caption=plate(f,"Label",.033,.565,.895,.427,S.dark)
+  U.text(caption,"NameTag",u[2],.5,.22,.94,.6,22)
+  status[i]=U.text(caption,"Status","",.5,.707,.94,.49,19,S.yellow)
+ end
+ local product,loading,retryAt=nil,false,0
+ local function offer(p)
+  if not body.Parent then return end
+  if p then
+   for i,u in unlocks do
+    status[i].Text=if p.owned[u[1]] then "OWNED" else "LEVEL "..u[3]
+    status[i].TextColor3=if p.owned[u[1]] then S.green else S.yellow
+   end
+  end
   local bs=latest and latest.boosts
   stock.Text="SHIELD FLOOR    × "..(bs and bs.stock.Shield or 0)
   local id=bs and bs.products and bs.products.Shield
-  if product==id and text.Text~="" then return end
-  product=id
-  buy.Interactable=not not id
-  text.Text=if id then "LOADING…" else "COMING SOON"
-  text.TextColor3=if id then S.yellow else S.grey
-  if id then price(id,function(cost) if text.Parent and id==product then text.Text="BUY 1  R$ "..cost end end) end
+  if product~=id then product=id retryAt=0 end
+  local cost=prices[id]
+  buy.Interactable=cost~=nil and not playing()
+  text.TextColor3=if buy.Interactable then S.yellow else S.grey
+  text.Text=if not id then "COMING SOON" elseif playing() then "BETWEEN ROUNDS"
+   elseif cost then "BUY 1  R$ "..cost elseif retryAt>0 then "PRICE UNAVAILABLE" else "LOADING…"
+  if not id or cost or loading or os.clock()<retryAt then return end
+  loading=true
+  task.spawn(function()
+   local ok,info=pcall(Market.GetProductInfoAsync,Market,id,Enum.InfoType.Product)
+   loading=false
+   if ok and info and info.PriceInRobux then prices[id]=info.PriceInRobux
+   elseif product==id then retryAt=os.clock()+15 task.delay(15,offer) end
+   offer()
+  end)
  end
  buy.Activated:Connect(function()
-  if not product then return end
-  if playing() then text.Text="BETWEEN ROUNDS" return end
-  Market:PromptProductPurchase(player,product)
+  if product and prices[product] and not playing() then Market:PromptProductPurchase(player,product) end
  end)
  offer()
- refresh=offer
- inventory(body,135)
+ return offer
 end
 local pages={ME=profile,SHOP=shop,SETTINGS=options,SPIN=require(F.SpinPanel),PARTY=require(F.PartyPanel)}
 local function selectButton(b)
@@ -290,6 +389,8 @@ local function dismiss()
  panel:Destroy()
  panel=nil
  overlay.Visible=false
+ backdrop.panel(false)
+ hub.Visible=true
  hub.Interactable=true
  selectButton(launcher)
 end
@@ -300,13 +401,15 @@ for key,b in buttons do
   if panel then return end
   hub.Interactable=false
   launcher=b
-  panel=place(U.new("Frame",card.Face,"Body"),58,75,510,205)
+  panel=U.new("Frame",card,"Body")
+  backdrop.panel(true)
+  hub.Visible=false
   heading.Text=if key=="SPIN" then "DAILY SPIN" else key
   overlay.Visible=true
   local render=pages[key](panel,M,signal,getState)
   if render then refresh=render end
   update()
-  U.enter(card.Face,0,28)
+  U.enter(panel,0,28)
   selectButton(close)
  end)
 end

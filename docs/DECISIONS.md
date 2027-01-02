@@ -45,4 +45,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2027-01-01 | Towers are cleared after every round. Unspent credits roll over to the next round, at most 50 to start with | Better game loop: spend now or save. Found by Ben in playtesting | Keep the old tower; savings without a limit; only half rolls over | DA-157, DA-158 | Ben |
 
+| 2027-01-02 | Add an object book with rare drops, three goals on screen and a mystery object for tomorrow, after the harbour and before the boost shop | The drop is strong, but players have too few reasons to stay and return | Only the book; all three before the harbour | DA-160, DA-161, DA-162 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

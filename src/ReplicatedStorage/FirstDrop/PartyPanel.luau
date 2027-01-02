@@ -23,14 +23,14 @@ return function(body,M,signal,getState)
  box.TextSize=34
  box.FontFace=S.body
  box.TextColor3=S.black
- local function action(i,key,icon)
+ local function action(i,key)
   local b,t,f=M.button(body,key,key:upper(),.573+(i-1)*.16,.806,.143,.29,nil,i==3)
-  M.icon(f,icon,.535,.303,36)
+  M.icon(f,key,.5,.29,52)
   t.Position=UDim2.fromScale(.48,.746)
   t.TextSize=26
   return b
  end
- local invite,create,join=action(1,"Invite","PARTY"),action(2,"Create","ME"),action(3,"Join","Join")
+ local invite,create,join=action(1,"Invite"),action(2,"Create"),action(3,"Join")
  local msg=U.caption(body,"Status","",.757,.607,.474,.112,21)
  Instance.new("UIStroke",msg).Color=S.black
  conns[#conns+1]=box:GetPropertyChangedSignal("Text"):Connect(function()

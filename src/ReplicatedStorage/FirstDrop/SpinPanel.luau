@@ -2,7 +2,8 @@
 local U,S=require(script.Parent.UIKit),require(script.Parent.Style)
 local impact=require(script.Parent.Impact)
 local xp,weight={10,15,20,25,30,50},{30,25,20,13,8,4}
-local palette={S.yellow,S.red,S.green,S.hot[1],S.white:Lerp(S.green,.43),S.hot[1]:Lerp(S.red,.64)}
+local hex=Color3.fromHex
+local palette={S.yellow,hex("26D86C"),hex("159AFF"),hex("9348FC"),hex("FC3259"),S.hot[1]}
 local at=UDim2.fromScale
 local function disc(p,x,y,d,c)
  local a=U.new("Frame",p,"Disc")

@@ -62,14 +62,14 @@ for i,key in {"PARTY","SPIN","SHOP","ME"} do
  l.Position=at(.47,.755)
  l.TextColor3=S.white
  l.TextSize=21
- M.icon(f,key,.547,.34,34)
+ M.icon(f,key,.5,.239,53)
  b.Cap.Edge.ImageColor3=S.yellow
  b.Cap.Edge.Position=px(-1,4)
  buttons[key]=b
  if key=="SPIN" then
   dot=U.new("Frame",f,"Ready")
   dot.Size=px(14,14)
-  dot.Position=at(.707,.045)
+  dot.Position=at(.751,.018)
   dot.BackgroundColor3=S.red
   dot.BackgroundTransparency=0
   Instance.new("UICorner",dot).CornerRadius=UDim.new(1,0)
@@ -82,12 +82,12 @@ local right=U.new("Frame",hub,"Player")
 right.AnchorPoint=Vector2.xAxis
 local rightScale=Instance.new("UIScale",right)
 local crown=place(U.plate(right,"Wins",S.dark,3),2,0,107,44)
-U.icon(crown.Face,S.icon.crown,.26,.5,30)
+M.icon(crown.Face,"WINS",.227,.5,40)
 local wins=U.text(crown.Face,"Total","–",.625,.45,.54,1,29,S.yellow)
 local settings,_,gear=M.button(right,"SETTINGS","",0,0,1,1)
 settings.AnchorPoint=Vector2.zero
 place(settings,117,0,52,52)
-M.icon(gear,"SETTINGS",.5,.5,26)
+M.icon(gear,"SETTINGS",.5,.5,43)
 buttons.SETTINGS=settings
 local level=U.plate(right,"Level",{S.top,S.black,S.yellow},4)
 level.AnchorPoint=Vector2.new(1,1)
@@ -217,7 +217,7 @@ local function profile(body)
   local x=.387+(i-1)%3*.203
   local tile=plate(body,label,x,if i<=3 then .343 else .695,.19,if i<=3 then .312 else .144)
   if i<=3 then
-   U.icon(tile,({S.icon.crown,S.icon.floors,S.icon.firstObject})[i],.27,.26,45)
+   M.icon(tile,label,.213,.26,51)
    U.text(tile,"Label",label,.687,.232,.67,.46,21)
    fields[i]=U.text(tile,"Value","–",.49,.666,.94,.59,55,S.yellow,true)
   else
@@ -242,9 +242,7 @@ local function options(body)
   local b,t,f=M.button(body,key,label,x,y,.454,.313)
   t.Position=at(.571,.289)
   t.TextSize=24
-  if key=="Replay" or key=="Tips" then
-   U.icon(f,if key=="Replay" then S.icon.undo else S.icon.tick,.18,.49,58)
-  else M.icon(f,key,.176,.491,53) end
+  M.icon(f,key,.153,.491,72)
   return b,f
  end
  local volume,v=setting("Volume","VOLUME",.258,.389)
@@ -320,15 +318,15 @@ local function shop(body)
  text.TextSize=26
  local status={}
  for i,u in unlocks do
-  local f=plate(body,u[1],.006+(i-1)*.333,.576,.317,.367,{S.yellow,S.hot[1],S.black})
+  local f=plate(body,u[1],.006+(i-1)*.333,.576,.317,.367,if i==1 then S.selected else S.dark)
   if i==1 then
    local tag=plate(f,"Nameplate",.119,.129,.766,.369,S.selected)
    U.caption(tag,"Name","◆ YOU",.5,.46,.9,1,29,S.black)
   else
-   local v=M.stage(f,.06,.005,.88,.568,V(9,if i==2 then 10 else 8,if i==2 then 25 else 22),V(0,if i==2 then 0 else 4,0))
+   local v=M.stage(f,.06,.005,.88,.568,V(6,if i==2 then 7 else 6,if i==2 then 20 else 18),V(0,if i==2 then 0 else 4,0))
    if i==2 then
     M.prop(v,C(),V(18,.48,18),S.grey)
-    M.prop(v,C(0,.25,9),V(18,.23,.53),Color3.fromHex("48E6CE"))
+    M.prop(v,C(0,.25,9),V(18,.58,.53),Color3.fromHex("12FFCB"))
     for s=-1,1,2 do
      M.prop(v,C(s*9,.42,9),V(1.1,.86,1.1),S.top)
      M.prop(v,C(s*9,.92,9),V(.86,.22,.86),S.yellow)
@@ -337,7 +335,7 @@ local function shop(body)
     models.floor(V(0,-4,0),1,"Wood").Parent=v
     for side=-1,1,2 do for k=1,12 do
      local pos=V(side*(5+k%4),k*.71-.6,k%5)
-     M.prop(v,C(pos)*A(k,1,k*.5),V(.46,.86,.16),Color3.fromHex(({"48E6CE","FF91CB","FFF4D6"})[k%3+1]))
+     M.prop(v,C(pos)*A(k,1,k*.5),V(.62,1.04,.2),Color3.fromHex(({"15FFD1","FF389D","FFDB30"})[k%3+1]))
     end end
    end
   end

@@ -47,4 +47,6 @@ Dates record when requirements were documented. Approval means specified by the 
 
 | 2027-01-02 | Add an object book with rare drops, three goals on screen and a mystery object for tomorrow, after the harbour and before the boost shop | The drop is strong, but players have too few reasons to stay and return | Only the book; all three before the harbour | DA-160, DA-161, DA-162 | Ben |
 
+| 2027-01-02 | At most 20 saved credits per round in every mode. New savings only after spending at least half of the normal budget; old savings stay | Losing on purpose beat saving a little in the six-player test, and High Rise stays open | Limit 25 or 50; losing old savings too | DA-158 | Ben |
+
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

@@ -48,5 +48,7 @@ Dates record when requirements were documented. Approval means specified by the 
 | 2027-01-02 | Add an object book with rare drops, three goals on screen and a mystery object for tomorrow, after the harbour and before the boost shop | The drop is strong, but players have too few reasons to stay and return | Only the book; all three before the harbour | DA-160, DA-161, DA-162 | Ben |
 
 | 2027-01-02 | At most 20 saved credits per round in every mode. New savings only after spending at least half of the normal budget; old savings stay | Losing on purpose beat saving a little in the six-player test, and High Rise stays open | Limit 25 or 50; losing old savings too | DA-158 | Ben |
+| 2027-01-02 | Upgrade the harbour we already have into a busy port. Do not replace it with a tropical lagoon | Ben wants our own harbour, only much better | Lagoon with arch, cliffs and village, kept on branch ben/DA-134-harbour | DA-134, DA-166 | Ben |
+| 2027-01-02 | Bots fill empty places up to six, are clearly marked and can win a round | Six towers make the show, and a win must mean something | Up to four; real player always wins; normal names | DA-169 | Ben asked for bots; rules by three-way vote |
 
 Specific damage coefficients, camera tuning and placeholder art remain subject to playtest review.

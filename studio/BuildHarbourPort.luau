@@ -18,7 +18,6 @@ end
 
 local root=model(nil,"Harbour")
 root:SetAttribute("Port134",true)
-local n=0
 local function box(m,x,y,z,w,h,d,color,rot,mat,shape)
  local p=Instance.new("Part")
  p.Anchored=true p.Locked=true p.CanCollide=false p.CanTouch=false p.CanQuery=false
@@ -26,7 +25,7 @@ local function box(m,x,y,z,w,h,d,color,rot,mat,shape)
  p.Color=Color3.fromHex(color) p.Material=Enum.Material[mat or "SmoothPlastic"]
  if shape then p.Shape=Enum.PartType[shape] end
  p.CastShadow=p.Position.Magnitude<155 and w+h+d>3
- p.Parent=m n+=1
+ p.Parent=m
  return p
 end
 local function ball(m,x,y,z,w,h,d,col,rot)
@@ -44,26 +43,10 @@ local function hoop(m,x,y,z,radius,w,col,flat)
 end
 local white,navy,coal,orange,rope="FFFADE","103263","243142","FF6717","C89555"
 
--- Preserve DA-116 deck markings, rubble, cargo and the eight green islands as groups.
-local islands={}
+-- Keep the dock's markings and cargo. Round the original eight island silhouettes.
 for _,p in source:GetChildren() do
- if p.Name=="IslandGrass" then table.insert(islands,p.Position) end
-end
-table.sort(islands,function(a,b) return a.X<b.X end)
-assert(#islands==8)
-local sites={V(-205,0,-172),V(-110,0,-22),V(-86,0,-204),V(69,0,-182),V(101,0,-13),V(152,0,-171),V(187,0,-182),V(228,0,-176)}
-for _,p in source:GetChildren() do
- if p.Name=="Cloud" then continue end
- local copy=p:Clone()
- if p.Name=="Trunk" or p.Name=="TreeBlock" or p.Name:sub(1,6)=="Island" then
-  local best,d=0,math.huge
-  for i,pos in islands do
-   local delta=(p.Position-pos).Magnitude
-   if delta<d then best,d=i,delta end
-  end
-  copy.Position+=(sites[best]-islands[best])*V(1,0,1)
- end
- copy.Parent=root n+=1
+ if p.Name=="Cloud" or p.Name=="Trunk" or p.Name=="TreeBlock" or p.Name:sub(1,6)=="Island" then continue end
+ p:Clone().Parent=root
 end
 local water=model(root,"Tide",C(0,.57,0))
 local shoal=box(water,0,.18,0,1790,.12,1790,"108CAA")
@@ -154,9 +137,45 @@ for i=1,63 do
  local p=ball(water,x,.62,z,r(3,14),.07,r(.11,.44),"DFFFF2",A(0,r(-.28,.28),0))
  p.Transparency=.23
 end
-for i=1,26 do
- local m=model(root,"Cloud",C(r(-610,610),r(112,220),-r(211,461)))
- for j=1,8 do ball(m,r(-44,44),r(-6,6),r(-10,10),r(32,79),r(14,42),36,"FFFEF9").Transparency=.18 end
+for i,pos in {V(-205,0,-189),V(-110,0,-21),V(-86,0,-204),V(69,0,-194),V(105,0,-23),V(148,0,-184),V(187,0,-195),V(229,0,-183)} do
+ local m=model(root,"Islet",C(pos)*A(0,r(-.65,.65),0))
+ ball(m,0,.2,2,30,5,23,"FFE0A1")
+ ball(m,0,2,-1,24,8,17,"707D96")
+ for j=1,11 do
+  local a=j*2*pi/11
+  local x,z=cos(a)*10,sin(a)*7
+  if z<5 or i%2==1 then
+   ball(m,x,2,z,r(5,10),r(4,8),7,pick({"74839A","A6A8B3","8E93A5"}),A(0,a,.21))
+   ball(m,x*.9,5,z*.93,7,r(2,4),6,"8FD65D")
+  else ball(m,x,1.7,z+2,2,1.6,2.2,"B7B2AB") end
+  foam(m,x*1.38,1,z*1.5,5)
+ end
+ ball(m,0,5.4,-1,22,3.6,16,"9CDA49")
+ for j=1,2+i%2 do
+  local x,z,h=-8+j*4,r(-4,1),r(4,8)
+  rod(m,V(x,5,z),V(x+.5,h+7,z),1.13,"87472F")
+  for _,s in {-1,1} do
+   rod(m,V(x,7+h*.5,z),V(x+s*2,7+h,z),.56,"8E533A")
+   ball(m,x+s*1.82,h+7,z,5.6,5.1,5.4,if s<0 then "369B54" else "5ABD47")
+  end
+  ball(m,x+.6,h+9,z-.5,6.1,5.5,5.75,"83D542")
+ end
+ for j=1,12 do
+  local x,z=r(-9,9),r(1.6,4.4)
+  ball(m,x,6,z,3.12,r(2.2,4),3,pick({"28A763","479E42","76BA39"}))
+  if j%2==0 then ball(m,x,7,z+1,.69,.66,.62,"FFAF37") end
+ end
+ m:ScaleTo(if i==5 then .74 else r(.72,1.11))
+end
+-- Opaque cumulus lobes share one fill so there are no translucent seams.
+for i=1,24 do
+ local m=model(root,"Cloud",C(r(-585,585),r(102,245),-r(248,481)))
+ for j=-3,3 do
+  local h=64-math.abs(j)*13+r(-6,6)
+  local p=ball(m,j*18,h*.34,r(-6,6),h*.58+27,h,h*.72,"F5FCFF")
+  p.CastShadow=false
+ end
+ m:ScaleTo(r(.52,1.07))
 end
 for i=1,3 do
  local boat=model(root,"Skiff",C(({-100,114,-74})[i],1,({9,12,-76})[i])*A(0,i*.87,0))
@@ -169,6 +188,13 @@ for i=1,3 do
   box(boat,s*2,1.25,0,1.63,.4,4.33,white)
  end
  box(boat,5,1.46,0,1.8,2.71,2.21,coal)
+ if i==1 then
+  box(boat,1,3.5,0,5,3.81,4.65,white)
+  box(boat,1,4,0,5.22,1.64,4.81,navy)
+  box(boat,1,5.51,0,6,.48,5.22,orange)
+  rod(boat,V(2,5.8,0),V(2,9,0),.21,white)
+  hoop(boat,2,3,2.65,.93,.34,orange)
+ end
  foam(boat,0,0,3,12)
 end
 local function bird(m,x,y,z,k)
@@ -223,23 +249,24 @@ for _,s in {-1,1} do
  rod(a,V(-4,4,0),V(4,4,0),1.2,"FAC567")
  for _,side in {-1,1} do rod(a,V(0,-6,0),V(side*6,-1,0),1.5,"FFBC43") end
 end
+local freight={"AFBCC8","EAAD8A","F1C265","6BAAAF","679CC7","99BFDB","D8917B","8CBFB5"}
 local paint={"D93A22","EF7731","F8AD16","1B9CA2","1D5BB4","286FC6","B93836","14807E"}
 for i=0,11 do
- if i~=9 and i~=10 then
+ if i>0 and i<9 then
   local x=-120+i*23
   for lane=-2,2 do
-   local height=4+(i*7+lane%3)%3
+   local height=({2,4,5,5,4,6,5,3})[i]-(if math.abs(lane)==2 and i%2==0 then 1 else 0)
    for j=1,height do
     local y,z=40.98+j*9.42,lane*10
-    local col=paint[1+(i*5+lane*3+j*rng:NextInteger(1,5))%#paint]
+    local col=freight[1+(i*5+lane*3+j*rng:NextInteger(1,5))%#paint]
     box(ship,x,y,z,22.48,9.22,9.7,col)
     if math.abs(lane)==2 then
      for k=-6,6 do box(ship,x+k*1.62,y,z+lane*2.43,.37,8.9,.27,col) end
-     box(ship,x,y-4.4,z+lane*2.47,22.4,.33,.29,navy)
+     box(ship,x,y-4.4,z+lane*2.47,22.4,.33,.29,"778BA0")
      box(ship,x-8,y+2,z+lane*2.47,3,1.4,.22,white)
     end
-    if i==0 or i==11 then
-     for _,k in {-3.8,-1,1,3.8} do box(ship,x+(i==0 and -11.29 or 11.29),y,z+k,.33,8,.26,"AEC1C9") end
+    if i==1 or i==8 then
+     for _,k in {-3.8,-1,1,3.8} do box(ship,x+(i==1 and -11.29 or 11.29),y,z+k,.33,8,.26,"AEC1C9") end
     end
    end
   end
@@ -269,24 +296,55 @@ end
 rod(bridge,V(96,101,0),V(96,128,0),1.75,white)
 for j=1,3 do rod(bridge,V(96,105+j*5,-16+j*3),V(96,105+j*5,16-j*3),1,white) end
 for _,z in {-16,16} do ball(bridge,93,106,z,6,6,6,white) end
-box(bridge,121,86,0,12,19,19,orange)
-box(bridge,121,97,0,13,5,20,coal)
-rod(ship,V(-143,46,0),V(-143,76,0),1.4,white)
-cable(ship,V(-164,45,0),V(-143,72,0),2,.54,white)
-box(ship,-137,73,0,11,6,.4,orange)
+-- The wing extends beyond the cargo, with a pair of davits on each side.
+for _,s in {-1,1} do
+ box(bridge,96,90,29*s,52,3,8,white)
+ for _,x in {78,114} do
+  rod(bridge,V(x,76,s*18),V(x,90,s*31),1.6,white)
+  rod(bridge,V(x,91,s*31),V(x,95,s*31),.57,white)
+ end
+ rod(bridge,V(78,95,s*31),V(114,95,s*31),.54,white)
+ ball(ship,94,67,s*28,30,10,9,orange)
+ box(ship,94,68,s*28,26,1,9.4,white)
+ for j=-3,3 do ball(ship,94+j*3,70,32*s,1.52,1.5,.5,navy) end
+ for _,x in {81,107} do
+  rod(ship,V(x,61,s*31),V(x,76,s*20),1.4,white)
+ end
+ -- Swept gunwales and a raised forecastle clear of cargo.
+ local a=V(-109,45,s*28)
+ for j=1,14 do
+  local u=j/14
+  local b=V(-109-62*u,45+10*u*u,s*28*(1-math.max(0,(u-.3)/.7)^1.65))
+  local mid=(a+b)/2
+  local cf=CFrame.lookAt(V(),b-a)
+  box(ship,mid.X,mid.Y-5,mid.Z,1.65,10.5,(b-a).Magnitude+.62,"103263",cf)
+  rod(ship,a,b,1.42,white)
+  rod(ship,a,a+V(0,3,0),.5,white)
+  rod(ship,a+V(0,3,0),b+V(0,3,0),.48,white)
+  a=b
+ end
+ for j=1,4 do ball(ship,-113+j*5,39,s*28.2,2.1,2.1,1.1,"89D8ED") end
+end
+box(ship,129,72,0,19,54,18,white)
+for j,col in {"ED532B","FFF3D6","F05929","202E45"} do
+ box(ship,130+j,91+j*7,0,18,7.2,20,col,A(0,0,-.14))
+end
+for _,z in {-5,5} do rod(ship,V(134,121,z),V(134,125,z),6,coal) end
+rod(ship,V(-143,46,0),V(-143,91,0),1.8,white)
+for j=0,2 do
+ rod(ship,V(-143,75+j*6,-12+j*3),V(-143,75+j*6,12-j*3),.91,white)
+end
+for _,s in {-1,1} do
+ cable(ship,V(-167,54,0),V(-143,87,s*3),1,.65,white)
+ cable(ship,V(-107,46,s*21),V(-143,87,s*3),2,.61,white)
+end
+box(ship,-135,88,0,14,7,.55,orange)
 -- Stowaway bath duck on the bridge.
 ball(bridge,88,106,9,8,5,5,"FFBB0A")
 ball(bridge,85,109,9,5,5,5,"FFCC11")
 box(bridge,82,109,9,3,1,3,orange)
 for _,s in {-1,1} do ball(bridge,84,110,9+s*2,.8,.8,.8,coal) end
 for _,s in {-1,1} do
- for j=1,34 do
-  local f=j/34
-  local x=-169+44*f
-  local z=s*(3+26*(1-(1-f)^1.65))
-  ball(ship,x,r(1,3),z,9,r(2,7),6,"E4FFFF").Transparency=.18
-  ball(ship,x,3,z+s*2,6,r(1,4),3,"82ECF5").Transparency=.23
- end
  for j=1,7 do
   box(ship,146.32,31.5+j*1.6,s*18,1,1,5,if j%2==0 then navy else white)
  end
@@ -294,10 +352,14 @@ for _,s in {-1,1} do
   ball(ship,-126+j*7,12,s*27.8,1,1,1,white)
  end
 end
-for i=1,75 do
- local x=-170+i*4.26
- foam(ship,x,1,math.min(29,6+i*2),8)
- if i<9 then ball(ship,x,3,i*3.5,14,r(7,15),11,"C3FAFF").Transparency=.18 end
+for _,side in {-1,1} do
+ for j=1,48 do
+  local u=j/48
+  local z=side*(32*(1-(1-u)^2)+9*u)
+  ball(ship,-172+76*u,1.8+3*sin(pi*u),z,14,1.15,2.5,"E1FFFF",A(0,-side*(1-u)*.76,.1)).Transparency=.16
+  foam(ship,-172+76*u,1.1,z+side*2,6)
+ end
+ for j=1,40 do foam(ship,-100+j*6,1,side*29,8) end
 end
 ship:ScaleTo(1.06)
 for i,color in {"FF562C","19B6A8","FFB700"} do
@@ -331,20 +393,7 @@ for i,color in {"FF562C","19B6A8","FFB700"} do
  rod(b,V(-8,4,0),V(-8,7,0),1.25,"CE371D")
  rod(b,V(-8,7,0),V(-10,9,0),1.26,"EE4221")
  foam(b,0,0,5,25)
- local spray=model(b,"Spray",b:GetPivot()*C(-10,9,0))
- for j=1,30 do
-  local u=j/30
-  ball(spray,-u*49,u*(1-u)*111-9*u,0,2.6,2.2,2.2,"E1FFFF").Transparency=.25
-  for k=1,3 do ball(spray,-u*49+r(-2,2),u*(1-u)*111-9*u+r(-3,2),r(-2,2),.75,.71,.66,"BBEDFF") end
- end
- if i==2 then
-  for k,col in {"FF4545","FF9027","FFEB43","65FF92","56D9FF","8667EB"} do
-   for j=1,31 do
-    local a=pi*j/32
-    ball(spray,-22+(25-k)*cos(a),-5+(25-k)*sin(a),3,3.2,1.9,1.4,col,A(0,0,a-pi/2)).Transparency=.28
-   end
-  end
- end
+
 end
 local corner=model(root,"Mooring",C(76,4,-1))
 box(corner,0,.94,0,4.4,1.83,2.6,"D8371F")
@@ -461,6 +510,7 @@ for _,s in {-1,1} do
  end
  for i=0,14 do
   local x=s*(142+19*i)
+  if s==1 and i<3 then continue end
   for j=1,2 do
    local levels=if i==0 then 2 elseif i<4 then rng:NextInteger(3,5) else rng:NextInteger(2,7)
    for k=1,levels do
@@ -481,7 +531,7 @@ for _,s in {-1,1} do
  end
 end
 yardCrane(-186,-50,1.19,-.06)
-yardCrane(-277,-50,1.38,.14)
+yardCrane(-315,-50,1.29,.14)
 yardCrane(-345,-237,1.02,-.18)
 yardCrane(248,-51,.92,pi-.05)
 yardCrane(378,-237,1.24,pi+.18)
@@ -503,10 +553,10 @@ local function truck(x,z,color,dir)
   end
  end
 end
-truck(-219,-29,gold,0)
+truck(-348,-29,gold,0)
 truck(249,-29,red,pi)
 -- Harbour control, octagonal lantern and limestone breakwater.
-local station=model(port,"Control",C(183,6,-48))
+local station=model(port,"Control",C(176,6,-42))
 for j=1,4 do
  box(station,0,j*14-7,0,11,14,11,white)
  box(station,0,j*14,0,11.6,1,11.6,"BBBAC2")
@@ -524,7 +574,7 @@ end
 rod(station,V(0,68,0),V(0,83,0),1.2,navy)
 ball(station,-5,70,0,5,5,5,white)
 lamp(station,0,83,0,1.43)
-local beacon=model(port,"Beacon",C(122,1,-19))
+local beacon=model(port,"Beacon",C(133,1,-38))
 for i=1,34 do
  box(beacon,r(-6,10),r(-1,2),r(-15,3),r(4,10),r(3,8),r(4,10),pick({"707C8D","989596","757389"}),A(r(-.3,.3),r(0,2),r(-.2,.2)),"Slate")
 end
@@ -540,12 +590,18 @@ end
 -- Broad, low silhouettes beyond the channel.
 for i=1,64 do
  local x,z=r(-542,542),r(-526,-335)
- local w,h=r(15,43),r(23,89)
+ local w,h=r(15,43),r(28,103)
  if i%11==0 then h+=32 end
  local col=pick({"80AACC","B4CDDA","6696B8","A9BCCB","C7D2D0"})
  box(port,x,h/2-2,z,w,h,w,col)
- box(port,x,h,z,w*.66,r(5,11),w*.65,col)
- for j=1,math.floor(h/9) do box(port,x,j*8,z+w*.5,w*.82,2.1,.6,"6698BB") end
+ if i%4==0 then
+  rod(port,V(x,h,z),V(x,h+11,z),w*.7,col)
+  ball(port,x,h+10,z,w*.7,12,w*.7,col)
+ elseif i%4==1 then
+  for j=1,3 do box(port,x,h+j*6-3,z,w*(1-.2*j),6,w*(1-.2*j),col) end
+ elseif i%4==2 then box(port,x,h,z,w*.85,14,w*.85,col,A(0,0,.23))
+ else box(port,x,h,z,w*.66,r(5,11),w*.65,col) end
+ for j=1,math.floor(h/9) do box(port,x,j*8,z+w*.5,w*.82,2.1,.6,"74A3C4").Name=if j%4==0 then "Window" else "Glass" end
  if i%8==0 then rod(port,V(x,h,z),V(x,h+27,z),1.3,white) end
 end
 box(port,0,10,-306,593,4,16,"6090A8")
@@ -613,10 +669,341 @@ for _,s in {-1,1} do
   lamp(port,x,7,-25,1.31)
  end
 end
+-- Low work stations between the pad fronts and the spectator rail.
+local function stationKit(m,col)
+ box(m,0,.79,0,3.84,1.58,2.14,col)
+ box(m,0,1.6,0,4,.24,2.28,coal)
+ for i=-1,1 do
+  box(m,0,.81+i*.39,1.09,3.54,.31,.13,navy)
+  box(m,0,.9+i*.39,1.18,2.2,.073,.08,white)
+ end
+ ball(m,-.71,2,0,1.42,1.17,1.36,gold)
+ ball(m,-.71,1.88,.16,1.69,.19,1.81,gold)
+ box(m,-.71,2.48,0,.18,.24,1,gold)
+ rod(m,V(1,1.7,0),V(1,2.61,0),.81,white)
+ rod(m,V(1,2.61,0),V(1,2.63,0),.67,"612B18")
+ hoop(m,1.47,2.2,0,.24,.11,white)
+ for k=1,4 do hoop(m,3.64,.14*k,1,1.28,.19,rope,true) end
+ cable(m,V(4.7,.14,1),V(7,.14,3),0,.17,rope)
+end
+local deck=model(root,"Deck")
+for i,x in {-73,-44,-19,9,41,69} do
+ local m=model(deck,"Tools",C(x,4.05,if i%2==0 then 18 else 16)*A(0,r(-.55,.55),0))
+ if i%2==0 or i==1 then stationKit(m,if i==4 then blue else red)
+ else
+  box(m,0,.32,0,4,.56,2.2,"AD754C")
+  for j=-3,3 do box(m,j*.56,.65,0,.46,.16,2.2,"E5B672") end
+  rod(m,V(0,.74,0),V(0,2.6,0),1.91,coal)
+  for _,h in {.85,2.58} do rod(m,V(0,h,0),V(0,h+.19,0),2.58,"C48749") end
+  for j=1,8 do hoop(m,0,.94+j*.18,0,.99,.16,orange,true) end
+  cable(m,V(0,1,1),V(4,.1,1),.27,.16,orange)
+ end
+ ball(m,-4,.015,1,4,.045,2.1,"579BBC").Transparency=.42
+ ball(m,-5,.022,.2,3,.05,1.7,"579BBC").Transparency=.42
+ for j=1,3 do box(m,-2+j*1.22,.02,2.25,.6,.035,1.26,white,A(0,.56,0)) end
+end
+for _,x in {-79,79} do
+ for j=-2,3 do
+  local z=j*10
+  box(deck,x,4.13,z,3,.2,.67,gold)
+  rod(deck,V(x,4,z),V(x,5.8,z),.58,navy)
+  lamp(deck,x,5.96,z,.88)
+ end
+end
+local snack=model(deck,"Lunch",C(62,4.12,17))
+box(snack,0,.27,0,3,.5,2,blue)
+local sandwich=model(snack,"Sandwich",snack:GetPivot())
+for j,c in {"F5BE68","43AE33","E04F26","FFD479"} do box(sandwich,0,.48+j*.13,0,1.12,.14,1.18,c,A(0,.13*j,0)) end
+bird(snack,0,1.12,-1.49,1.86)
+
+local function worker(parent,cf,col)
+ local w=model(parent,"Worker",cf)
+ box(w,0,2.21,0,1.95,2,1.3,col)
+ box(w,0,2.12,0,2,.27,1.34,white)
+ for _,s in {-1,1} do
+  box(w,s*.51,.72,0,.82,1.44,.94,navy)
+  ball(w,s*.35,3.92,.82,.18,.29,.15,coal)
+ end
+ ball(w,0,3.85,0,1.9,1.8,1.8,"FFBA63")
+ ball(w,0,4.57,0,2.2,1.32,2.11,gold)
+ ball(w,0,4.44,.25,2.42,.21,2.68,gold)
+ return w
+end
+local driver=worker(lift,lift:GetPivot()*C(.2,2.36,0)*A(0,-pi/2,0),orange)
+driver:ScaleTo(.84)
+for _,s in {-1,1} do rod(driver,V(s*.95,2.9,0),V(s*1.1,2.46,1.54),.58,"FFA642") end
+for _,s in {-1,1} do
+ ball(driver,s*.38,3.95,.84,.21,.29,.11,coal)
+ box(driver,s*.61,2.15,.71,.24,1.65,.12,white)
+end
+local deckLift=lift:Clone()
+deckLift:PivotTo(C(-74,4.1,22)*A(0,-2.6,0)) deckLift:ScaleTo(.64) deckLift.Parent=deck
+-- Rails and locomotive on the seaward side of the left quay.
+box(port,-281,3,-79,300,6,7,"718294")
+for j=1,98 do box(port,-430+3*j,6,-79,1,.27,6.9,"774E38") end
+for _,s in {-1,1} do rod(port,V(-430,6.3,-79+s*2),V(-131,6.3,-79+s*2),.42,steel) end
+local train=model(port,"Shunter",C(-239,6.54,-79))
+for j=0,3 do
+ local x=-21*j
+ box(train,x,1.76,0,20,1.04,7.4,coal)
+ for _,s in {-1,1} do
+  for _,dx in {-7,-4,4,7} do rod(train,V(x+dx,1,s*2.1),V(x+dx,1,s*3.51),2.15,coal) end
+  box(train,x,2.6,s*3.69,19.8,.73,.29,gold)
+ end
+ if j>0 then cargo(train,x,6.6,0,({blue,orange,"42A897"})[j],true) end
+end
+box(train,0,5.4,0,18,5.3,7.1,red)
+box(train,5,9,0,8,4.1,7.2,navy)
+box(train,5,11.21,0,9,.71,8.2,white)
+for _,x in {1,5,9} do box(train,x,9,0,.52,4,7.6,red) end
+for _,s in {-1,1} do ball(train,9,5.51,2*s,.76,1.4,1.45,"FFEEAA").Name="Lamp" end
+for j=-7,-1 do box(train,j,5.2,3.6,.5,3.5,.2,coal) end
+-- Different working fronts, signal flags and roped service piers.
+local function pennant(m,x,y,z,col)
+ rod(m,V(x,0,z),V(x,y,z),.41,steel)
+ local flag=model(m,"Flag",m:GetPivot()*C(x,y-1.66,z))
+ for j=1,4 do box(flag,j*1.47-.73,0,sin(j)*.38,1.66,3.24,.27,if j==2 then white else col,A(0,-.28*cos(j),0)) end
+end
+for i,x in {-357,-313,-254,-201,-133,139,204,267,353,409} do
+ local s=math.sign(x)
+ local m=model(port,"Pier",C(x,6,-18))
+ box(m,0,-1,0,17,2.1,13,"8B6A50")
+ for j=-6,6 do box(m,0,.09,j,17,.18,.91,if j%2==0 then "D7A167" else "CB9259") end
+ for _,dx in {-8,8} do
+  for _,z in {-5,5} do
+   rod(m,V(dx,-7,z),V(dx,2,z),1.28,"5D403A")
+   rod(m,V(dx,1.55,z),V(dx,2.1,z),1.36,white)
+  end
+  cable(m,V(dx,1.3,-5),V(dx,1.3,5),1.14,.23,rope)
+  hoop(m,dx*.72,-1,6.73,1.58,.77,coal)
+ end
+ if i%2==0 then stationKit(model(m,"Tools",m:GetPivot()*C(-2,.22,-1)),pick({red,blue,orange}))
+ else
+  for k=1,2+i%3 do
+   local a=-7+k*3
+   rod(m,V(a,0,-1),V(a,3,-1),2.36,pick({blue,orange,red}))
+   for _,h in {.6,2.23} do rod(m,V(a,h,-1),V(a,h+.34,-1),2.45,white) end
+  end
+ end
+ pennant(m,7*s,11+i%3*2,-4,pick({red,blue,gold}))
+ if i%3==0 then bird(m,1,.92,4,1.86) end
+ if i==6 or i==7 or i==9 then
+  local boat=model(root,"Skiff",C(x,1,-3))
+  ball(boat,0,0,0,26,7,10,navy)
+  ball(boat,0,1,0,26,5.82,10,if i==6 then red else gold)
+  box(boat,3,5,0,9,4.1,6.3,white)
+  box(boat,3,6,0,9.3,1.85,6.47,navy)
+  box(boat,3,7.7,0,10,.68,7,white)
+  pennant(boat,4,14,0,red)
+  for k=-2,2 do hoop(boat,k*3.6,2.1,4.93,.98,.39,coal) end
+  foam(boat,0,.03,5,19)
+ end
+end
+for i,m in port:GetChildren() do
+ if m.Name=="Gantry" then
+  if m:GetPivot().X < -290 then
+   box(m,14,64,0,18,11,11,white) box(m,14,65,0,18.4,5,11.4,navy)
+   rod(m,V(-33,56,0),V(-33,78,0),1.65,red)
+   for _,x in {-51,-16} do rod(m,V(-33,78,0),V(x,57,0),.54,steel) end
+  end
+  for j=-4,5 do lamp(m,j*9,50.9,4,1.4) end
+  for j=1,8 do box(m,-6,12+j*4,6,3,.31,1,white) end
+ elseif m.Name=="Warehouse" then
+  local x=m:GetPivot().X
+  for k=-5,5 do box(m,k*3.5,16.2,14.57,2.56,2.42,.36,"467D9A").Name="Window" end
+  box(m,13,22,0,10,4,12,navy)
+  for j=1,(if x<0 then 2 else 4) do
+   rod(m,V(-16+j*6,21,0),V(-16+j*6,if x<0 then 36 else 28,0),3.65,steel)
+  end
+  if x>300 then m:ScaleTo(.8) elseif x<0 then m:ScaleTo(.93) end
+ end
+end
+for _,s in {-1,1} do
+ for j=-2,2 do box(station,j*3.21,62,s*10.13,2.35,4,.22,"386C88").Name="Window" end
+end
+for i=1,11 do lamp(port,-242+i*40,13,-299,2.1) end
+-- Build-time actors park out of sight until their round. Their offsets are local to each scene.
+local theatre=model(root,"Stories",C(0,-340,0))
+local function actor(parent,name,x,y,z)
+ return model(parent,name,parent:GetPivot()*C(x or 0,y or 0,z or 0))
+end
+local function eyes(m,x,y,z,w)
+ for _,s in {-1,1} do
+  ball(m,x+s*w,y,z,w*.72,w*.94,w*.59,coal)
+  ball(m,x+s*w-.1*w,y+.18*w,z+.27*w,w*.26,w*.29,w*.12,white)
+ end
+end
+local function fish(m,col)
+ ball(m,0,0,0,4.6,4.4,5.13,col)
+ ball(m,0,-.61,.62,4.28,3.07,4.26,"FFE199")
+ ball(m,0,.15,-2.49,3,1.4,.89,orange)
+ for _,s in {-1,1} do
+  ball(m,s*2.08,0,-.55,1.83,.73,2.26,orange,A(0,s*.4,s*.38))
+  ball(m,s*.92,.72,1.84,1.77,1.84,1.48,"FFFFFF")
+  ball(m,s*.95,0,-3.36,1.4,2.41,.65,orange,A(0,0,-s*.47))
+ end
+ eyes(m,0,.78,2.53,.91)
+ ball(m,0,-.33,2.78,1.04,.57,.34,orange)
+ ball(m,0,-.34,2.94,.48,.23,.11,coal)
+ ball(m,0,2,-.55,.42,1.52,2.4,orange,A(-.56,0,0))
+end
+local ducks=actor(theatre,"Ducks")
+local hook=actor(ducks,"Rig")
+for _,dx in {-6,6} do rod(hook,V(dx,4,0),V(dx,33,0),.38,coal) end
+box(hook,0,4,0,18,1,8,gold)
+local drop=actor(ducks,"Box")
+cargo(drop,0,0,0,blue,true)
+for _,s in {-1,1} do
+ local door=actor(drop,if s<0 then "Left" else "Right",s*9,0,4.1)
+ box(door,-4.5*s,0,0,9,7.3,.34,gold)
+ for j=1,4 do box(door,-j*1.84*s,0,.21,.37,6.84,.28,orange) end
+end
+for i=1,10 do
+ local duck=actor(ducks,"Duck"..i)
+ ball(duck,0,.7,0,3.6,2.32,3.6,"FFBC0D")
+ ball(duck,0,2.13,.7,2.81,2.69,2.6,"FFDE18")
+ ball(duck,0,1.98,2.04,2.14,.47,1.27,orange)
+ eyes(duck,0,2.48,1.83,.6)
+ for _,s in {-1,1} do ball(duck,1.42*s,.91,-.3,.92,1.48,2.42,gold) end
+ duck:ScaleTo(if i==1 then 1.6 else r(.72,1.04))
+end
+-- A short waterside track past the front of the left cranes.
+local run=actor(theatre,"Chase")
+local chase=lift:Clone()
+chase.Name="Driver" chase:PivotTo(run:GetPivot()) chase.Parent=run
+local runaway=corner6.Crate:Clone()
+runaway.Name="Runaway" runaway:PivotTo(run:GetPivot()) runaway.Parent=run
+for _,x in {-1.57,1.57} do rod(runaway,V(x,0,-2.51),V(x,0,2.51),1.35,coal) end
+local pod=actor(theatre,"Pod")
+for i,name in {"Mother","Calf"} do
+ local m=actor(pod,name)
+ ball(m,0,0,0,11,4.53,4.39,"478DBD")
+ ball(m,-.84,-.88,0,9,3,4.08,"D2F4FD")
+ ball(m,-5.47,-.17,0,4.17,1.34,1.87,"65BBD9")
+ ball(m,4.86,-.6,0,5.87,2.16,2,"3A79A5",A(0,0,-.3))
+ ball(m,.84,2.05,0,1.65,3.4,.72,"326BA2",A(0,0,-.49))
+ for _,s in {-1,1} do
+  ball(m,7,-1.41,1.2*s,2.25,.85,3.38,"418BB9",A(0,-.46*s,0))
+  ball(m,-3.3,.45,1.72*s,.52,.64,.31,coal)
+  ball(m,-.6,-1,2.09*s,3.21,.7,1.55,"3B7CA8",A(0,-.52*s,.38))
+ end
+ m:ScaleTo(if i==1 then 1.13 else .66)
+end
+local post=model(root,"Marker",C(-51,1,-52))
+rod(post,V(0,-1,0),V(0,5,0),3.44,red)
+rod(post,V(0,2,0),V(0,4,0),3.6,white)
+ball(post,0,5,0,3.6,2,3.6,red)
+local perch=model(root,"Perch",C(92,1,12))
+rod(perch,V(0,-1,0),V(0,6,0),2.44,"854730")
+rod(perch,V(0,5,0),V(0,6,0),2.54,white)
+local pel=actor(theatre,"Pelican")
+local bill=actor(pel,"Bird")
+ball(bill,0,2,0,4.4,4.62,5.21,white)
+ball(bill,0,4.6,1,3.79,4,3.67,white)
+ball(bill,0,3.26,4.62,3.56,2.62,6.75,orange)
+ball(bill,0,4.38,4.8,3.35,.63,7.17,gold)
+eyes(bill,0,5.09,2.66,.79)
+for _,s in {-1,1} do
+ local wing=actor(bill,if s==1 then "Starboard" else "Port",s*1.62,2,0)
+ ball(wing,2.25*s,0,0,5.68,1.3,3.7,white)
+ for k=1,4 do ball(wing,(4.5+k*.3)*s,0,k*.74-2,3.11,.69,.94,coal) end
+end
+local sprat=actor(pel,"Escape")
+fish(sprat,"43D8DE") sprat:ScaleTo(.51)
+local catch=actor(theatre,"Catch")
+local trawler=model(root,"FishingBoat",C(-104,1,31))
+ball(trawler,0,0,0,24,6,10,navy)
+ball(trawler,0,1.2,0,23.8,4.36,10.1,red)
+box(trawler,0,3,0,18,.88,7.4,white)
+box(trawler,-4,5.2,0,7,4,6,white)
+box(trawler,-4,6.65,0,7.23,2,6.2,blue)
+box(trawler,-4,8,0,8,.81,7,orange)
+pennant(trawler,-6,14,0,blue)
+for _,s in {-1,1} do
+ for _,dx in {-6,-2} do box(trawler,dx,6.65,s*3.18,.29,2,.23,white) end
+ rod(trawler,V(0,4,s*3),V(8,4,s*3),.22,white)
+ for j=0,4 do rod(trawler,V(j*2,3,s*3),V(j*2,4,s*3),.17,white) end
+end
+for j=1,5 do hoop(trawler,3*j-10,2.1,4.79,1.1,.54,coal) end
+local fisher=worker(catch,catch:GetPivot(),orange)
+rod(fisher,V(0,2.95,1),V(5,8,1),.21,coal)
+rod(fisher,V(5,8,1),V(5,3,1),.065,white)
+for _,s in {-1,1} do rod(fisher,V(s,2.69,0),V(.2,3,1),.56,gold) end
+local boot=actor(fisher,"Boot",5,2.34,1)
+box(boot,0,0,0,1.57,2,1.52,"70452C")
+box(boot,.62,-.8,0,2.81,1,1.65,"45332C")
+local big=actor(catch,"Monster")
+fish(big,"8D6BE5") big:ScaleTo(1.95)
+local ski=actor(theatre,"Ski")
+local speed=actor(ski,"Speedboat")
+ball(speed,0,1,0,19,4.34,7.14,"E8342E")
+ball(speed,0,1.8,0,18,3.42,7.2,white)
+ball(speed,-2,3.26,0,7,2,5,"177EB0")
+worker(speed,speed:GetPivot()*C(1,1.7,0),red)
+foam(speed,9,.15,0,13)
+local skier=worker(ski,ski:GetPivot(),gold)
+skier.Name="Skier"
+rod(skier,V(-.87,2.81,0),V(-2.64,2.45,0),.68,orange)
+local arm=actor(skier,"Arm",.92,2.79,0)
+rod(arm,V(),V(0,2.62,0),.68,orange)
+for _,s in {-1,1} do ball(skier,s*.53,.15,0,6.22,.42,1.16,"49FFFF") end
+foam(skier,2,0,0,6)
+local ghost=actor(theatre,"Ghost")
+ball(ghost,0,2,0,30,8,10,"42D4C6")
+ball(ghost,0,4,0,30,3,11,"94FFF4").Material=Enum.Material.Neon
+for i=-3,3 do ball(ghost,i*3,2.7,5,1.55,1.55,.61,"FFDD73").Material=Enum.Material.Neon end
+for _,x in {-5,6} do
+ rod(ghost,V(x,4,0),V(x,21,0),.66,"6D73C5")
+ for j=1,2 do
+  ball(ghost,x,5+j*6,0,11,6.88,2.6,"BDFDF3")
+  rod(ghost,V(x-6,8+j*6,0),V(x+6,8+j*6,0),.5,"45B8BC")
+ end
+ eyes(ghost,x,17,1.26,1.12)
+ for j=-2,2 do ball(ghost,x+j*.46,15.4+.15*j*j,1.37,.55,.39,.32,blue) end
+end
+pennant(ghost,-5,23,0,"A876F0")
+-- DA-141 anchor looks under the forward float rail. No live camera override.
+local reef=model(root,"FishCam",C(36,-9,69))
+local lens=box(reef,0,0,0,.1,.1,.1,white,A(.168,0,0))
+lens.Name="Lens" lens.Transparency=1
+local curious=actor(reef,"Curious",-9,1,-15)
+fish(curious,"FF8523")
+for i=-4,4 do
+ rod(reef,V(i*12,-14,-19),V(i*12,9,-19),1.32,"164566")
+ for j=1,3 do hoop(reef,i*12,7-j*.49,-19,.76,.28,rope,true) end
+end
+box(reef,0,9.08,-3,110,.13,80,"24A9C8")
+ball(reef,8,8.6,-15,6.7,.48,6.7,"FFF5C5").Material=Enum.Material.Neon
+for i=1,140 do
+ ball(reef,r(-35,35),8.68,r(-32,2),r(1,8),.1,r(.15,.44),"A3F9FF").Transparency=.34
+end
+for j=1,9 do
+ local a=r(-7,7)
+ box(reef,8+a,1,-14,.23,20,r(.65,2.5),"98FAFF",A(.22,.17,a*.08)).Transparency=.82
+end
+for i=1,140 do
+ ball(reef,r(-25,25),r(-7,7),r(-32,-5),.14,.16,.14,"A4FFFF").Transparency=.32
+end
+for i=-3,3 do
+ local x=12*i
+ rod(reef,V(x-4.6,7.62,-17),V(x+4.6,7.62,-17),2.1,orange)
+ for _,s in {-1,1} do
+  rod(reef,V(x+3.8*s,7.62,-17),V(x+4.2*s,7.62,-17),2.2,white)
+ end
+ hoop(reef,x+6,7.24,-17,1.28,.72,coal)
+ cable(reef,V(x-5,8.4,-17),V(x+5,8.4,-17),2,.23,rope)
+end
+local gleam=Instance.new("PointLight",lens)
+gleam.Range=19 gleam.Brightness=.73 gleam.Color=Color3.fromRGB(204,250,255)
+box(reef,0,-8,-6,96,1,86,"196F8C")
+box(reef,0,0,-40,100,20,1,"136887")
+local count=0
+for _,v in root:GetDescendants() do if v:IsA("BasePart") then count+=1 end end
+assert(count>14000 and #theatre:GetChildren()==7)
 if not backup then
  old.Name="HarbourBeforePort" old.Parent=store
 else
  old:Destroy()
 end
 root.Parent=scenery
-return n
+return count

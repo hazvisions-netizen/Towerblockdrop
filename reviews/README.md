@@ -2,6 +2,7 @@
 
 | Version | Gameplay baseline | Evidence | Review status |
 | --- | --- | --- | --- |
+| [V0.10 · Fresh rounds](v0.10/fresh-rounds/README.md) | 05f1e91 | [Three rounds with sound](v0.10/fresh-rounds/three-rounds.mp4) | Ben · DA-157 · local Studio review |
 | [V0.10 · Map display](v0.10/map-viewer/README.md) | 9c6435c | [Cloud reopen](v0.10/map-viewer/cloud-v85.jpg) · [Lighting](v0.10/map-viewer/lighting.md) · [Play comparisons](v0.10/map-viewer/README.md#before-and-after-in-play) | Ben · DA-150 · Team Create v85, unpublished |
 | [V0.10 · Demolition Show release](v0.10/demolition-show/release/README.md) | b4842f0 | [Comparison](v0.10/demolition-show/release/comparison.jpg) · [Test results](v0.10/demolition-show/release/testing.md) | Ben · DA-143 / DA-137 · saved v80 |
 | [V0.10 · Demolition Show part 2](v0.10/demolition-show/part2/README.md) | afb6a42 | [Win](v0.10/demolition-show/part2/winner.mp4) · [Narrow loss](v0.10/demolition-show/part2/narrow-loss.mp4) · [Testing](v0.10/demolition-show/part2/testing.md) | Ben · DA-143 · approved |

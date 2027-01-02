@@ -72,8 +72,8 @@ local rules=U.text(mode.Face,"Round","",.5,.48,1,1,Z.small,S.yellow)
 local money=Instance.new("NumberValue")
 money.Changed:Connect(function(v) credits.Text=tostring(math.round(v)) end)
 local amount,animation,second,round,length,ack
-local bank=at(U.plate(strip,"Savings",S.dark,2),215,Z.strip+3,126,22)
-local saving=U.text(bank.Face,"Next","",.5,.45,1,1,17,S.yellow)
+local bank=at(U.plate(strip,"Savings",S.dark,2),211,Z.strip+3,145,26)
+local saving=U.text(bank.Face,"Next","",.5,.45,1,1,21,S.yellow)
 local collecting
 local function balance(mine,left,entering,fresh)
  if animation then animation:Cancel() end
@@ -84,12 +84,10 @@ local function balance(mine,left,entering,fresh)
  end
  local n=mine.nextSaved
  bank.Visible=n>0 or #mine.stack>0
- saving.Text="NEXT ROUND +"..n..(if n==cap then " MAX" else "")
- saving.TextSize=if n==cap then 15 else 17
+ saving.Text="NEXT +"..n..(if n==cap then " MAX" else "")
  if fresh and mine.saved>0 and #mine.stack==0 then
   money.Value=mine.budget-mine.saved
   saving.Text="+ "..mine.saved.." SAVED"
-  saving.TextSize=19
   if not impact.reduced then
    for i=1,3 do
     local coin=U.icon(cash,I.coin,.19+.08*i,1.92+.24*i,22)
